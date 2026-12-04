@@ -545,10 +545,10 @@ body.test-mode .app-header{background:#fff4e0}
         </select>
       </div>
       <div class="form-sec">配送</div>
-      <div class="form-group"><label>PC配送</label><select id="f_pcDeliv"></select></div>
+      <div class="form-group"><label>PC配送</label><select id="f_pcDeliv" onchange="onPcDelivChange()" onfocus="this.dataset.prev=this.value"></select></div>
       <div class="form-group"><label>未加工材</label><select id="f_rawDeliv" onchange="onRawDelivChange()"></select></div>
-      <div class="form-group full" id="f_rawdates_box" style="display:none">
-        <label>未加工着日（別便のとき） <button type="button" class="btn btn-blue" style="padding:1px 8px;font-size:10px;margin-left:6px" onclick="addRawdateField()">＋追加</button></label>
+      <div class="form-group full" id="f_rawdates_box">
+        <label>未加工着日（PCと別の日に届くときだけ入力。空欄ならPC着日に一緒に届きます） <button type="button" class="btn btn-blue" style="padding:1px 8px;font-size:10px;margin-left:6px" onclick="addRawdateField()">＋追加</button></label>
         <div id="f_rawdates_wrap"></div>
       </div>
       <div class="form-group full"><label>運送業者向け備考（外注のメールにだけ載ります）</label><input type="text" id="f_carrierNote" placeholder="例：北側道路4m、2t車まで／荷受け：大工 中村さん"></div>
@@ -1417,18 +1417,21 @@ function fmtTsubo(v){
 
 /* ===== 配送（PC配送・未加工材）=====
    pcDeliv : 'own'=自社配送 / 'out'=外注（pcCarrier） / 'none'=なし　未設定は自社配送
-   rawDeliv: 'with'=PCと同送 / 'own'=自社配送 / 'out'=外注（rawCarrier） / 'none'=なし　未設定はPCと同送
-   rawdates: 未加工材を別便で運ぶ日（own・out のときだけ使う） */
+   rawDeliv: 'own'=自社配送 / 'out'=外注（rawCarrier） / 'none'=なし　未設定（と旧'with'）はPC配送と同じ
+   rawdates: 未加工材を別便で運ぶ日。空ならPC着日に一緒に届く */
 function delivOf(p){
   const pm=['own','out','none'].includes(p.pcDeliv)?p.pcDeliv:'own';
-  const rm=['with','own','out','none'].includes(p.rawDeliv)?p.rawDeliv:'with';
-  return {pc:{mode:pm,carrier:pm==='out'?(p.pcCarrier||''):''},raw:{mode:rm,carrier:rm==='out'?(p.rawCarrier||''):''}};
+  const pc={mode:pm,carrier:pm==='out'?(p.pcCarrier||''):''};
+  const rm=['own','out','none'].includes(p.rawDeliv)?p.rawDeliv:null;
+  const raw=rm?{mode:rm,carrier:rm==='out'?(p.rawCarrier||''):''}:{mode:pm==='none'?'own':pm,carrier:pc.carrier};
+  return {pc,raw};
 }
 function rawDatesOf(p){
-  const m=delivOf(p).raw.mode;
-  if(m!=='own'&&m!=='out')return[];
+  if(delivOf(p).raw.mode==='none')return[];
   return (Array.isArray(p.rawdates)?p.rawdates:[]).filter(Boolean);
 }
+/* 未加工材がPC着日に一緒に届くか（未加工着日が空） */
+function rawWithPc(p){return delivOf(p).raw.mode!=='none'&&!rawDatesOf(p).length;}
 function pcDatesOf(p){return (p.pcdates&&p.pcdates.length?p.pcdates:(p.pcdate?[p.pcdate]:[])).filter(Boolean);}
 /* この物件の外注先（業者名の一覧） */
 function carriersOf(p){
@@ -1440,14 +1443,12 @@ function carriersOf(p){
 function delivText(m,c,kind){
   if(m==='out')return c||'外注（業者未選択）';
   if(m==='none')return 'なし';
-  if(m==='with')return 'PCと同送';
   return '自社配送';
 }
 function delivCls(m){return m==='out'?'dv-out':m==='none'?'dv-none':'dv-own'}
 /* 選択肢（値は own / with / none / out:業者名） */
 function delivOptions(kind,cur){
   const o=[];
-  if(kind==='raw')o.push(['with','PCと同送']);
   o.push(['own','自社配送']);
   (state.carriers||[]).forEach(c=>{if(c&&c.name)o.push(['out:'+c.name,'外注：'+c.name]);});
   if(cur&&cur.startsWith('out:')&&!o.some(x=>x[0]===cur))o.push([cur,'外注：'+cur.slice(4)]);
@@ -1754,7 +1755,7 @@ function renderTable(){
     const _dv=delivOf(prop);
     const _dvPc=`<span class="dv-item">PC<span class="dv-pill ${delivCls(_dv.pc.mode)} editable" onclick="openInlineEdit(event,${prop.id},'_pcDeliv','PC配送','pcDelivSelect')" title="PC配送：${esc(delivText(_dv.pc.mode,_dv.pc.carrier))}（クリックで変更）">${esc(delivText(_dv.pc.mode,_dv.pc.carrier))}</span></span>`;
     const _rawTxt=delivText(_dv.raw.mode,_dv.raw.carrier);
-    const _dvRaw=`<span class="dv-item">未加工<span class="dv-pill ${_dv.raw.mode==='with'?delivCls(_dv.pc.mode):delivCls(_dv.raw.mode)} editable" onclick="openInlineEdit(event,${prop.id},'_rawDeliv','未加工材','rawDelivSelect')" title="未加工材：${esc(_rawTxt)}（クリックで変更）">${esc(_rawTxt)}</span></span>`;
+    const _dvRaw=`<span class="dv-item">未加工<span class="dv-pill ${delivCls(_dv.raw.mode)} editable" onclick="openInlineEdit(event,${prop.id},'_rawDeliv','未加工材','rawDelivSelect')" title="未加工材：${esc(_rawTxt)}（クリックで変更）">${esc(_rawTxt)}</span></span>`;
     const _cn=prop.carrierNote?`<span class="dv-cnote" title="運送業者向け備考：${esc(prop.carrierNote)}">運送備考</span>`:'';
 
     const noteHtml=prop.note
@@ -1844,7 +1845,6 @@ function propWarnings(p){
   raws.forEach(d=>off(d,'未加工着'));
   const dv=delivOf(p);
   if((dv.pc.mode==='out'&&!dv.pc.carrier)||(dv.raw.mode==='out'&&!dv.raw.carrier))msgs.push('外注の運送業者が選ばれていません');
-  if((dv.raw.mode==='own'||dv.raw.mode==='out')&&!raws.length)msgs.push('未加工材が別便ですが、未加工着日が入っていません');
   if(p.dodai)off(p.dodai,'土台敷き');
   if(p.joto)off(p.joto,'上棟');
   return {msgs,dates};
@@ -1947,14 +1947,20 @@ function addRawdateField(v){
 }
 function onRawDelivChange(){
   const v=document.getElementById('f_rawDeliv').value;
-  const sep=v==='own'||v.startsWith('out:');
-  document.getElementById('f_rawdates_box').style.display=sep?'':'none';
-  if(sep&&!document.querySelector('.f_rawdate_item'))addRawdateField();
+  document.getElementById('f_rawdates_box').style.display=v==='none'?'none':'';
+  if(v!=='none'&&!document.querySelector('.f_rawdate_item'))addRawdateField();
+}
+/* PC配送を変えたとき、未加工材が同じ設定なら一緒に変える */
+function onPcDelivChange(){
+  const pc=document.getElementById('f_pcDeliv'),raw=document.getElementById('f_rawDeliv');
+  if(raw.value===(pc.dataset.prev||'own')&&Array.from(raw.options).some(o=>o.value===pc.value))raw.value=pc.value==='none'?raw.value:pc.value;
+  pc.dataset.prev=pc.value;
+  onRawDelivChange();
 }
 /* 新規・編集画面の配送欄を物件に書き込む */
 function readDelivForm(p){
   applyDelivVal(p,'pc',document.getElementById('f_pcDeliv').value||'own');
-  applyDelivVal(p,'raw',document.getElementById('f_rawDeliv').value||'with');
+  applyDelivVal(p,'raw',document.getElementById('f_rawDeliv').value||'own');
   p.rawdates=Array.from(new Set(Array.from(document.querySelectorAll('.f_rawdate_item')).map(i=>i.value).filter(Boolean))).sort();
   p.carrierNote=document.getElementById('f_carrierNote').value.trim();
   p.address=document.getElementById('f_address').value.trim();
@@ -2195,9 +2201,7 @@ function closeInlineEdit(save){
       else if(sel.style.display!=='none')val=sel.value;
       const oldVal=prop[_editCtx.field];
       if(_editCtx.field==='_pcDeliv'||_editCtx.field==='_rawDeliv'){
-        applyDelivVal(prop,_editCtx.field==='_pcDeliv'?'pc':'raw',val||(_editCtx.field==='_pcDeliv'?'own':'with'));
-        if(_editCtx.field==='_rawDeliv'&&(prop.rawDeliv==='own'||prop.rawDeliv==='out')&&!rawDatesOf(prop).length)
-          showToast('未加工着日は「まとめて編集」で入れてください');
+        applyDelivVal(prop,_editCtx.field==='_pcDeliv'?'pc':'raw',val||'own');
         scheduleAutoSave();
       } else if(_editCtx.field==='rawdate'){
         const _r=(Array.isArray(prop.rawdates)?[...prop.rawdates]:[]).filter(Boolean);
@@ -2569,9 +2573,9 @@ function openAddModal(){
   wrap.innerHTML='<input type="date" class="f_pcdate_item" style="margin-bottom:3px;width:100%;border:1px solid #ccc;border-radius:4px;padding:5px 8px;font-size:12px;font-family:inherit">';
   document.getElementById('f_floors').value='';
   document.getElementById('f_pcDeliv').innerHTML=delivOptions('pc','own');
-  document.getElementById('f_rawDeliv').innerHTML=delivOptions('raw','with');
+  document.getElementById('f_rawDeliv').innerHTML=delivOptions('raw','own');
   document.getElementById('f_rawdates_wrap').innerHTML='';
-  document.getElementById('f_rawdates_box').style.display='none';
+  onRawDelivChange();
   populateMakerSelect();populateSalesSelect();populatePcSelect();populateFactorySelect();
   document.getElementById('addModal').style.display='flex';
 }
@@ -3118,8 +3122,8 @@ function factoryDelivCell(p){
   const d=delivOf(p);
   const col=m=>m==='out'?'color:#1b6b32;font-weight:700':m==='none'?'color:#999':'color:#333';
   const raws=rawDatesOf(p);
-  const rawTxt=delivText(d.raw.mode,d.raw.carrier)+(raws.length?'（'+raws.map(fmtShort).join('・')+'）':'');
-  return `<div>PC：<span style="${col(d.pc.mode)}">${esc(delivText(d.pc.mode,d.pc.carrier))}</span></div><div>未加工：<span style="${col(d.raw.mode==='with'?d.pc.mode:d.raw.mode)}">${esc(rawTxt)}</span></div>`;
+  const rawTxt=delivText(d.raw.mode,d.raw.carrier)+(raws.length?'（'+raws.map(fmtShort).join('・')+'）':(d.raw.mode!=='none'?'（PC着日）':''));
+  return `<div>PC：<span style="${col(d.pc.mode)}">${esc(delivText(d.pc.mode,d.pc.carrier))}</span></div><div>未加工：<span style="${col(d.raw.mode)}">${esc(rawTxt)}</span></div>`;
 }
 
 /* ステータスをクリックで切り替え */
@@ -3278,10 +3282,13 @@ function carrierJobs(p,name){
   const pcs=pcDatesOf(p).slice().sort(),raws=rawDatesOf(p).slice().sort();
   const pcMine=d.pc.mode==='out'&&d.pc.carrier===name;
   const rawMine=d.raw.mode==='out'&&d.raw.carrier===name;
+  const withPc=rawWithPc(p),same=withPc&&d.raw.mode===d.pc.mode&&d.raw.carrier===d.pc.carrier;
   pcs.forEach((ds,i)=>{
-    const lbl=(pcs.length===1?'PC着':'PC着'+(i+1))+(d.raw.mode==='with'?'（未加工材同送）':'');
-    const it={date:ds,label:lbl,note:_dayNotes(p,ds)};
-    if(pcMine)jobs.push(it);else if(rawMine&&d.pc.mode!=='none')refs.push({...it,label:lbl+'（'+delivText(d.pc.mode,d.pc.carrier)+'）'});
+    const lbl=(pcs.length===1?'PC着':'PC着'+(i+1));
+    const it={date:ds,label:lbl+(same?'（未加工材同送）':''),note:_dayNotes(p,ds)};
+    if(pcMine)jobs.push(it);
+    if(rawMine&&withPc&&!same)jobs.push({date:ds,label:'未加工材（'+lbl+'の日）',note:_dayNotes(p,ds)});
+    else if(rawMine&&!pcMine&&d.pc.mode!=='none')refs.push({...it,label:lbl+'（'+delivText(d.pc.mode,d.pc.carrier)+'）'});
   });
   raws.forEach((ds,i)=>{
     const lbl=raws.length===1?'未加工着':'未加工着'+(i+1);
@@ -3292,7 +3299,7 @@ function carrierJobs(p,name){
   if(p.joto)refs.push({date:p.joto,label:'上棟',note:''});
   const by=(a,b)=>String(a.date).localeCompare(String(b.date));
   jobs.sort(by);refs.sort(by);
-  const kinds=[];if(pcMine)kinds.push('PC');if(rawMine||(pcMine&&d.raw.mode==='with'))kinds.push('未加工');
+  const kinds=[];if(pcMine)kinds.push('PC');if(rawMine)kinds.push('未加工');
   return {jobs,refs,kinds};
 }
 function carrierSig(p,cj){return cj.jobs.map(j=>j.date+' '+j.label+' '+j.note).join('|')+'|'+(p.address||'')+'|'+(p.carrierNote||'');}
