@@ -19,7 +19,7 @@ input,textarea,select{-webkit-user-select:text;-moz-user-select:text;user-select
   --we:#f8f8f9;--sunbg:#fff2f1;--todaybg:#edf4ff;--long:#e7f6ea;
   --inp:#ffffff;--inpl:#c8c8c8;--pbh:#d4d4d4;--hov:#f2f2f4;
   --c-pc:#ff9500;--c-dodai:#af52de;--c-joto:#ff3b30;--c-memo:#8e8e93;
-  --info-w:260px;--label-w:36px;
+  --info-w:320px;--c-raw:#30a46c;--label-w:36px;
 }
 html,body{height:100%}
 body{font-family:'Yu Gothic UI','Segoe UI','Noto Sans JP','Meiryo',sans-serif;font-size:12.5px;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;overflow:hidden}
@@ -117,6 +117,25 @@ tr.r-sub>td{height:20px}
 .prop-staff b{color:var(--tx2);font-weight:600}
 .pc-pill{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:8px;font-weight:600}
 .prop-note{font-size:11px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 物件概要（5行）：1現場名・工務店 2坪数/階数・住所 3日程 4工場・配送 5担当・備考 */
+.pi-row .pm-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx2)}
+.prop-name.pn-fit{flex:0 1 auto;max-width:62%}
+.prop-size-line{display:flex;align-items:baseline;gap:8px;min-width:0;font-size:11px;color:var(--tx2);white-space:nowrap}
+.prop-size-line .pm-size{font-size:11px;color:var(--tx2)}
+.prop-addr{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--tx3)}
+.prop-deliv{display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--tx3);white-space:nowrap;min-width:0}
+.dv-item{display:inline-flex;align-items:center;gap:3px;min-width:0}
+.dv-pill{display:inline-block;max-width:84px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;padding:0 5px;border-radius:4px;font-weight:700;font-size:10.5px;line-height:15px}
+.dv-own{background:#e8eefb;color:#1f4fa8}
+.dv-out{background:#e3f5e8;color:#1b6b32}
+.dv-none{background:#f1f1f3;color:#8e8e93;font-weight:500}
+.dv-cnote{font-size:9.5px;font-weight:700;color:#1b6b32;border:1px solid #9fd8b0;border-radius:3px;padding:0 3px;cursor:help}
+.prop-staff .prop-note{flex:1;min-width:0}
+.prop-info-cell .prop-dates{gap:7px;overflow:hidden}
+.prop-staff .pi-al{margin-left:0}
+/* 新規・編集画面の区切り */
+.form-sec{grid-column:1/-1;font-size:11.5px;font-weight:700;color:var(--tx3);border-bottom:1px solid var(--grid);padding:4px 0 3px;margin-top:4px}
+.form-sec:first-child{margin-top:0}
 .prop-status-tag{font-size:9px;font-weight:700;padding:1px 6px;border-radius:3px;border:0.5px solid;cursor:pointer;white-space:nowrap;flex-shrink:0}
 .status-new{background:#e8f5e9;color:#2e7d32;border-color:#a5d6a7}
 .status-change{background:#fff3e0;color:#e65100;border-color:#ffb74d}
@@ -153,7 +172,7 @@ tr.r-sub>td{height:20px}
 .prop-edit-btn{border:0;background:transparent;color:var(--tx3);width:18px;height:18px;padding:0;border-radius:4px;cursor:pointer;display:grid;place-items:center;flex:none;margin-left:auto}
 .prop-edit-btn:hover{background:var(--hov);color:var(--acc)}
 .prop-edit-btn+.prop-delete-btn{margin-left:0}
-.event-pc{--c:var(--c-pc)}.event-dodai{--c:var(--c-dodai)}.event-joto{--c:var(--c-joto)}
+.event-raw{--c:var(--c-raw)}.event-pc{--c:var(--c-pc)}.event-dodai{--c:var(--c-dodai)}.event-joto{--c:var(--c-joto)}
 .cell-text{--c:var(--c-memo);font-weight:500}
 .cell-input-wrap{position:absolute;top:0;left:0;width:100%;height:100%;z-index:50;display:flex;align-items:center;justify-content:center}
 .cell-input-wrap input{width:96px;font-size:11px;font-family:inherit;border:1px solid var(--acc);border-radius:4px;padding:2px 5px;outline:none;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.18)}
@@ -213,7 +232,7 @@ tr.r-sub>td{height:20px}
   table.schedule{border:2px solid #333!important;width:100%!important;min-width:0!important;font-size:10px}
   table.schedule thead th,table.schedule thead td,.prop-info-cell,.row-label,.rental-row-label,.rental-info-cell,.col-info-th{position:static!important}
   table.schedule th,table.schedule td{border-right:1px solid #cfcfcf!important;border-bottom:1px solid #e1e1e1!important}
-  col.c-info{width:230px!important}
+  col.c-info{width:290px!important}
   col.c-label{width:34px!important}
   col.c-sun{width:30px!important}
   .d-sun .hd-print{font-size:9.5px;letter-spacing:-.02em}
@@ -245,6 +264,11 @@ tr.r-sub>td{height:20px}
   .prop-dates b{color:#000}
   .pc-arrival{font-size:14px}
   .prop-staff,.prop-note{font-size:9.5px;color:#333}
+  .prop-size-line,.prop-addr,.prop-deliv{font-size:9.5px;color:#333}
+  .dv-pill{font-size:9.5px;line-height:13px}
+  .dv-cnote{display:none}
+  .prop-info-cell .prop-dates{gap:5px}
+  .prop-info-cell .pc-arrival{font-size:13px}
   .prop-staff b{color:#333}
   .pc-pill{background:none!important;color:#333!important;padding:0;font-weight:400}
   .sep-row>td{border-top:2px solid #333!important}
@@ -400,6 +424,9 @@ body.test-mode .app-header{background:#fff4e0}
   <button class="btn edit-only" onclick="openFactoryModal()">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V10l6 4V10l6 4V6l6 4v11z"/></svg>工場別一覧
   </button>
+  <button class="btn btn-icon edit-only" onclick="openCarrierModal()" aria-label="外注運送一覧" title="外注運送一覧（運送業者ごとの搬入予定・メール用）">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h13v10H1zM14 10h4l4 3v3h-8z"/><circle cx="5.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>
+  </button>
   <button class="btn" onclick="printSchedule()">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"/></svg>印刷
   </button>
@@ -414,6 +441,7 @@ body.test-mode .app-header{background:#fff4e0}
 
 <div class="legend no-print">
   <span><span class="cell-event event-pc">PC着</span></span>
+  <span><span class="cell-event event-raw">未加工着</span></span>
   <span><span class="cell-event event-dodai">土台敷き</span></span>
   <span><span class="cell-event event-joto">上棟</span></span>
   <span><span class="cell-text">メモ</span></span>
@@ -429,6 +457,7 @@ body.test-mode .app-header{background:#fff4e0}
   <span class="lg-filter" id="fltBox">
     <select id="flt_pc" data-v="" onchange="setFilter()" aria-label="PC担当で絞り込み"><option value="">PC担当：全員</option></select>
     <select id="flt_factory" data-v="" onchange="setFilter()" aria-label="工場で絞り込み"><option value="">工場：すべて</option></select>
+    <select id="flt_deliv" data-v="" onchange="setFilter()" aria-label="配送で絞り込み"><option value="">配送：すべて</option></select>
     <input id="flt_q" type="search" placeholder="物件名・工務店で検索" oninput="setFilter()" aria-label="物件名・工務店で検索">
     <button class="flt-clear" onclick="clearFilter()">解除</button>
   </span>
@@ -442,6 +471,7 @@ body.test-mode .app-header{background:#fff4e0}
     <span id="printDate"></span>
     <span class="pt-legend">
       <span class="cell-event event-pc">PC着</span>
+      <span class="cell-event event-raw">未加工着</span>
       <span class="cell-event event-dodai">土台敷き</span>
       <span class="cell-event event-joto">上棟</span>
       <span style="display:inline-flex;align-items:center;gap:4px"><span class="lg-sw" style="background:#e3f0fa"></span>PC 泉</span>
@@ -470,12 +500,14 @@ body.test-mode .app-header{background:#fff4e0}
   <div class="modal">
     <h2 id="addModalTitle">新規物件登録</h2>
     <div class="form-grid">
+      <div class="form-sec">基本情報</div>
       <div class="form-group full"><label>物件名 *</label><input type="text" id="f_name" placeholder="例：細見様邸"></div>
       <div class="form-group"><label>工務店名</label>
         <select id="f_maker" onchange="onMakerChange()"><option value="">-- 選択または下に手入力 --</option></select>
         <input type="text" id="f_makerFree" placeholder="マスタ外の場合ここに手入力" style="margin-top:4px;font-size:11px">
       </div>
       <div class="form-group"><label>工務店担当</label><select id="f_makerStaff"><option value="">-- 選択 --</option></select></div>
+      <div class="form-group full"><label>現場住所</label><input type="text" id="f_address" placeholder="例：〒000-0000 ○○市○○町1-2-3"></div>
       <div class="form-group"><label>坪数</label><input type="text" id="f_tsubo" placeholder="例：35坪"></div>
       <div class="form-group"><label>階数</label>
         <select id="f_floors">
@@ -485,6 +517,7 @@ body.test-mode .app-header{background:#fff4e0}
           <option value="3階">3階</option>
         </select>
       </div>
+      <div class="form-sec">日程</div>
       <div class="form-group full">
         <label>PC着日 <button type="button" class="btn btn-blue" style="padding:1px 8px;font-size:10px;margin-left:6px" onclick="addPcdateField()">＋追加</button></label>
         <div id="f_pcdates_wrap">
@@ -494,6 +527,7 @@ body.test-mode .app-header{background:#fff4e0}
       <div class="form-group"><label>土台敷き日</label><input type="date" id="f_dodai"></div>
       <div class="form-group"><label>上棟日</label><input type="date" id="f_joto"></div>
       <div class="form-group"><label>最終確認日</label><input type="date" id="f_finalCheck"></div>
+      <div class="form-sec">担当・工場</div>
       <div class="form-group full" style="display:flex;flex-direction:row;gap:14px">
         <div style="flex:1;display:flex;flex-direction:column;gap:3px"><label style="font-size:11px;font-weight:600;color:#555">営業担当</label><select id="f_sales"><option value="">-- 選択 --</option></select></div>
         <div style="flex:1;display:flex;flex-direction:column;gap:3px"><label style="font-size:11px;font-weight:600;color:#555">PC担当</label><select id="f_pc"><option value="">-- 選択 --</option></select></div>
@@ -503,7 +537,16 @@ body.test-mode .app-header{background:#fff4e0}
           <option value="">-- 選択 --</option>
         </select>
       </div>
-      <div class="form-group full"><label>備考</label><input type="text" id="f_note" placeholder="備考"></div>
+      <div class="form-sec">配送</div>
+      <div class="form-group"><label>PC配送</label><select id="f_pcDeliv"></select></div>
+      <div class="form-group"><label>未加工材</label><select id="f_rawDeliv" onchange="onRawDelivChange()"></select></div>
+      <div class="form-group full" id="f_rawdates_box" style="display:none">
+        <label>未加工着日（別便のとき） <button type="button" class="btn btn-blue" style="padding:1px 8px;font-size:10px;margin-left:6px" onclick="addRawdateField()">＋追加</button></label>
+        <div id="f_rawdates_wrap"></div>
+      </div>
+      <div class="form-group full"><label>運送業者向け備考（外注のメールにだけ載ります）</label><input type="text" id="f_carrierNote" placeholder="例：北側道路4m、2t車まで／荷受け：大工 中村さん"></div>
+      <div class="form-sec">備考</div>
+      <div class="form-group full"><label>備考（社内用・予定表に表示）</label><input type="text" id="f_note" placeholder="備考"></div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-gray" onclick="closeModal('addModal')">キャンセル</button>
@@ -626,6 +669,19 @@ body.test-mode .app-header{background:#fff4e0}
       <div style="font-size:10px;color:#888;margin-top:4px">工場は一覧から選ぶか、名前を入力して追加できます。「予定表に表示」にチェックを入れた工場の休みを、レンタカー欄の下に表示します</div>
     </div>
     <div class="settings-section">
+      <h3>運送業者マスタ</h3>
+      <div id="carrierList"></div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,.8fr) auto;gap:4px;align-items:center;margin-top:6px">
+        <input class="small-input" id="newCarrierName" placeholder="業者名（例：丸山運送）">
+        <input class="small-input" id="newCarrierEmail" type="email" placeholder="メールアドレス">
+        <input class="small-input" id="newCarrierContact" placeholder="担当者（例：小林様）">
+        <button class="btn btn-blue" onclick="addCarrier()">＋</button>
+      </div>
+      <div style="font-size:10px;color:#888;margin-top:4px">ここに登録した業者を、物件の「PC配送」「未加工材」で外注先として選べます。業者名を変えると、その業者を選んでいる物件も変わります。</div>
+      <div style="font-size:11px;font-weight:600;margin:12px 0 4px;color:#333">メールの署名（外注運送の一覧をコピーするとき最後に付きます）</div>
+      <textarea class="small-input" id="carrierSign" rows="4" style="width:100%;resize:vertical" placeholder="例：&#10;○○株式会社 プレカット課&#10;TEL 000-000-0000" onchange="saveCarrierSign()"></textarea>
+    </div>
+    <div class="settings-section">
       <h3>自動削除</h3>
       <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
         <label style="font-size:12px">PC着日から</label>
@@ -699,10 +755,32 @@ body.test-mode .app-header{background:#fff4e0}
       <select id="factoryFilter" onchange="renderFactoryModal()" style="border:1px solid #ccc;border-radius:4px;padding:4px 8px;font-size:12px;font-family:inherit"><option value="">全工場表示</option></select>
       <button class="btn btn-blue" onclick="copyFactoryHTML()">HTMLコピー（Gmail用）</button>
       <button class="btn btn-print" onclick="printFactory()">この工場のみ印刷</button>
+      <button class="btn" onclick="closeModal('factoryModal');openCarrierModal()" style="margin-left:auto">外注運送一覧へ</button>
       <span id="htmlCopiedMsg" style="font-size:11px;color:#27ae60;display:none">コピーしました！</span>
     </div>
     <div id="factoryTableArea"></div>
     <div class="modal-footer"><button class="btn btn-gray" onclick="closeModal('factoryModal')">✕ 閉じる</button></div>
+  </div>
+</div>
+
+<!-- 外注運送一覧モーダル -->
+<div class="modal-overlay" id="carrierModal" style="display:none">
+  <div class="modal" style="width:900px;max-height:85vh;overflow-y:auto">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -20px 16px;padding:10px 20px;background:var(--hdr);border-bottom:1px solid var(--line)">
+      <h2 style="margin:0;padding:0;background:none;border:0">外注運送 一覧</h2>
+      <button class="btn btn-gray" onclick="closeModal('carrierModal')" style="flex-shrink:0">✕ 閉じる</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+      <select id="carrierFilter" onchange="renderCarrierModal()" style="border:1px solid #ccc;border-radius:4px;padding:4px 8px;font-size:12px;font-family:inherit"></select>
+      <button class="btn btn-blue" onclick="copyCarrierHTML()">HTMLコピー（Gmail用）</button>
+      <button class="btn" onclick="openCarrierGmail()">Gmailで下書きを開く</button>
+      <button class="btn btn-print" onclick="printCarrier()">この業者のみ印刷</button>
+      <span id="carrierCopiedMsg" style="font-size:11px;color:#27ae60;display:none">コピーしました！</span>
+    </div>
+    <div id="carrierMailHead" style="font-size:12px;color:#555;margin-bottom:10px"></div>
+    <div id="carrierTableArea"></div>
+    <div style="font-size:11px;color:#888;margin-top:8px">黒字はこの業者に頼む搬入、灰色は参考（土台敷き・上棟・自社で運ぶ分）です。コピーしたメール本文には頼む搬入だけが入ります。「新規」「変更」「取消」は、この業者の一覧を前回コピーした時点と比べて自動で付きます。</div>
+    <div class="modal-footer"><button class="btn btn-gray" onclick="closeModal('carrierModal')">✕ 閉じる</button></div>
   </div>
 </div>
 
@@ -776,7 +854,7 @@ let _localRev=0,_ackRev=0,_inflight=0,_synced=false;
 function _hasUnsaved(){return _localRev!==_ackRev||_inflight>0}
 
 /* Firebaseは空のリスト・空のオブジェクトを保存しないため、受信時に無い項目は空で補う */
-const SYNC_EMPTY_DEFAULTS={properties:[],cellTexts:{},rentalTexts:{},holidays:[],makers:[],salesStaff:[],pcStaff:[],pcFactories:[],factoryHolidays:[],factoryHolShow:[]};
+const SYNC_EMPTY_DEFAULTS={properties:[],cellTexts:{},rentalTexts:{},holidays:[],makers:[],salesStaff:[],pcStaff:[],pcFactories:[],factoryHolidays:[],factoryHolShow:[],carriers:[]};
 
 /* ===== 同期：2人が同時に保存しても上書きで消えないよう、項目ごとにマージして保存 =====
    _base : 最後にサーバーと一致していたデータ（ここからの差分を「手元の変更」とみなす） */
@@ -844,7 +922,7 @@ function mergeData(b,l,r){
   new Set([...Object.keys(b),...Object.keys(l),...Object.keys(r)]).forEach(k=>{
     let v;
     if(k==='properties')v=_mergeProps(b[k],l[k],r[k]);
-    else if(k==='cellTexts'||k==='rentalTexts'||k==='factorySent')v=_mergeMap(b[k],l[k],r[k]);
+    else if(k==='cellTexts'||k==='rentalTexts'||k==='factorySent'||k==='carrierSent'||k==='carrierSentAt')v=_mergeMap(b[k],l[k],r[k]);
     else v=_eq(l[k],b[k])?r[k]:l[k];
     if(v!==undefined)out[k]=v;
   });
@@ -1280,12 +1358,15 @@ function normalizeDates(saved){
       dodai:normDate(p.dodai),
       joto:normDate(p.joto),
       finalCheck:normDate(p.finalCheck),
+      rawdates:(Array.isArray(p.rawdates)?p.rawdates:(p.rawdates?Object.values(p.rawdates):[])).map(normDate).filter(Boolean),
     }));
   }
   if(saved.factoryHolidays&&!Array.isArray(saved.factoryHolidays))saved.factoryHolidays=Object.values(saved.factoryHolidays);
   if(Array.isArray(saved.factoryHolidays)){
     saved.factoryHolidays=saved.factoryHolidays.filter(Boolean).map(h=>({...h,start:normDate(h.start),end:normDate(h.end)}));
   }
+  if(saved.carriers&&!Array.isArray(saved.carriers))saved.carriers=Object.values(saved.carriers);
+  if(Array.isArray(saved.carriers))saved.carriers=saved.carriers.filter(Boolean);
   if(saved.factoryHolShow&&!Array.isArray(saved.factoryHolShow))saved.factoryHolShow=Object.values(saved.factoryHolShow);
   if(Array.isArray(saved.holidays)){
     saved.holidays=saved.holidays.filter(Boolean).map(h=>({...h,start:normDate(h.start),end:normDate(h.end)}));
@@ -1325,6 +1406,52 @@ function fmtTsubo(v){
   const n=parseFloat(s);
   if(isNaN(n))return v;
   return n.toFixed(2)+'坪';
+}
+
+/* ===== 配送（PC配送・未加工材）=====
+   pcDeliv : 'own'=自社配送 / 'out'=外注（pcCarrier） / 'none'=なし　未設定は自社配送
+   rawDeliv: 'with'=PCと同送 / 'own'=自社配送 / 'out'=外注（rawCarrier） / 'none'=なし　未設定はPCと同送
+   rawdates: 未加工材を別便で運ぶ日（own・out のときだけ使う） */
+function delivOf(p){
+  const pm=['own','out','none'].includes(p.pcDeliv)?p.pcDeliv:'own';
+  const rm=['with','own','out','none'].includes(p.rawDeliv)?p.rawDeliv:'with';
+  return {pc:{mode:pm,carrier:pm==='out'?(p.pcCarrier||''):''},raw:{mode:rm,carrier:rm==='out'?(p.rawCarrier||''):''}};
+}
+function rawDatesOf(p){
+  const m=delivOf(p).raw.mode;
+  if(m!=='own'&&m!=='out')return[];
+  return (Array.isArray(p.rawdates)?p.rawdates:[]).filter(Boolean);
+}
+function pcDatesOf(p){return (p.pcdates&&p.pcdates.length?p.pcdates:(p.pcdate?[p.pcdate]:[])).filter(Boolean);}
+/* この物件の外注先（業者名の一覧） */
+function carriersOf(p){
+  const d=delivOf(p),out=[];
+  if(d.pc.mode==='out'&&d.pc.carrier)out.push(d.pc.carrier);
+  if(d.raw.mode==='out'&&d.raw.carrier&&!out.includes(d.raw.carrier))out.push(d.raw.carrier);
+  return out;
+}
+function delivText(m,c,kind){
+  if(m==='out')return c||'外注（業者未選択）';
+  if(m==='none')return 'なし';
+  if(m==='with')return 'PCと同送';
+  return '自社配送';
+}
+function delivCls(m){return m==='out'?'dv-out':m==='none'?'dv-none':'dv-own'}
+/* 選択肢（値は own / with / none / out:業者名） */
+function delivOptions(kind,cur){
+  const o=[];
+  if(kind==='raw')o.push(['with','PCと同送']);
+  o.push(['own','自社配送']);
+  (state.carriers||[]).forEach(c=>{if(c&&c.name)o.push(['out:'+c.name,'外注：'+c.name]);});
+  if(cur&&cur.startsWith('out:')&&!o.some(x=>x[0]===cur))o.push([cur,'外注：'+cur.slice(4)]);
+  o.push(['none','なし']);
+  return o.map(([v,l])=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`).join('');
+}
+function delivVal(m,c){return m==='out'?'out:'+(c||''):m}
+function applyDelivVal(p,kind,val){
+  const m=val.startsWith('out:')?'out':val;
+  if(kind==='pc'){p.pcDeliv=m;p.pcCarrier=m==='out'?val.slice(4):'';}
+  else{p.rawDeliv=m;p.rawCarrier=m==='out'?val.slice(4):'';}
 }
 
 /* ===== State ===== */
@@ -1450,7 +1577,7 @@ function getDates(){
 
 /* ===== テーブル描画 ===== */
 /* 列幅：物件概要・行ラベル・日曜は固定、平日は残りを均等に分ける（最小幅を下回るときだけ横スクロール） */
-const INFO_W=260,LABEL_W=36,SUN_W=32,DAY_MIN=46;
+const INFO_W=320,LABEL_W=36,SUN_W=32,DAY_MIN=46;
 /* 日付ごとの色分けクラス（土曜・長期休暇・日曜祝日・今日） */
 function dayCls(d){
   const dow=d.getDay();
@@ -1593,8 +1720,8 @@ function renderTable(){
 
     const nameFull=prop.name||'';
     const makerFull=(prop.makerName||'')+(prop.makerStaff?' ('+prop.makerStaff+')':'');
-    const nameFs=calcFs(nameFull,170,15,10);
-    const makerFs=makerFull?calcFs(makerFull,170,12,9):12;
+    const nameFs=calcFs(nameFull,150,15,10);
+    const makerFs=makerFull?calcFs(makerFull,130,12,10):12;
 
     /* 工務店担当の選択肢（工務店マスタから） */
     const mk=state.makers.find(m=>m.name===prop.makerName);
@@ -1612,6 +1739,16 @@ function renderTable(){
       ?(' <span style="color:#636366">(</span><span class="editable" onclick="openInlineEdit(event,'+prop.id+',\'makerStaff\',\'工務店担当\',\'staffSelect\')">'+esc(prop.makerStaff||'未選択')+'</span><span style="color:#636366">)</span>')
       :'';
     const _ts='<span class="editable" onclick="openInlineEdit(event,'+prop.id+',\'tsubo\',\'坪数\',\'text\')">'+esc(fmtTsubo(prop.tsubo)||'--')+'</span> / <span class="editable" onclick="openInlineEdit(event,'+prop.id+',\'floors\',\'階数\',\'floorsSelect\')">'+esc(prop.floors||'--')+'</span>';
+    const _addr=prop.address
+      ?`<span class="prop-addr editable" onclick="openInlineEdit(event,${prop.id},'address','現場住所','text')" title="${esc(prop.address)}（クリックで編集）">${esc(prop.address)}</span>`
+      :`<span class="prop-addr editable print-hide" style="color:#bbb" onclick="openInlineEdit(event,${prop.id},'address','現場住所','text')" title="現場住所を入力">住所を入力</span>`;
+
+    /* 配送（PC配送・未加工材） */
+    const _dv=delivOf(prop);
+    const _dvPc=`<span class="dv-item">PC<span class="dv-pill ${delivCls(_dv.pc.mode)} editable" onclick="openInlineEdit(event,${prop.id},'_pcDeliv','PC配送','pcDelivSelect')" title="PC配送：${esc(delivText(_dv.pc.mode,_dv.pc.carrier))}（クリックで変更）">${esc(delivText(_dv.pc.mode,_dv.pc.carrier))}</span></span>`;
+    const _rawTxt=delivText(_dv.raw.mode,_dv.raw.carrier);
+    const _dvRaw=`<span class="dv-item">未加工<span class="dv-pill ${_dv.raw.mode==='with'?delivCls(_dv.pc.mode):delivCls(_dv.raw.mode)} editable" onclick="openInlineEdit(event,${prop.id},'_rawDeliv','未加工材','rawDelivSelect')" title="未加工材：${esc(_rawTxt)}（クリックで変更）">${esc(_rawTxt)}</span></span>`;
+    const _cn=prop.carrierNote?`<span class="dv-cnote" title="運送業者向け備考：${esc(prop.carrierNote)}">運送備考</span>`:'';
 
     const noteHtml=prop.note
       ?`※<span class="editable" onclick="openInlineEdit(event,${prop.id},'note','備考','text')" title="${esc(prop.note)}（クリックで編集）">${esc(prop.note)}</span>`
@@ -1619,16 +1756,16 @@ function renderTable(){
 
     const infoCell=`<td class="prop-info-cell" rowspan="5"><div class="pi">
       <div class="pi-row">
-        <div class="prop-name editable" style="font-size:${nameFs}px;background:${getPcNameBg(prop.pc)}" onclick="openInlineEdit(event,${prop.id},'name','物件名','text')" title="${esc(nameFull)}（クリックで編集）">${esc(nameFull)||'(物件名未入力)'}</div>
-        ${factoryTag}
+        <div class="prop-name pn-fit editable" style="font-size:${nameFs}px;background:${getPcNameBg(prop.pc)}" onclick="openInlineEdit(event,${prop.id},'name','物件名','text')" title="${esc(nameFull)}（クリックで編集）">${esc(nameFull)||'(物件名未入力)'}</div>
+        <span class="pm-name" style="font-size:${makerFs}px" title="${esc(makerFull)}">${_mn}${_ms}</span>
         ${_w.msgs.length?`<span class="warn-ico no-print" title="${esc(_w.msgs.join('\n'))}">!</span>`:''}
         <button class="prop-edit-btn no-print edit-only" onclick="openEditModal(${prop.id})" title="まとめて編集" aria-label="この物件をまとめて編集"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
         <button class="prop-delete-btn no-print edit-only" onclick="deleteProp(${prop.id})" title="削除" aria-label="この物件を削除"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
-      <div class="prop-maker-line" style="font-size:${makerFs}px"><span class="pm-name">${_mn}${_ms}</span><span class="pm-size">${_ts}</span></div>
-      <div class="prop-dates">${pcDateStr}${dateField('dodai','土台','土台敷き日')}${dateField('joto','上棟','上棟日')}${propAlertBadges(prop,'hw')}</div>
-      <div class="prop-staff"><span class="pc-pill editable" style="${pcPillStyle(prop.pc)}" onclick="openInlineEdit(event,${prop.id},'pc','PC担当','pcSelect')" title="PC担当を変更">PC ${esc(prop.pc||'--')}</span><span>営業 <b class="editable" onclick="openInlineEdit(event,${prop.id},'sales','営業担当','salesSelect')" title="営業担当を変更">${esc(prop.sales||'--')}</b></span>${dateField('finalCheck','最終確認','最終確認日')}${propAlertBadges(prop,'fc')}</div>
-      <div class="prop-note">${noteHtml}</div>
+      <div class="prop-size-line"><span class="pm-size">${_ts}</span>${_addr}</div>
+      <div class="prop-dates">${pcDateStr}${dateField('dodai','土台','土台敷き日')}${dateField('joto','上棟','上棟日')}${dateField('finalCheck','最終確認','最終確認日')}</div>
+      <div class="prop-deliv">${factoryTag}${_dvPc}${_dvRaw}${_cn}</div>
+      <div class="prop-staff"><span class="pc-pill editable" style="${pcPillStyle(prop.pc)}" onclick="openInlineEdit(event,${prop.id},'pc','PC担当','pcSelect')" title="PC担当を変更">PC ${esc(prop.pc||'--')}</span><span>営業 <b class="editable" onclick="openInlineEdit(event,${prop.id},'sales','営業担当','salesSelect')" title="営業担当を変更">${esc(prop.sales||'--')}</b></span>${propAlertBadges(prop,'hw')}${propAlertBadges(prop,'fc')}<span class="prop-note">${noteHtml}</span></div>
     </div></td>`;
 
     html+=`<tbody class="prop-group">`;
@@ -1692,20 +1829,30 @@ function propWarnings(p){
     if(why){msgs.push(`${lbl} ${fmtShort(ds)} が${why}です`);dates.add(ds);}
   };
   pcs.forEach(d=>off(d,'PC着'));
+  const raws=rawDatesOf(p);
+  if(p.dodai){
+    const lateR=raws.filter(d=>d>p.dodai);
+    if(lateR.length){msgs.push('未加工着が土台敷きより後になっています');lateR.forEach(d=>dates.add(d));}
+  }
+  raws.forEach(d=>off(d,'未加工着'));
+  const dv=delivOf(p);
+  if((dv.pc.mode==='out'&&!dv.pc.carrier)||(dv.raw.mode==='out'&&!dv.raw.carrier))msgs.push('外注の運送業者が選ばれていません');
+  if((dv.raw.mode==='own'||dv.raw.mode==='out')&&!raws.length)msgs.push('未加工材が別便ですが、未加工着日が入っていません');
   if(p.dodai)off(p.dodai,'土台敷き');
   if(p.joto)off(p.joto,'上棟');
   return {msgs,dates};
 }
 
 /* ===== 絞り込み（PC担当・工場・名前検索）===== */
-const _flt={pc:'',factory:'',q:''};
-function filterActive(){return !!(_flt.pc||_flt.factory||_flt.q)}
+const _flt={pc:'',factory:'',deliv:'',q:''};
+function filterActive(){return !!(_flt.pc||_flt.factory||_flt.deliv||_flt.q)}
 function matchFilter(p){
   if(_flt.pc&&(p.pc||'')!==_flt.pc)return false;
   if(_flt.factory&&(_flt.factory==='__unset__'?!!p.pcFactory:p.pcFactory!==_flt.factory))return false;
+  if(_flt.deliv){const cs=carriersOf(p);if(_flt.deliv==='__out__'?!cs.length:!cs.includes(_flt.deliv))return false;}
   if(_flt.q){
     const q=_flt.q.toLowerCase();
-    const hay=[p.name,p.makerName,p.makerStaff,p.note].map(x=>String(x||'').toLowerCase()).join(' ');
+    const hay=[p.name,p.makerName,p.makerStaff,p.note,p.address].map(x=>String(x||'').toLowerCase()).join(' ');
     if(!hay.includes(q))return false;
   }
   return true;
@@ -1713,11 +1860,12 @@ function matchFilter(p){
 function setFilter(){
   _flt.pc=document.getElementById('flt_pc').value;
   _flt.factory=document.getElementById('flt_factory').value;
+  _flt.deliv=document.getElementById('flt_deliv').value;
   _flt.q=document.getElementById('flt_q').value.trim();
   renderTable();
 }
 function clearFilter(){
-  ['flt_pc','flt_factory','flt_q'].forEach(id=>document.getElementById(id).value='');
+  ['flt_pc','flt_factory','flt_deliv','flt_q'].forEach(id=>document.getElementById(id).value='');
   setFilter();
 }
 function refreshFilterOptions(){
@@ -1732,6 +1880,8 @@ function refreshFilterOptions(){
   };
   fill('flt_pc','PC担当：全員',state.pcStaff||[]);
   fill('flt_factory','工場：すべて',state.pcFactories||[],'<option value="__unset__">工場：未設定</option>');
+  fill('flt_deliv','配送：すべて',(state.carriers||[]).map(c=>c.name).filter(Boolean),'');
+  {const sel=document.getElementById('flt_deliv');if(sel){const cur=_flt.deliv;sel.insertAdjacentHTML('beforeend','<option value="__out__">配送：外注のみ</option>');sel.value=cur;if(sel.value!==cur)sel.value='';sel.dataset.v=sel.value;}}
   const box=document.getElementById('fltBox');if(box)box.classList.toggle('active',filterActive());
 }
 
@@ -1771,6 +1921,36 @@ function openEditModal(id){
   _setSel('f_pc',p.pc||'');
   _setSel('f_pcFactory',p.pcFactory||'');
   document.getElementById('f_note').value=p.note||'';
+  document.getElementById('f_address').value=p.address||'';
+  document.getElementById('f_carrierNote').value=p.carrierNote||'';
+  const _dv=delivOf(p);
+  document.getElementById('f_pcDeliv').innerHTML=delivOptions('pc',delivVal(_dv.pc.mode,_dv.pc.carrier));
+  document.getElementById('f_rawDeliv').innerHTML=delivOptions('raw',delivVal(_dv.raw.mode,_dv.raw.carrier));
+  const _rw=document.getElementById('f_rawdates_wrap');_rw.innerHTML='';
+  (Array.isArray(p.rawdates)?p.rawdates:[]).filter(Boolean).forEach(d=>addRawdateField(d));
+  onRawDelivChange();
+}
+/* 未加工着日の入力欄 */
+function addRawdateField(v){
+  const inp=document.createElement('input');
+  inp.type='date';inp.className='f_rawdate_item';
+  inp.style.cssText='margin-bottom:3px;width:100%;border:1px solid #ccc;border-radius:4px;padding:5px 8px;font-size:12px;font-family:inherit';
+  if(typeof v==='string')inp.value=v;
+  document.getElementById('f_rawdates_wrap').appendChild(inp);
+}
+function onRawDelivChange(){
+  const v=document.getElementById('f_rawDeliv').value;
+  const sep=v==='own'||v.startsWith('out:');
+  document.getElementById('f_rawdates_box').style.display=sep?'':'none';
+  if(sep&&!document.querySelector('.f_rawdate_item'))addRawdateField();
+}
+/* 新規・編集画面の配送欄を物件に書き込む */
+function readDelivForm(p){
+  applyDelivVal(p,'pc',document.getElementById('f_pcDeliv').value||'own');
+  applyDelivVal(p,'raw',document.getElementById('f_rawDeliv').value||'with');
+  p.rawdates=Array.from(new Set(Array.from(document.querySelectorAll('.f_rawdate_item')).map(i=>i.value).filter(Boolean))).sort();
+  p.carrierNote=document.getElementById('f_carrierNote').value.trim();
+  p.address=document.getElementById('f_address').value.trim();
 }
 function saveEditedProperty(name){
   const p=state.properties.find(x=>x.id===_editPropId);
@@ -1792,6 +1972,7 @@ function saveEditedProperty(name){
   p.pc=document.getElementById('f_pc').value;
   p.note=document.getElementById('f_note').value;
   p.pcFactory=document.getElementById('f_pcFactory').value;
+  readDelivForm(p);
   /* 日付が変わった予定はセルのラベルも移動（インライン編集と同じ扱い） */
   [['dodai','土台敷き'],['joto','上棟']].forEach(([f,lbl])=>{
     if(old[f]===p[f])return;
@@ -1874,7 +2055,8 @@ function renderMobileList(){
     state.properties.forEach(p=>{
       const evs=getEventsOnDate(p,ds,'koudo');
       const labels=evs.map(e=>e.label);
-      const sub=esc((p.makerName||'')+(p.pc?'　PC '+p.pc:''));
+      const _cs=carriersOf(p);
+      const sub=esc((p.makerName||'')+(p.pc?'　PC '+p.pc:'')+(_cs.length?'　外注 '+_cs.join('・'):''));
       evs.forEach(ev=>items.push(`<div class="ml-item"><span class="cell-event ${ev.cls}">${esc(ev.label)}</span><span><span class="ml-name">${esc(p.name)}</span><br><span class="ml-sub">${sub}</span></span></div>`));
       ['koudo','am1','am2','pm1','pm2'].forEach(rk=>{
         const t=state.cellTexts[`${p.id}_${ds}_${rk}`];
@@ -1908,6 +2090,10 @@ function getEventsOnDate(prop,ds,rowKey){
       const _lbl=_pcTotal===1?'PC着':('PC着'+(_pi+1));
       evs.push({type:'pc',label:_lbl,cls:'event-pc',propId:prop.id,date:ds,pcIdx:_pi});
     }
+  });
+  const _raws=rawDatesOf(prop);
+  _raws.forEach((_rd,_ri)=>{
+    if(isoDate(toDate(_rd))===ds)evs.push({type:'raw',label:_raws.length===1?'未加工着':('未加工着'+(_ri+1)),cls:'event-raw',propId:prop.id,date:ds,rawIdx:_ri});
   });
   if(prop.dodai&&isoDate(toDate(prop.dodai))===ds) evs.push({type:'dodai',label:'土台敷き',cls:'event-dodai',propId:prop.id,date:ds});
   if(prop.joto&&isoDate(toDate(prop.joto))===ds) evs.push({type:'joto',label:'上棟',cls:'event-joto',propId:prop.id,date:ds});
@@ -1963,6 +2149,11 @@ function openInlineEdit(e,propId,field,label,type){
     const sel=document.getElementById('editSelect');
     sel.innerHTML='<option value="">-- 未設定 --</option>'+state.pcFactories.map(f=>`<option value="${esc(f)}"${prop[field]===f?' selected':''}>${esc(f)}</option>`).join('');
     sel.style.display='block';
+  } else if(type==='pcDelivSelect'||type==='rawDelivSelect'){
+    const sel=document.getElementById('editSelect');
+    const dv=delivOf(prop);
+    sel.innerHTML=type==='pcDelivSelect'?delivOptions('pc',delivVal(dv.pc.mode,dv.pc.carrier)):delivOptions('raw',delivVal(dv.raw.mode,dv.raw.carrier));
+    sel.style.display='block';
   } else if(type==='statusSelect'){
     const sel=document.getElementById('editSelect');
     const opts=['','新規','変更'];
@@ -1996,6 +2187,18 @@ function closeInlineEdit(save){
       else if(dt.style.display!=='none')val=dt.value;
       else if(sel.style.display!=='none')val=sel.value;
       const oldVal=prop[_editCtx.field];
+      if(_editCtx.field==='_pcDeliv'||_editCtx.field==='_rawDeliv'){
+        applyDelivVal(prop,_editCtx.field==='_pcDeliv'?'pc':'raw',val||(_editCtx.field==='_pcDeliv'?'own':'with'));
+        if(_editCtx.field==='_rawDeliv'&&(prop.rawDeliv==='own'||prop.rawDeliv==='out')&&!rawDatesOf(prop).length)
+          showToast('未加工着日は「まとめて編集」で入れてください');
+        scheduleAutoSave();
+      } else if(_editCtx.field==='rawdate'){
+        const _r=(Array.isArray(prop.rawdates)?[...prop.rawdates]:[]).filter(Boolean);
+        const _i=typeof _editCtx.rawIdx==='number'?_editCtx.rawIdx:0;
+        if(val)_r[_i]=val;else _r.splice(_i,1);
+        prop.rawdates=_r.filter(Boolean);
+        scheduleAutoSave();
+      } else {
       prop[_editCtx.field]=val;
       /* 日付フィールドが変わった場合、対応するcellTextバッジも移動 */
       const dateFields={pcdate:'PC着',dodai:'土台敷き',joto:'上棟'};
@@ -2042,6 +2245,7 @@ function closeInlineEdit(save){
         }
       }
       scheduleAutoSave();
+      }
     }
   }
   document.getElementById('editPopup').style.display='none';
@@ -2104,6 +2308,17 @@ function onDrop(e){
     renderTable();scheduleAutoSave();
     return;
   }
+  /* 未加工着は rawdates の該当日を更新 */
+  if(ev.type==='raw'){
+    const _r=(Array.isArray(prop.rawdates)?[...prop.rawdates]:[]).filter(Boolean);
+    const _i=typeof ev.rawIdx==='number'?ev.rawIdx:0;
+    _r[_i]=newDate;
+    prop.rawdates=_r;
+    _drag=null;
+    document.querySelectorAll('.dragging').forEach(el=>el.classList.remove('dragging'));
+    renderTable();scheduleAutoSave();
+    return;
+  }
   const _lblMap={pc:'PC着',dodai:'土台敷き',joto:'上棟'};
   const _fld=_dtMap[ev.type];
   if(_fld){
@@ -2136,8 +2351,8 @@ function onBadgeDblClick(e,ev){
   const prop=state.properties.find(p=>p.id===ev.propId);
   if(!prop) return;
 
-  const fldMap={pc:'pcdate',dodai:'dodai',joto:'joto'};
-  const lblMap={pc:'PC着',dodai:'土台敷き',joto:'上棟'};
+  const fldMap={pc:'pcdate',dodai:'dodai',joto:'joto',raw:'rawdate'};
+  const lblMap={pc:'PC着',dodai:'土台敷き',joto:'上棟',raw:'未加工着'};
   const fld=fldMap[ev.type];
   if(!fld) return;
 
@@ -2147,7 +2362,7 @@ function onBadgeDblClick(e,ev){
   document.getElementById('editInput').style.display='none';
   document.getElementById('editSelect').style.display='none';
   const dt=document.getElementById('editDate');
-  dt.value=prop[fld]||'';
+  dt.value=ev.type==='raw'?(ev.date||''):(prop[fld]||'');
   dt.style.display='block';
 
   /* 削除ボタンを一時追加 */
@@ -2169,6 +2384,10 @@ function onBadgeDblClick(e,ev){
       prop.pcdate=_pcs.sort()[0]||'';
       Object.keys(state.cellTexts).forEach(k=>{if(k.startsWith(prop.id+'_')&&k.endsWith('_koudo')&&state.cellTexts[k].startsWith('PC着'))delete state.cellTexts[k];});
       _pcs.forEach((_pd,_pi)=>{state.cellTexts[prop.id+'_'+_pd+'_koudo']=_pcs.length===1?'PC着':('PC着'+(_pi+1));});
+    } else if(ev.type==='raw'){
+      const _r=(Array.isArray(prop.rawdates)?[...prop.rawdates]:[]).filter(Boolean);
+      _r.splice(typeof ev.rawIdx==='number'?ev.rawIdx:0,1);
+      prop.rawdates=_r;
     } else {
       prop[fld]='';
       Object.keys(state.cellTexts).forEach(k=>{
@@ -2183,7 +2402,7 @@ function onBadgeDblClick(e,ev){
   };
 
   /* 保存時の処理を上書き */
-  _editCtx={propId:ev.propId,field:fld};
+  _editCtx={propId:ev.propId,field:fld,rawIdx:ev.rawIdx};
 
   const rect=e.target.getBoundingClientRect();
   const winW=window.innerWidth,winH=window.innerHeight;
@@ -2335,13 +2554,17 @@ function openAddModal(){
   _editPropId=null;
   document.getElementById('addModalTitle').textContent='新規物件登録';
   document.getElementById('addModalSave').textContent='登録';
-  ['f_name','f_tsubo','f_finalCheck','f_dodai','f_joto','f_note','f_makerFree']
+  ['f_name','f_tsubo','f_finalCheck','f_dodai','f_joto','f_note','f_makerFree','f_address','f_carrierNote']
     .forEach(id=>document.getElementById(id).value='');
   document.getElementById('f_pcFactory').value='';
   /* PC着日フィールドをリセット（1つだけに戻す） */
   const wrap=document.getElementById('f_pcdates_wrap');
   wrap.innerHTML='<input type="date" class="f_pcdate_item" style="margin-bottom:3px;width:100%;border:1px solid #ccc;border-radius:4px;padding:5px 8px;font-size:12px;font-family:inherit">';
   document.getElementById('f_floors').value='';
+  document.getElementById('f_pcDeliv').innerHTML=delivOptions('pc','own');
+  document.getElementById('f_rawDeliv').innerHTML=delivOptions('raw','with');
+  document.getElementById('f_rawdates_wrap').innerHTML='';
+  document.getElementById('f_rawdates_box').style.display='none';
   populateMakerSelect();populateSalesSelect();populatePcSelect();populateFactorySelect();
   document.getElementById('addModal').style.display='flex';
 }
@@ -2395,6 +2618,7 @@ function saveProperty(){
   });
   /* 新規登録時：日付が入力されていればcellTextにも反映 */
   const _np=state.properties[state.properties.length-1];
+  readDelivForm(_np);
   /* PC着複数対応 */
   const _pcsInit=(_np.pcdates&&_np.pcdates.length?_np.pcdates:[]).filter(Boolean);
   const _pcTotInit=_pcsInit.length;
@@ -2593,7 +2817,7 @@ function buildSettingsLayout(){
   const secs=[...m.querySelectorAll(':scope > .settings-section')];
   const by=t=>secs.filter(s=>s.querySelector('h3')&&s.querySelector('h3').textContent.trim().startsWith(t));
   const panes=[['一般',by('この端末')],['アラート',by('アラート')],['メール通知',by('メール通知')],['工務店',by('工務店マスタ')],
-    ['担当者',by('弊社担当マスタ')],['PC工場',[...by('PC工場マスタ'),...by('PC工場の長期休暇')]],['長期休暇',by('長期休暇マスタ')],
+    ['担当者',by('弊社担当マスタ')],['PC工場',[...by('PC工場マスタ'),...by('PC工場の長期休暇')]],['長期休暇',by('長期休暇マスタ')],['運送業者',by('運送業者マスタ')],
     ['自動削除',by('自動削除')],['バックアップ',by('バックアップ')]];
   const body=document.createElement('div');body.className='st-body';
   const side=document.createElement('div');side.className='st-side';
@@ -2844,12 +3068,13 @@ function buildFactoryTable(g){
         <th style="text-align:left;padding:3px 6px;border:0.5px solid #ddd;width:170px">現場名 / 工務店</th>
         <th style="text-align:left;padding:3px 6px;border:0.5px solid #ddd;width:48px;white-space:nowrap">PC担当</th>
         <th style="text-align:center;padding:3px 6px;border:0.5px solid #ddd;width:85px;white-space:nowrap">PC着日</th>
+        <th style="text-align:left;padding:3px 6px;border:0.5px solid #ddd;width:110px;white-space:nowrap">配送</th>
         <th style="text-align:center;padding:3px 6px;border:0.5px solid #ddd;width:68px;white-space:nowrap">土台敷き</th>
         <th style="text-align:center;padding:3px 6px;border:0.5px solid #ddd;width:62px;white-space:nowrap">上棟日</th>
         <th style="text-align:left;padding:3px 6px;border:0.5px solid #ddd">備考</th>
       </tr></thead><tbody>`;
   if(g.props.length===0){
-    html+='<tr><td colspan="6" style="padding:10px;text-align:center;color:#aaa">物件がありません</td></tr>';
+    html+='<tr><td colspan="8" style="padding:10px;text-align:center;color:#aaa">物件がありません</td></tr>';
   } else {
     g.props.forEach(p=>{
       const pcs=(p.pcdates&&p.pcdates.length?p.pcdates:(p.pcdate?[p.pcdate]:[])).filter(Boolean).sort();
@@ -2870,6 +3095,7 @@ function buildFactoryTable(g){
         </td>
         <td style="padding:3px 6px;border:0.5px solid #ddd;white-space:nowrap"><span style="font-size:11px;padding:2px 7px;border-radius:4px;${pcBg}">${esc(p.pc||'--')}</span></td>
         <td style="padding:3px 6px;border:0.5px solid #ddd;text-align:center">${pcStr}</td>
+        <td style="padding:3px 6px;border:0.5px solid #ddd;font-size:11px;white-space:nowrap">${factoryDelivCell(p)}</td>
         <td style="padding:3px 6px;border:0.5px solid #ddd;text-align:center;font-size:12px">${p.dodai?fmtShort(p.dodai):'<span style="color:#aaa">未定</span>'}</td>
         <td style="padding:3px 6px;border:0.5px solid #ddd;text-align:center;font-size:12px">${p.joto?fmtShort(p.joto):'<span style="color:#aaa">未定</span>'}</td>
         <td style="padding:3px 6px;border:0.5px solid #ddd;font-size:12px;color:#555">${esc(p.note||'')} </td>
@@ -2878,6 +3104,15 @@ function buildFactoryTable(g){
   }
   html+='</tbody></table></div>';
   return html;
+}
+
+/* 工場別一覧の配送欄 */
+function factoryDelivCell(p){
+  const d=delivOf(p);
+  const col=m=>m==='out'?'color:#1b6b32;font-weight:700':m==='none'?'color:#999':'color:#333';
+  const raws=rawDatesOf(p);
+  const rawTxt=delivText(d.raw.mode,d.raw.carrier)+(raws.length?'（'+raws.map(fmtShort).join('・')+'）':'');
+  return `<div>PC：<span style="${col(d.pc.mode)}">${esc(delivText(d.pc.mode,d.pc.carrier))}</span></div><div>未加工：<span style="${col(d.raw.mode==='with'?d.pc.mode:d.raw.mode)}">${esc(rawTxt)}</span></div>`;
 }
 
 /* ステータスをクリックで切り替え */
@@ -2962,13 +3197,255 @@ function printFactory(){
   setTimeout(()=>w.print(),500);
 }
 
+/* ===== 運送業者マスタ ===== */
+function renderCarrierList(){
+  const el=document.getElementById('carrierList');if(!el)return;
+  const list=state.carriers||[];
+  el.innerHTML=list.length?list.map((c,i)=>{
+    const used=state.properties.filter(p=>carriersOf(p).includes(c.name)).length;
+    return `<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,.8fr) auto;gap:4px;align-items:center;margin-bottom:4px">
+      <input class="small-input" value="${esc(c.name)}" onchange="updateCarrier(${i},'name',this.value)" title="業者名">
+      <input class="small-input" type="email" value="${esc(c.email)}" placeholder="メールアドレス" onchange="updateCarrier(${i},'email',this.value)">
+      <input class="small-input" value="${esc(c.contact)}" placeholder="担当者" onchange="updateCarrier(${i},'contact',this.value)">
+      <button class="btn btn-red" style="padding:1px 7px;font-size:10px" onclick="removeCarrier(${i})" title="${used?used+'件の物件で使っています':''}">削除</button>
+    </div>`;}).join(''):'<div style="font-size:11px;color:#aaa">登録なし</div>';
+  const sg=document.getElementById('carrierSign');if(sg&&document.activeElement!==sg)sg.value=state.carrierSign||'';
+}
+function addCarrier(){
+  const name=document.getElementById('newCarrierName').value.trim();
+  if(!name){showToast('業者名を入力してください');return;}
+  if(!state.carriers)state.carriers=[];
+  if(state.carriers.some(c=>c.name===name)){showToast('同じ名前の業者があります');return;}
+  state.carriers.push({name,email:document.getElementById('newCarrierEmail').value.trim(),contact:document.getElementById('newCarrierContact').value.trim()});
+  ['newCarrierName','newCarrierEmail','newCarrierContact'].forEach(id=>document.getElementById(id).value='');
+  renderCarrierList();renderTable();scheduleAutoSave();
+}
+function updateCarrier(i,field,val){
+  const c=(state.carriers||[])[i];if(!c)return;
+  val=String(val||'').trim();
+  if(field==='name'){
+    if(!val){showToast('業者名は空にできません');renderCarrierList();return;}
+    if(val!==c.name&&state.carriers.some(x=>x.name===val)){showToast('同じ名前の業者があります');renderCarrierList();return;}
+    const old=c.name;
+    /* この業者を選んでいる物件と、送信記録も新しい名前にする */
+    state.properties.forEach(p=>{if(p.pcCarrier===old)p.pcCarrier=val;if(p.rawCarrier===old)p.rawCarrier=val;});
+    const ok=_csKey(old),nk=_csKey(val);
+    if(state.carrierSent&&state.carrierSent[ok]){state.carrierSent[nk]=state.carrierSent[ok];delete state.carrierSent[ok];}
+    if(state.carrierSentAt&&state.carrierSentAt[ok]){state.carrierSentAt[nk]=state.carrierSentAt[ok];delete state.carrierSentAt[ok];}
+  }
+  c[field]=val;
+  renderCarrierList();renderTable();scheduleAutoSave();
+}
+function removeCarrier(i){
+  const c=(state.carriers||[])[i];if(!c)return;
+  const used=state.properties.filter(p=>carriersOf(p).includes(c.name));
+  if(used.length){alert(`「${c.name}」は ${used.length}件の物件で外注先に選ばれているため削除できません。\n先に物件の配送を変えてください。\n\n`+used.slice(0,8).map(p=>'・'+(p.name||'')).join('\n'));return;}
+  if(!confirm(`運送業者「${c.name}」を削除しますか？`))return;
+  state.carriers.splice(i,1);
+  renderCarrierList();renderTable();scheduleAutoSave();
+}
+function saveCarrierSign(){
+  state.carrierSign=document.getElementById('carrierSign').value;
+  scheduleAutoSave();
+}
+
+/* ===== 外注運送一覧 ===== */
+/* Firebaseのキーに使えない文字を避けた業者キー */
+function _csKey(name){return 'c_'+String(name||'').replace(/[.#$\[\]\/]/g,'_')}
+const _DOWJ='日月火水木金土';
+function _mdw(ds){const d=toDate(ds);return d?`${d.getMonth()+1}/${d.getDate()}(${_DOWJ[d.getDay()]})`:'';}
+/* その日のAM1〜PM2などに書いた時間指定（※で始まる社内メモ・バッジと同じ文字は除く） */
+function _dayNotes(p,ds){
+  const out=[];
+  ['koudo','am1','am2','pm1','pm2'].forEach(rk=>{
+    const t=String(state.cellTexts[`${p.id}_${ds}_${rk}`]||'').trim();
+    if(!t||t.startsWith('※')||t.startsWith('*'))return;
+    if(rk==='koudo'&&(t==='PC着'||/^PC着\d+$/.test(t)||t==='土台敷き'||t==='上棟'||/^未加工着\d*$/.test(t)))return;
+    out.push(t);
+  });
+  return out.join('　');
+}
+/* 業者 name に頼む搬入（jobs）と参考の工程（refs）を作る */
+function carrierJobs(p,name){
+  const d=delivOf(p),jobs=[],refs=[];
+  const pcs=pcDatesOf(p).slice().sort(),raws=rawDatesOf(p).slice().sort();
+  const pcMine=d.pc.mode==='out'&&d.pc.carrier===name;
+  const rawMine=d.raw.mode==='out'&&d.raw.carrier===name;
+  pcs.forEach((ds,i)=>{
+    const lbl=(pcs.length===1?'PC着':'PC着'+(i+1))+(d.raw.mode==='with'?'（未加工材同送）':'');
+    const it={date:ds,label:lbl,note:_dayNotes(p,ds)};
+    if(pcMine)jobs.push(it);else if(rawMine&&d.pc.mode!=='none')refs.push({...it,label:lbl+'（'+delivText(d.pc.mode,d.pc.carrier)+'）'});
+  });
+  raws.forEach((ds,i)=>{
+    const lbl=raws.length===1?'未加工着':'未加工着'+(i+1);
+    const it={date:ds,label:lbl,note:_dayNotes(p,ds)};
+    if(rawMine)jobs.push(it);else if(pcMine)refs.push({...it,label:lbl+'（'+delivText(d.raw.mode,d.raw.carrier)+'）'});
+  });
+  if(p.dodai)refs.push({date:p.dodai,label:'土台敷き',note:''});
+  if(p.joto)refs.push({date:p.joto,label:'上棟',note:''});
+  const by=(a,b)=>String(a.date).localeCompare(String(b.date));
+  jobs.sort(by);refs.sort(by);
+  const kinds=[];if(pcMine)kinds.push('PC');if(rawMine||(pcMine&&d.raw.mode==='with'))kinds.push('未加工');
+  return {jobs,refs,kinds};
+}
+function carrierSig(p,cj){return cj.jobs.map(j=>j.date+' '+j.label+' '+j.note).join('|')+'|'+(p.address||'')+'|'+(p.carrierNote||'');}
+/* 業者 name の一覧（搬入日がすべて過ぎた物件は出さない） */
+function carrierRows(name){
+  const today=isoDate(TODAY),key=_csKey(name);
+  const sentAt=state.carrierSentAt&&state.carrierSentAt[key];
+  const sent=(state.carrierSent&&state.carrierSent[key])||{};
+  const rows=[],seen=new Set();
+  state.properties.forEach(p=>{
+    if(!carriersOf(p).includes(name))return;
+    const cj=carrierJobs(p,name);
+    const last=cj.jobs.length?cj.jobs[cj.jobs.length-1].date:'';
+    if(last&&last<today)return;
+    const pk=_fsKey(p.id);seen.add(pk);
+    const sig=carrierSig(p,cj);
+    const prev=sent[pk];
+    const st=!sentAt?'':(!prev?'新規':(prev.s!==sig?'変更':''));
+    rows.push({p,cj,sig,last,st});
+  });
+  /* 前回送った後で外れた物件は「取消」として一度だけ出す */
+  if(sentAt)Object.keys(sent).forEach(pk=>{
+    const r=sent[pk];
+    if(seen.has(pk)||!r||!r.d||r.d<today)return;
+    const p=state.properties.find(x=>_fsKey(x.id)===pk);
+    rows.push({p:p||null,cancel:r,st:'取消',cj:{jobs:[],refs:[],kinds:[]},sig:'',last:r.d});
+  });
+  rows.sort((a,b)=>String(a.cj.jobs[0]?a.cj.jobs[0].date:a.last).localeCompare(String(b.cj.jobs[0]?b.cj.jobs[0].date:b.last)));
+  return rows;
+}
+let _carrierShown=null;
+function openCarrierModal(){
+  const sel=document.getElementById('carrierFilter');
+  const names=(state.carriers||[]).map(c=>c.name).filter(Boolean);
+  if(!names.length){showToast('先に「設定 → 運送業者」で業者を登録してください');return;}
+  const cur=sel.value;
+  sel.innerHTML=names.map(n=>{const c=carrierRows(n).filter(r=>!r.cancel).length;return `<option value="${esc(n)}">${esc(n)}（${c}件）</option>`;}).join('');
+  if(names.includes(cur))sel.value=cur;
+  else{const first=names.find(n=>carrierRows(n).length);if(first)sel.value=first;}
+  renderCarrierModal();
+  document.getElementById('carrierModal').style.display='flex';
+}
+function _carrier(){const n=document.getElementById('carrierFilter').value;return (state.carriers||[]).find(c=>c.name===n)||{name:n};}
+function _stBadge(s){
+  const c=s==='新規'?'background:#e8f5e9;color:#2e7d32;border:1px solid #a5d6a7':s==='変更'?'background:#fff3e0;color:#e65100;border:1px solid #ffb74d':s==='取消'?'background:#ffebee;color:#c62828;border:1px solid #ef9a9a':'background:#f5f5f5;color:#bbb;border:1px solid #ddd';
+  return `<span style="font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px;white-space:nowrap;display:inline-block;${c}">${s||'―'}</span>`;
+}
+const _TD='padding:4px 6px;border:0.5px solid #ddd;vertical-align:top';
+const _TH='text-align:left;padding:4px 6px;border:0.5px solid #ddd;background:#f4f6f8;white-space:nowrap';
+/* forMail=true：メール・印刷用（参考の工程と依頼欄を省く） */
+function buildCarrierTable(rows,forMail){
+  let h=`<table style="width:100%;border-collapse:collapse;font-size:12px;font-family:Meiryo,'Yu Gothic UI',sans-serif"><thead><tr>
+    <th style="${_TH};width:44px;text-align:center">状態</th><th style="${_TH}">現場名 / 工務店</th><th style="${_TH}">住所</th><th style="${_TH}">坪数 / 階数</th>${forMail?'':`<th style="${_TH}">依頼</th>`}<th style="${_TH}">搬入工程</th><th style="${_TH}">備考</th></tr></thead><tbody>`;
+  if(!rows.length)h+=`<tr><td colspan="${forMail?6:7}" style="${_TD};text-align:center;color:#aaa;padding:12px">この業者に頼む物件はありません</td></tr>`;
+  rows.forEach(r=>{
+    if(r.cancel){
+      const nm=r.p?r.p.name:r.cancel.n,mk=r.p?r.p.makerName:r.cancel.m;
+      h+=`<tr><td style="${_TD};text-align:center">${_stBadge('取消')}</td><td style="${_TD}"><div style="font-weight:700;font-size:13px;color:#999;text-decoration:line-through">${esc(nm||'')}</div><div style="font-size:11px;color:#999">${esc(mk||'')}</div></td><td style="${_TD};color:#999" colspan="${forMail?4:5}">この現場のご依頼は取り消しになりました（前回 ${esc(r.cancel.t||'')}）</td></tr>`;
+      return;
+    }
+    const p=r.p;
+    const job=j=>`<div style="white-space:nowrap"><b>${_mdw(j.date)}</b> ${esc(j.label)}${j.note?' <span style="color:#0b4fb3">'+esc(j.note)+'</span>':''}</div>`;
+    const ref=j=>`<div style="white-space:nowrap;color:#999">${_mdw(j.date)} ${esc(j.label)}</div>`;
+    const proc=r.cj.jobs.map(job).join('')+(forMail?'':r.cj.refs.map(ref).join(''))||'<span style="color:#aaa">日程未定</span>';
+    const kinds=r.cj.kinds.map(k=>`<span style="font-size:11px;font-weight:700;border-radius:3px;padding:1px 6px;white-space:nowrap;${k==='PC'?'background:#fff1dc;color:#9a4d00':'background:#efe6fb;color:#5b2a8c'}">${k}</span>`).join(' ');
+    h+=`<tr><td style="${_TD};text-align:center">${_stBadge(r.st)}</td>
+      <td style="${_TD}"><div style="font-weight:700;font-size:13px;color:#222">${esc(p.name||'')}</div><div style="font-size:11px;color:#666">${esc(p.makerName||'')}</div></td>
+      <td style="${_TD}">${esc(p.address||'')||'<span style="color:#aaa">未入力</span>'}</td>
+      <td style="${_TD};white-space:nowrap">${esc(fmtTsubo(p.tsubo)||'--')} / ${esc(p.floors||'--')}</td>
+      ${forMail?'':`<td style="${_TD}">${kinds}</td>`}
+      <td style="${_TD}">${proc}</td>
+      <td style="${_TD}">${esc(p.carrierNote||'')}</td></tr>`;
+  });
+  return h+'</tbody></table>';
+}
+function carrierSubject(c,rows){
+  const live=rows.filter(r=>!r.cancel);
+  const ms=[...new Set(live.flatMap(r=>r.cj.jobs.map(j=>toDate(j.date))).filter(Boolean).sort((a,b)=>a-b).map(d=>(d.getMonth()+1)+'月'))];
+  return `【搬入予定】${c.name}様 ${ms.length?ms.join('・')+'分 ':''}${live.length}件（${TODAY.getMonth()+1}/${TODAY.getDate()}更新）`;
+}
+function carrierMailHTML(c,rows){
+  const sign=String(state.carrierSign||'').trim();
+  const nl=t=>esc(t).replace(/\n/g,'<br>');
+  return `<div style="font-family:Meiryo,'Yu Gothic UI',sans-serif;font-size:13px;color:#222">
+<p style="margin:0 0 10px">${esc(c.name)}${c.contact?'　'+esc(c.contact):'　ご担当者様'}</p>
+<p style="margin:0 0 10px">いつもお世話になっております。<br>下記の現場の搬入をお願いいたします。「新規」「変更」「取消」の印がある物件は、前回のご連絡から追加・変更・取り消しになったものです。</p>
+${buildCarrierTable(rows,true)}
+<p style="margin:10px 0 0">ご不明な点がございましたらご連絡ください。<br>よろしくお願いいたします。</p>${sign?`<p style="margin:12px 0 0">${nl(sign)}</p>`:''}</div>`;
+}
+function renderCarrierModal(){
+  const c=_carrier();
+  const rows=carrierRows(c.name);
+  _carrierShown={name:c.name,rows};
+  const at=state.carrierSentAt&&state.carrierSentAt[_csKey(c.name)];
+  document.getElementById('carrierMailHead').innerHTML=
+    `宛先：<b>${esc(c.email||'未登録（設定 → 運送業者で入力）')}</b>${c.contact?'（'+esc(c.contact)+'）':''}<br>件名：<b>${esc(carrierSubject(c,rows))}</b><br><span style="color:#888">前回コピー：${at?new Date(at).toLocaleString('ja-JP'):'まだありません（最初のコピーまでは「新規」「変更」は付きません）'}</span>`;
+  document.getElementById('carrierTableArea').innerHTML=buildCarrierTable(rows,false);
+}
+/* コピーできたら、今回の内容を次回の新規/変更/取消の基準にする */
+function markCarrierSent(){
+  if(IS_VIEW_MODE||!_carrierShown)return;
+  const key=_csKey(_carrierShown.name);
+  if(!state.carrierSent)state.carrierSent={};
+  if(!state.carrierSentAt)state.carrierSentAt={};
+  const rec={},t=`${TODAY.getMonth()+1}/${TODAY.getDate()}`;
+  _carrierShown.rows.forEach(r=>{
+    if(r.cancel||!r.p)return;
+    rec[_fsKey(r.p.id)]={s:r.sig,d:r.last||isoDate(TODAY),n:r.p.name||'',m:r.p.makerName||'',t};
+  });
+  state.carrierSent[key]=rec;
+  state.carrierSentAt[key]=Date.now();
+  _quietUndo=true;scheduleAutoSave();_quietUndo=false;
+}
+function copyCarrierHTML(){
+  const c=_carrier();if(!c.name)return;
+  const rows=carrierRows(c.name);
+  _carrierShown={name:c.name,rows};
+  const html='<meta charset="UTF-8">'+carrierMailHTML(c,rows);
+  const tmp=document.createElement('div');tmp.innerHTML=html;
+  const text=tmp.innerText||tmp.textContent||'';
+  const msg=document.getElementById('carrierCopiedMsg');
+  const done=()=>{msg.style.display='inline';setTimeout(()=>msg.style.display='none',2500);markCarrierSent();renderCarrierModal();};
+  let ok=false;
+  const onCopy=e=>{e.clipboardData.setData('text/html',html);e.clipboardData.setData('text/plain',text);e.preventDefault();ok=true;};
+  document.addEventListener('copy',onCopy);
+  try{document.execCommand('copy');}catch(e){}
+  document.removeEventListener('copy',onCopy);
+  if(ok){done();return;}
+  if(navigator.clipboard&&window.ClipboardItem){
+    navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})])
+      .then(done).catch(()=>showToast('コピーに失敗しました。もう一度押してください'));
+  } else showToast('このブラウザではコピーできません');
+}
+/* Gmailの新規メール画面を宛先・件名入りで開く（本文はHTMLコピーを貼り付け） */
+function openCarrierGmail(){
+  const c=_carrier();if(!c.name)return;
+  const rows=carrierRows(c.name);
+  const url='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(c.email||'')+'&su='+encodeURIComponent(carrierSubject(c,rows));
+  window.open(url,'_blank');
+  showToast('本文は「HTMLコピー」したものを貼り付けてください');
+}
+function printCarrier(){
+  const c=_carrier();if(!c.name)return;
+  const rows=carrierRows(c.name);
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>外注運送 ${esc(c.name)}</title>
+  <style>body{font-family:Meiryo,sans-serif;font-size:11px;padding:10mm}@page{size:A4 portrait;margin:10mm}</style>
+  </head><body><h2 style="margin:0 0 4px">${esc(carrierSubject(c,rows))}</h2>${carrierMailHTML(c,rows)}</body></html>`);
+  w.document.close();
+  w.focus();
+  setTimeout(()=>w.print(),500);
+}
+
 function openSettings(){
 
   renderMakerList();renderStaffLists();renderFactoryList();renderHolidayList();renderFactoryHolidayList();
   const sel=document.getElementById('autoDeleteWeeksSelect');
   if(sel) sel.value=String(state.autoDeleteWeeks||3);
   renderEditorName();loadBackupList();renderSaveStatus();
-  buildSettingsLayout();renderAlertSettings();
+  buildSettingsLayout();renderAlertSettings();renderCarrierList();
   document.getElementById('settingsModal').style.display='flex';
 }
 function renderMakerList(){
