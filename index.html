@@ -275,6 +275,13 @@ tr.r-sub>td{height:20px}
   .rental-sep>td{height:0!important;border-top:2px solid #333!important;border-bottom:0!important}
   .rental-sep .sec{display:none}
   .rental-info-cell{background:#eef5fa!important}
+  /* レンタカー欄は低くして、1枚目にも物件が9棟入るようにする */
+  tr.r-rental>td{height:11px!important;padding-top:0!important;padding-bottom:0!important;line-height:1}
+  tr.r-rental.r-koudo>td{height:12px!important}
+  .rental-info-cell{padding:0 8px!important}
+  .rental-row-label{font-size:8px!important}
+  tr.r-rental .cell-text{height:10px!important;font-size:8px!important;margin:0 2px!important;line-height:10px}
+  .print-title{margin-bottom:4px!important}
   .ri-title{font-size:12px}
   .cell-event,.cell-text{color:#000!important;background:color-mix(in srgb,var(--c) 22%,#ffffff)!important;height:16px}
   .prop-group{break-inside:avoid;page-break-inside:avoid}
@@ -1660,7 +1667,7 @@ function renderTable(){
   const rentalRows=['🚛','AM1','AM2','PM1','PM2'];
   html+='<tbody>';
   for(let ri=0;ri<rentalRows.length;ri++){
-    html+=`<tr class="${ri===0?'r-koudo':'r-sub'}">`;
+    html+=`<tr class="${ri===0?'r-koudo':'r-sub'} r-rental">`;
     if(ri===0){
       html+=`<td class="rental-info-cell" rowspan="5"><div class="ri-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3a3a3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h13v10H1zM14 10h4l4 4v2h-8z"/><circle cx="5.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>レンタカー・その他予定</div><div class="ri-hint no-print edit-only">クリックで入力 / ドラッグで移動</div></td>`;
     }
