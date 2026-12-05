@@ -3203,16 +3203,23 @@ function printFactory(){
   <style>body{font-family:Meiryo,sans-serif;font-size:11px;padding:10mm}table{width:100%;border-collapse:collapse}th,td{border:0.5px solid #ccc;padding:5px 7px}th{background:#f4f6f8}@page{size:A4 portrait;margin:10mm}</style>
   </head><body><h2 style="margin-bottom:10px">PC工場別 搬入予定一覧【${title}】</h2>${area}</body></html>`);
 }
-/* 別ウィンドウを開かずに、見えない枠の中で印刷する（ポップアップが止められていても印刷できるように） */
+/* 一覧の印刷：予定表の印刷と同じく、この画面で window.print() を呼ぶ（プレビューも同じものが出る）
+   印刷のあいだだけ、渡した内容以外を隠し、用紙をA4縦にする */
 function printHTML(html){
-  const old=document.getElementById('printFrame');if(old)old.remove();
-  const f=document.createElement('iframe');
-  f.id='printFrame';
-  f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
-  document.body.appendChild(f);
-  const d=f.contentWindow.document;
-  d.open();d.write(html);d.close();
-  setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print();}catch(e){showToast('印刷できませんでした：'+(e&&e.message||e));}},300);
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  const css=Array.from(doc.querySelectorAll('style')).map(x=>x.textContent).join('\n')
+    .replace(/(^|\})\s*body\s*\{/g,'$1#printOnly{');
+  ['printOnly','printOnlyStyle'].forEach(id=>{const o=document.getElementById(id);if(o)o.remove();});
+  const box=document.createElement('div');box.id='printOnly';box.innerHTML=doc.body.innerHTML;
+  const st=document.createElement('style');st.id='printOnlyStyle';
+  st.textContent=`#printOnly{display:none}
+@media print{body.print-only>*:not(#printOnly){display:none!important}body.print-only #printOnly{display:block!important}body.print-only{overflow:visible!important;height:auto!important}}
+@media print{${css}}`;
+  document.head.appendChild(st);document.body.appendChild(box);
+  document.body.classList.add('print-only');
+  const done=()=>{document.body.classList.remove('print-only');box.remove();st.remove();window.removeEventListener('afterprint',done);};
+  window.addEventListener('afterprint',done);
+  setTimeout(()=>{try{window.print();}catch(e){showToast('印刷できませんでした');done();}},50);
 }
 
 /* ===== 運送業者マスタ ===== */
@@ -3538,6 +3545,9 @@ function saveMakerEdit(){
 
 /* ===== 印刷 ===== */
 function printSchedule(){
+  /* 一覧の印刷の残りがあれば片付ける */
+  document.body.classList.remove('print-only');
+  ['printOnly','printOnlyStyle'].forEach(id=>{const o=document.getElementById(id);if(o)o.remove();});
   const dates=getDates();
   document.getElementById('printDate').textContent=
     `出力日時：${new Date().toLocaleString('ja-JP')}　期間：${fmtDate(dates[0])} 〜 ${fmtDate(dates[dates.length-1])}`;
