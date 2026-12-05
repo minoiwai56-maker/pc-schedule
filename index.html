@@ -3122,7 +3122,7 @@ function factoryDelivCell(p){
   const d=delivOf(p);
   const col=m=>m==='out'?'color:#1b6b32;font-weight:700':m==='none'?'color:#999':'color:#333';
   const raws=rawDatesOf(p);
-  const rawTxt=delivText(d.raw.mode,d.raw.carrier)+(raws.length?'（'+raws.map(fmtShort).join('・')+'）':(d.raw.mode!=='none'?'（PC着日）':''));
+  const rawTxt=delivText(d.raw.mode,d.raw.carrier)+(raws.length?'（'+raws.map(fmtShort).join('・')+'）'  :'');
   return `<div>PC：<span style="${col(d.pc.mode)}">${esc(delivText(d.pc.mode,d.pc.carrier))}</span></div><div>未加工：<span style="${col(d.raw.mode)}">${esc(rawTxt)}</span></div>`;
 }
 
@@ -3199,13 +3199,20 @@ function printFactory(){
   const area=document.getElementById('factoryTableArea').innerHTML;
   const filter=document.getElementById('factoryFilter').value;
   const title=filter&&filter!=='__unset__'?filter:filter==='__unset__'?'工場未設定':'全工場';
-  const w=window.open('','_blank');
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>PC工場別一覧 ${title}</title>
+  printHTML(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>PC工場別一覧 ${title}</title>
   <style>body{font-family:Meiryo,sans-serif;font-size:11px;padding:10mm}table{width:100%;border-collapse:collapse}th,td{border:0.5px solid #ccc;padding:5px 7px}th{background:#f4f6f8}@page{size:A4 portrait;margin:10mm}</style>
   </head><body><h2 style="margin-bottom:10px">PC工場別 搬入予定一覧【${title}】</h2>${area}</body></html>`);
-  w.document.close();
-  w.focus();
-  setTimeout(()=>w.print(),500);
+}
+/* 別ウィンドウを開かずに、見えない枠の中で印刷する（ポップアップが止められていても印刷できるように） */
+function printHTML(html){
+  const old=document.getElementById('printFrame');if(old)old.remove();
+  const f=document.createElement('iframe');
+  f.id='printFrame';
+  f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+  document.body.appendChild(f);
+  const d=f.contentWindow.document;
+  d.open();d.write(html);d.close();
+  setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print();}catch(e){showToast('印刷できませんでした：'+(e&&e.message||e));}},300);
 }
 
 /* ===== 運送業者マスタ ===== */
@@ -3444,13 +3451,9 @@ function openCarrierGmail(){
 function printCarrier(){
   const c=_carrier();if(!c.name)return;
   const rows=carrierRows(c.name);
-  const w=window.open('','_blank');
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>外注運送 ${esc(c.name)}</title>
+  printHTML(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>外注運送 ${esc(c.name)}</title>
   <style>body{font-family:Meiryo,sans-serif;font-size:11px;padding:10mm}@page{size:A4 portrait;margin:10mm}</style>
   </head><body><h2 style="margin:0 0 4px">${esc(carrierSubject(c,rows))}</h2>${carrierMailHTML(c,rows)}</body></html>`);
-  w.document.close();
-  w.focus();
-  setTimeout(()=>w.print(),500);
 }
 
 function openSettings(){
