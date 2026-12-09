@@ -1449,7 +1449,9 @@ function normDate(d){
   if(!d)return d;
   const m=String(d).trim().match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/);
   if(!m)return d;
-  return m[1]+'-'+zp(m[2])+'-'+zp(m[3]);
+  /* 日付欄で年を「26」とだけ打つと 0026年 になるので、100年未満は2000年代として直す */
+  const y=+m[1]<100?String(2000+ +m[1]):m[1];
+  return y+'-'+zp(m[2])+'-'+zp(m[3]);
 }
 function normalizeDates(saved){
   if(!saved)return saved;
@@ -1463,6 +1465,7 @@ function normalizeDates(saved){
       joto:normDate(p.joto),
       finalCheck:normDate(p.finalCheck),
       rawdates:(Array.isArray(p.rawdates)?p.rawdates:(p.rawdates?Object.values(p.rawdates):[])).map(normDate).filter(Boolean),
+      ...(p.delivery&&Array.isArray(p.delivery.trips)?{delivery:{...p.delivery,trips:p.delivery.trips.filter(Boolean).map(t=>({...t,date:normDate(t.date)}))}}:{}),
     }));
   }
   if(saved.factoryHolidays&&!Array.isArray(saved.factoryHolidays))saved.factoryHolidays=Object.values(saved.factoryHolidays);
@@ -2085,11 +2088,11 @@ function saveEditedProperty(name){
   p.makerStaff=document.getElementById('f_makerStaff').value;
   p.tsubo=document.getElementById('f_tsubo').value;
   p.floors=document.getElementById('f_floors').value;
-  p.pcdates=Array.from(new Set(Array.from(document.querySelectorAll('.f_pcdate_item')).map(i=>i.value).filter(Boolean))).sort();
+  p.pcdates=Array.from(new Set(Array.from(document.querySelectorAll('.f_pcdate_item')).map(i=>normDate(i.value)).filter(Boolean))).sort();
   p.pcdate=p.pcdates[0]||'';
-  p.finalCheck=document.getElementById('f_finalCheck').value;
-  p.dodai=document.getElementById('f_dodai').value;
-  p.joto=document.getElementById('f_joto').value;
+  p.finalCheck=normDate(document.getElementById('f_finalCheck').value);
+  p.dodai=normDate(document.getElementById('f_dodai').value);
+  p.joto=normDate(document.getElementById('f_joto').value);
   p.sales=document.getElementById('f_sales').value;
   p.pc=document.getElementById('f_pc').value;
   p.note=document.getElementById('f_note').value;
@@ -2306,7 +2309,7 @@ function closeInlineEdit(save){
       const sel=document.getElementById('editSelect');
       let val='';
       if(inp.style.display!=='none')val=inp.value.trim();
-      else if(dt.style.display!=='none')val=dt.value;
+      else if(dt.style.display!=='none')val=normDate(dt.value);
       else if(sel.style.display!=='none')val=sel.value;
       const oldVal=prop[_editCtx.field];
       if(_editCtx.field==='_pcDeliv'||_editCtx.field==='_rawDeliv'){
@@ -2728,10 +2731,10 @@ function saveProperty(){
     makerStaff:document.getElementById('f_makerStaff').value,
     tsubo:document.getElementById('f_tsubo').value,
     floors:document.getElementById('f_floors').value,
-    pcdates:Array.from(document.querySelectorAll('.f_pcdate_item')).map(i=>i.value).filter(Boolean),
-    finalCheck:document.getElementById('f_finalCheck').value,
-    dodai:document.getElementById('f_dodai').value,
-    joto:document.getElementById('f_joto').value,
+    pcdates:Array.from(document.querySelectorAll('.f_pcdate_item')).map(i=>normDate(i.value)).filter(Boolean),
+    finalCheck:normDate(document.getElementById('f_finalCheck').value),
+    dodai:normDate(document.getElementById('f_dodai').value),
+    joto:normDate(document.getElementById('f_joto').value),
     sales:document.getElementById('f_sales').value,
     pc:document.getElementById('f_pc').value,
     note:document.getElementById('f_note').value,
@@ -3844,7 +3847,7 @@ function addTripRow(copy){
 function _readTripRow(r){
   return {
     id:r.dataset.id,
-    date:r.querySelector('.t-date').value,
+    date:normDate(r.querySelector('.t-date').value),
     time:r.querySelector('.t-time').value,
     material:r.querySelector('.t-mat').value,
     floors:[...r.querySelectorAll('.t-fl input:checked')].map(i=>i.value),
