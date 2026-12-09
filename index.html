@@ -218,6 +218,37 @@ tr.r-sub>td{height:20px}
 .small-input:focus{border-color:var(--acc)}
 .notice{font-size:11px;color:var(--tx3);background:var(--panel);border-radius:6px;padding:6px 10px;margin-top:6px}
 
+/* ===== 配送詳細・便の記号 ===== */
+.trip-mk{display:flex;align-items:center;gap:2px;height:18px;margin:1px 2px;padding:0 3px;border-radius:4px;font-size:10.5px;white-space:nowrap;overflow:hidden;cursor:pointer;background:#fff;box-shadow:inset 0 0 0 1px #c9d3df;position:relative;z-index:5;color:#000}
+.trip-mk:hover{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.trip-mk b{font-weight:800;letter-spacing:-.02em}
+.trip-mk i{font-style:normal;display:inline-grid;place-items:center;min-width:13px;height:13px;padding:0 1px;font-size:.9em;font-weight:800;border-radius:2px;flex:none}
+.tm-out i{background:#000;color:#fff}
+.tm-own i{box-shadow:inset 0 0 0 1.2px #000;color:#000;background:#fff}
+.tm-cr{font-size:.85em}
+.dv-trips{font-weight:700;color:var(--tx2);cursor:pointer}
+.dv-cond{font-weight:700;color:var(--tx)}
+.trip-pop{position:fixed;z-index:3000;display:none;width:290px;background:#fff;color:#1d1d1f;border:1px solid #c8c8c8;border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.22);font-size:12.5px;line-height:1.5;padding:10px 12px;pointer-events:none}
+.trip-pop .tpop-h{font-weight:700;font-size:13.5px;margin-bottom:6px;display:flex;gap:6px;align-items:center}
+.trip-pop dl{display:grid;grid-template-columns:5.2em 1fr;gap:2px 8px;margin:0}
+.trip-pop dt{color:#636366}.trip-pop dd{margin:0;overflow-wrap:anywhere}
+.trip-pop .tpop-f{margin-top:6px;font-size:11px;color:var(--acc)}
+.dv-sec{font-size:12.5px;font-weight:700;margin:4px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--grid)}
+.dv-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.dv-tbl th{font-size:11px;color:var(--tx3);font-weight:600;text-align:left;padding:4px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+.dv-tbl td{padding:4px 4px;border-bottom:1px solid var(--grid);vertical-align:middle}
+.dv-tbl input[type=text],.dv-tbl input[type=date],.dv-tbl input[type=time],.dv-tbl select{border:1px solid var(--inpl);border-radius:5px;padding:4px 5px;font:inherit;font-size:12px;background:var(--inp);color:var(--tx);width:100%}
+.dv-tbl .t-date{min-width:128px}.dv-tbl .t-time,.dv-tbl .t-load{min-width:86px}.dv-tbl .t-mat{min-width:108px}.dv-tbl .t-car{min-width:110px}.dv-tbl .t-veh{min-width:96px}.dv-tbl .t-drop{min-width:120px}
+.dv-tbl .t-fl{white-space:nowrap}.dv-tbl .t-fl label{display:inline-flex;align-items:center;gap:2px;margin-right:6px;font-size:11.5px;cursor:pointer}
+.dv-tbl .dv-no{font-weight:800;font-size:14px;text-align:center;width:26px}
+.dv-del{padding:0 8px!important;height:24px!important}
+.mat-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.mat-tbl th{font-size:11px;color:var(--tx3);text-align:left;padding:3px 4px;border-bottom:1px solid var(--line)}
+.mat-tbl td{padding:2px 3px;border-bottom:1px solid var(--grid)}
+.mat-tbl input,.mat-tbl select{border:1px solid var(--inpl);border-radius:4px;padding:3px 5px;font:inherit;font-size:12px;width:100%;background:var(--inp);color:var(--tx)}
+.pt-trips{display:inline-flex;align-items:center;gap:6px}
+.pt-trips .trip-mk{display:inline-flex;margin:0;height:14px;box-shadow:none;padding:0}
+
 /* ===== 印刷（A3横） ===== */
 @media print{
   @page{size:A3 landscape;margin:10mm 8mm}
@@ -290,6 +321,10 @@ tr.r-sub>td{height:20px}
   .editable[style*="color:#aaa"],.editable[style*="color:#bbb"]{display:none!important}
   .editable{cursor:default!important;outline:none!important}
   .editable:not(.prop-name){background:none!important}
+  /* 便の記号：モノクロでも区別できるよう、外注は黒地に白、自社は枠 */
+  .trip-mk{height:16px;box-shadow:none!important;background:none!important;padding:0 1px;margin:0 2px}
+  .tm-out i{background:#000!important;color:#fff!important}
+  .dv-trips{color:#000}
 }
 .print-title{display:none}
 /* 閲覧モード */
@@ -483,6 +518,7 @@ body.test-mode .app-header{background:#fff4e0}
       <span class="cell-event event-joto">上棟</span>
       <span style="display:inline-flex;align-items:center;gap:4px"><span class="lg-sw" style="background:#e3f0fa"></span>PC 泉</span>
       <span style="display:inline-flex;align-items:center;gap:4px"><span class="lg-sw" style="background:#fef9e3"></span>PC 安松</span>
+      <span class="pt-trips" id="ptTrips"></span>
     </span>
   </div>
   <table class="schedule" id="scheduleTable"></table>
@@ -790,6 +826,67 @@ body.test-mode .app-header{background:#fff4e0}
     <div class="modal-footer"><button class="btn btn-gray" onclick="closeModal('carrierModal')">✕ 閉じる</button></div>
   </div>
 </div>
+
+<!-- 配送詳細 -->
+<div class="modal-overlay" id="delivModal" style="display:none">
+  <div class="modal" style="width:1120px">
+    <div style="display:flex;align-items:center;gap:12px;margin:0 -20px 14px;padding:10px 20px;background:var(--hdr);border-bottom:1px solid var(--line);flex-wrap:wrap">
+      <h2 id="dvTitle" style="margin:0;padding:0;background:none;border:0">配送詳細</h2>
+      <span id="dvSub" style="font-size:12px;color:var(--tx3)"></span>
+      <span style="flex:1"></span>
+      <button class="btn btn-gray" onclick="closeModal('delivModal')">✕ 閉じる</button>
+    </div>
+    <div class="dv-sec">現場の条件</div>
+    <div class="form-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+      <div class="form-group" style="grid-column:span 2"><label>現場住所</label><input type="text" id="dv_address"></div>
+      <div class="form-group" style="grid-column:span 2"><label>現場連絡先</label><input type="text" id="dv_siteContact" placeholder="例：大工 中村さん 090-0000-0000"></div>
+      <div class="form-group"><label>レッカー</label><select id="dv_crane"><option value="">-- 未入力 --</option><option value="yes">有</option><option value="no">無</option><option value="tbd">未定</option></select></div>
+      <div class="form-group"><label>レッカーの手配・大きさ</label><input type="text" id="dv_craneNote" placeholder="例：工務店手配 25t"></div>
+      <div class="form-group" style="grid-column:span 2"><label>進入できる車両</label><input type="text" id="dv_vehicleLimit" placeholder="例：4tまで（ユニック可）"></div>
+      <div class="form-group full"><label>搬入経路・荷下ろし場所・注意</label><input type="text" id="dv_route" placeholder="例：北側道路 幅4m。電線注意。荷下ろしは敷地南側"></div>
+    </div>
+    <div class="dv-sec" style="display:flex;align-items:center;gap:10px">便 <span style="font-weight:400;font-size:11px;color:var(--tx3)">時間からAM1〜PM2の行は自動で決まります。PC材の便の日がPC着日に無ければ、保存時にPC着日へ足します。</span><span style="flex:1"></span><span id="dvPcInfo" style="font-weight:400;font-size:11px;color:var(--tx3)"></span></div>
+    <div style="overflow-x:auto">
+    <table class="dv-tbl" oninput="_dvRenumber()" onchange="_dvRenumber();_dvRenderFooter()">
+      <thead><tr><th>便</th><th>日付</th><th>現場着</th><th>材料</th><th>階</th><th>運送</th><th>車両</th><th>荷下ろし指定</th><th>レッカー</th><th>積込</th><th class="edit-only"></th></tr></thead>
+      <tbody id="dvTrips"></tbody>
+    </table>
+    </div>
+    <div id="dvTripsEmpty" style="font-size:11.5px;color:var(--tx3);padding:8px 2px">便はまだありません。「＋ 便を追加」で入力してください。</div>
+    <div class="edit-only" style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" onclick="addTripRow(false)">＋ 便を追加</button><button type="button" class="btn" onclick="addTripRow(true)">前の便をコピーして追加</button></div>
+    <datalist id="dvVehList"><option value="4t平"><option value="4tユニック"><option value="3t平"><option value="2t平"><option value="2tユニック"><option value="トレーラー"></datalist>
+    <div class="form-grid" style="margin-top:14px">
+      <div class="form-group"><label>運送業者向け備考（指示書・外注メールに載ります）</label><input type="text" id="dv_carrierNote" placeholder="例：到着30分前に現場へ電話してください"></div>
+      <div class="form-group"><label>社内メモ（指示書には載りません）</label><input type="text" id="dv_internalNote"></div>
+    </div>
+    <div class="modal-footer" style="justify-content:flex-start;flex-wrap:wrap">
+      <button class="btn" onclick="openMaterialModal(_dvId)">材料明細</button>
+      <button class="btn btn-print" onclick="printDelivSheet(_dvRead())">A4 配送詳細を印刷</button>
+      <span id="dvOrderBtns" style="display:contents"></span>
+      <span style="flex:1"></span>
+      <button class="btn btn-gray" onclick="closeModal('delivModal')">キャンセル</button>
+      <button class="btn btn-green edit-only" onclick="saveDelivModal()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 材料明細 -->
+<div class="modal-overlay" id="matModal" style="display:none;z-index:1100">
+  <div class="modal" style="width:820px">
+    <div style="display:flex;align-items:center;gap:12px;margin:0 -20px 14px;padding:10px 20px;background:var(--hdr);border-bottom:1px solid var(--line)">
+      <h2 id="matTitle" style="margin:0;padding:0;background:none;border:0">材料明細</h2><span style="flex:1"></span>
+      <button class="btn btn-gray" onclick="closeModal('matModal')">✕ 閉じる</button>
+    </div>
+    <div id="matBody"></div>
+    <div class="modal-footer" style="justify-content:flex-start">
+      <button class="btn btn-print" onclick="printMaterials()">別紙を印刷（A4）</button>
+      <span style="flex:1"></span>
+      <button class="btn btn-gray" onclick="closeModal('matModal')">キャンセル</button>
+      <button class="btn btn-green edit-only" onclick="saveMaterialModal()">保存</button>
+    </div>
+  </div>
+</div>
+<div class="trip-pop no-print" id="tripPop"></div>
 
 <div class="toast no-print" id="toastEl"></div>
 <div class="alert-bar no-print" id="alertBar"><span id="alertMsg"></span><button onclick="hideAlert()">閉じる</button></div>
@@ -1397,8 +1494,8 @@ function calcFs(text,maxPx,base,mn){
 }
 /* セル幅に収まるfont-sizeを計算（折り返しなし・縮小対応）*/
 function calcCellFs(text,maxPx){
-  /* 全角≒0.65em、半角≒0.5em として推定幅を計算 */
-  const w=Array.from(text).reduce((a,c)=>a+(c.codePointAt(0)>0x7f?0.65:0.5),0);
+  /* 全角≒1em、半角≒0.55em として推定幅を計算（実際のフォントの幅に合わせる） */
+  const w=Array.from(text).reduce((a,c)=>a+(c.codePointAt(0)>0x7f?1:0.55),0);
   const base=10;
   const needed=w*base;
   if(needed<=maxPx) return base;
@@ -1439,6 +1536,7 @@ function carriersOf(p){
   const d=delivOf(p),out=[];
   if(d.pc.mode==='out'&&d.pc.carrier)out.push(d.pc.carrier);
   if(d.raw.mode==='out'&&d.raw.carrier&&!out.includes(d.raw.carrier))out.push(d.raw.carrier);
+  tripsAll(p).forEach(t=>{if(t.carrier&&!out.includes(t.carrier))out.push(t.carrier);});
   return out;
 }
 function delivText(m,c,kind){
@@ -1612,6 +1710,9 @@ function pcPillStyle(pc){
 
 function renderTable(){
   const dates=getDates();
+  /* セル文字の幅の上限：A3印刷での1日の列幅（2週≈95px・3週≈62px・4週≈46px）から余白を引いた幅 */
+  const _wk=Math.max(1,state.weeks||3);
+  const _CM=Math.max(24,Math.floor((1527-290-34-30*_wk)/(_wk*6))-16);
   const first=dates[0],last=dates[dates.length-1];
   const pt=document.getElementById('periodTitle');
   if(pt)pt.innerHTML=`${first.getFullYear()}年 <b>${first.getMonth()+1}月</b>`;
@@ -1653,6 +1754,7 @@ function renderTable(){
     pcs.forEach(d=>{const t=toDate(d);if(t)allDates.push(t.getTime());});
     if(prop.dodai){const t=toDate(prop.dodai);if(t)allDates.push(t.getTime());}
     if(prop.joto){const t=toDate(prop.joto);if(t)allDates.push(t.getTime());}
+    tripsOf(prop).forEach(tr=>{const t=toDate(tr.date);if(t)allDates.push(t.getTime());});
     /* セル入力も確認 */
     const rowKeys=['koudo','am1','am2','pm1','pm2'];
     Object.keys(state.cellTexts).forEach(k=>{
@@ -1681,7 +1783,7 @@ function renderTable(){
     for(const d of dates){
       const rKey=`${ri}_${isoDate(d)}`;
       const rTxt=state.rentalTexts[rKey]||'';
-      const rFs=rTxt?calcCellFs(rTxt,44):10;
+      const rFs=rTxt?calcCellFs(rTxt,_CM):10;
       const rCtJson=rTxt?JSON.stringify({type:'celltext',key:rKey,label:rTxt,propId:'rental'}).replace(/"/g,'&quot;'):'';
       html+=`<td class="rental-cell${dayCls(d)}" onclick="onRentalCellClick(event,'${rKey}')" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onRentalDrop(event,'${rKey}')">`;
       if(rTxt) html+=`<span class="cell-text" draggable="true" ondragstart="onRentalTextDragStart(event,${rCtJson})" title="${esc(rTxt)}" style="font-size:${rFs}px">${esc(rTxt)}</span>`;
@@ -1720,6 +1822,7 @@ function renderTable(){
 
   for(const prop of visibleProps){
     const _w=propWarnings(prop); /* 日付の矛盾・休日の予定 */
+    const _trm=tripCellMap(prop); /* 便の記号（AM1〜PM2） */
     /* pcdates配列から最も早い日を取得 */
     const _allPc=(prop.pcdates&&prop.pcdates.length?prop.pcdates:(prop.pcdate?[prop.pcdate]:[])).filter(Boolean).sort();
     const _earliestPc=_allPc[0]||'';
@@ -1769,7 +1872,7 @@ function renderTable(){
 
     const infoCell=`<td class="prop-info-cell" rowspan="5"><div class="pi">
       <div class="pi-row">
-        <div class="prop-name pn-fit editable" style="font-size:${nameFs}px;background:${getPcNameBg(prop.pc)}" onclick="openInlineEdit(event,${prop.id},'name','物件名','text')" title="${esc(nameFull)}（クリックで編集）">${esc(nameFull)||'(物件名未入力)'}</div>
+        <div class="prop-name pn-fit editable" style="font-size:${nameFs}px;background:${getPcNameBg(prop.pc)}" onclick="openDelivModal(${prop.id})" title="${esc(nameFull)}（クリックで配送詳細。物件名の変更は ✎ から）">${esc(nameFull)||'(物件名未入力)'}</div>
         <span class="pm-name" style="font-size:${makerFs}px" title="${esc(makerFull)}">${_mn}${_ms}</span>
         ${_w.msgs.length?`<span class="warn-ico no-print" title="${esc(_w.msgs.join('\n'))}">!</span>`:''}
         <button class="prop-edit-btn no-print edit-only" onclick="openEditModal(${prop.id})" title="まとめて編集" aria-label="この物件をまとめて編集"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
@@ -1777,7 +1880,7 @@ function renderTable(){
       </div>
       <div class="prop-size-line"><span class="pm-size">${_ts}</span>${_addr}</div>
       <div class="prop-dates">${pcDateStr}${dateField('dodai','土台','土台敷き日')}${dateField('joto','上棟','上棟日')}${dateField('finalCheck','最終確認','最終確認日')}</div>
-      <div class="prop-deliv">${factoryTag}${_dvPc}${_dvRaw}${_cn}</div>
+      <div class="prop-deliv">${factoryTag}${tripsOf(prop).length?`<span class="dv-trips" onclick="openDelivModal(${prop.id})" title="配送詳細を開く">${esc(tripCarriersText(prop))}</span>${delivCondText(prop)?`<span class="dv-cond">${esc(delivCondText(prop))}</span>`:''}`:_dvPc+_dvRaw}${_cn}</div>
       <div class="prop-staff"><span class="pc-pill editable" style="${pcPillStyle(prop.pc)}" onclick="openInlineEdit(event,${prop.id},'pc','PC担当','pcSelect')" title="PC担当を変更">PC ${esc(prop.pc||'--')}</span><span>営業 <b class="editable" onclick="openInlineEdit(event,${prop.id},'sales','営業担当','salesSelect')" title="営業担当を変更">${esc(prop.sales||'--')}</b></span>${propAlertBadges(prop,'hw')}${propAlertBadges(prop,'fc')}<span class="prop-note">${noteHtml}</span></div>
     </div></td>`;
 
@@ -1795,7 +1898,7 @@ function renderTable(){
         html+=`<td class="schedule-cell${dayCls(d)}" data-propid="${prop.id}" data-date="${ds}" data-rowkey="${row.key}" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)" onclick="onCellClick(event,'${cellKey}')">`;
         for(const ev of events){
           const evJson=JSON.stringify(ev).replace(/"/g,'&quot;');
-          const _bFs=calcCellFs(ev.label,44);
+          const _bFs=calcCellFs(ev.label,_CM);
           const _bw=_w.dates.has(ds);
           html+=`<span class="cell-event ${ev.cls}${_bw?' ev-warn':''}" draggable="true" ondragstart="onDragStart(event,${evJson})" ondblclick="onBadgeDblClick(event,${evJson})" title="${esc(ev.label)}${_bw?'（日付を確認してください）':''}\nダブルクリックで編集・削除" style="font-size:${_bFs}px">${ev.label}</span>`;
         }
@@ -1809,9 +1912,10 @@ function renderTable(){
         }
         if(cellTxt&&!_isBadgeDup(cellTxt)){
           const ctJson=JSON.stringify({type:'celltext',key:cellKey,label:cellTxt,propId:prop.id}).replace(/"/g,'&quot;');
-          const _ctFs=calcCellFs(cellTxt,44);
+          const _ctFs=calcCellFs(cellTxt,_CM);
           html+=`<span class="cell-text" draggable="true" ondragstart="onCellTextDragStart(event,${ctJson})" title="${esc(cellTxt)}" style="font-size:${_ctFs}px">${esc(cellTxt)}</span>`;
         }
+        if(row.key!=='koudo'&&_trm[ds+'_'+row.key])html+=_trm[ds+'_'+row.key].map(t=>tripMarkHTML(prop,t,_CM)).join('');
         html+='</td>';
       }
       html+='</tr>';
@@ -1819,6 +1923,13 @@ function renderTable(){
     html+=`<tr class="sep-row"><td colspan="${ncol}"></td></tr></tbody>`;
   }
 
+  /* 印刷の凡例：この期間に出てくる便の運送（自社・業者） */
+  {
+    const d0=isoDate(dates[0]),d1=isoDate(dates[dates.length-1]),cs=new Set();let own=false;
+    visibleProps.forEach(p=>tripsOf(p).forEach(t=>{if(t.date>=d0&&t.date<=d1){if(t.carrier)cs.add(t.carrier);else own=true;}}));
+    const lg=document.getElementById('ptTrips');
+    if(lg)lg.innerHTML=(own||cs.size)?(own?'<span class="trip-mk tm-own"><i>自</i></span>自社便':'')+[...cs].map(c=>`<span class="trip-mk tm-out"><i>${esc(carrierShort(c))}</i></span>${esc(c)}`).join('')+'<span>①②＝便　▲＝レッカー</span>':'';
+  }
   tbl.innerHTML=html;
   updateTime();
   refreshFilterOptions();
@@ -2554,6 +2665,7 @@ function deleteProp(id){
   /* この物件のセル入力・工場連絡の記録も削除 */
   Object.keys(state.cellTexts).forEach(k=>{if(k.startsWith(id+'_'))delete state.cellTexts[k];});
   if(state.factorySent){delete state.factorySent[id];delete state.factorySent[_fsKey(id)];}
+  try{_matRef(id).remove().catch(()=>{});}catch(e){} /* 材料明細（別の場所）も消す */
   renderTable();scheduleAutoSave();
 }
 
@@ -3226,8 +3338,9 @@ function renderCarrierList(){
   const list=state.carriers||[];
   el.innerHTML=list.length?list.map((c,i)=>{
     const used=state.properties.filter(p=>carriersOf(p).includes(c.name)).length;
-    return `<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,.8fr) auto;gap:4px;align-items:center;margin-bottom:4px">
+    return `<div style="display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1.5fr) minmax(0,.8fr) auto;gap:4px;align-items:center;margin-bottom:4px">
       <input class="small-input" value="${esc(c.name)}" onchange="updateCarrier(${i},'name',this.value)" title="業者名">
+      <input class="small-input" value="${esc(c.short||'')}" maxlength="2" placeholder="${esc(carrierShort(c.name))}" onchange="updateCarrier(${i},'short',this.value)" title="予定表のセルに出す略称（1文字。空欄なら業者名の1文字目）" style="text-align:center">
       <input class="small-input" type="email" value="${esc(c.email)}" placeholder="メールアドレス" onchange="updateCarrier(${i},'email',this.value)">
       <input class="small-input" value="${esc(c.contact)}" placeholder="担当者" onchange="updateCarrier(${i},'contact',this.value)">
       <button class="btn btn-red" style="padding:1px 7px;font-size:10px" onclick="removeCarrier(${i})" title="${used?used+'件の物件で使っています':''}">削除</button>
@@ -3251,7 +3364,7 @@ function updateCarrier(i,field,val){
     if(val!==c.name&&state.carriers.some(x=>x.name===val)){showToast('同じ名前の業者があります');renderCarrierList();return;}
     const old=c.name;
     /* この業者を選んでいる物件と、送信記録も新しい名前にする */
-    state.properties.forEach(p=>{if(p.pcCarrier===old)p.pcCarrier=val;if(p.rawCarrier===old)p.rawCarrier=val;});
+    state.properties.forEach(p=>{if(p.pcCarrier===old)p.pcCarrier=val;if(p.rawCarrier===old)p.rawCarrier=val;tripsAll(p).forEach(t=>{if(t.carrier===old)t.carrier=val;});});
     const ok=_csKey(old),nk=_csKey(val);
     if(state.carrierSent&&state.carrierSent[ok]){state.carrierSent[nk]=state.carrierSent[ok];delete state.carrierSent[ok];}
     if(state.carrierSentAt&&state.carrierSentAt[ok]){state.carrierSentAt[nk]=state.carrierSentAt[ok];delete state.carrierSentAt[ok];}
@@ -3290,6 +3403,20 @@ function _dayNotes(p,ds){
 }
 /* 業者 name に頼む搬入（jobs）と参考の工程（refs）を作る */
 function carrierJobs(p,name){
+  /* 配送詳細に便が入っていれば、便から作る */
+  const _ts=tripsOf(p);
+  if(_ts.length){
+    const jobs=[],refs=[],kinds=new Set();
+    _ts.forEach(t=>{
+      const it={date:t.date,label:_circ(t.n)+'便 '+(_tdisp(t.time)||'')+' '+tripMaterialText(t),note:[t.dropAt,t.vehicle,t.useCrane?'レッカー有':''].filter(Boolean).join('・')};
+      if(t.carrier===name){jobs.push(it);if(t.material!=='raw')kinds.add('PC');if(t.material!=='pc')kinds.add('未加工材');}
+      else refs.push({...it,label:it.label+'（'+(t.carrier||'自社')+'）'});
+    });
+    if(p.dodai)refs.push({date:p.dodai,label:'土台敷き',note:''});
+    if(p.joto)refs.push({date:p.joto,label:'上棟',note:''});
+    refs.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+    return {jobs,refs,kinds:['PC','未加工材'].filter(k=>kinds.has(k))};
+  }
   const d=delivOf(p),jobs=[],refs=[];
   const pcs=pcDatesOf(p).slice().sort(),raws=rawDatesOf(p).slice().sort();
   const pcMine=d.pc.mode==='out'&&d.pc.carrier===name;
@@ -3382,7 +3509,7 @@ function buildCarrierTable(rows,forMail){
       <td style="${_TD}">${esc(p.address||'')||'<span style="color:#aaa">未入力</span>'}</td>
       <td style="${_TD};white-space:nowrap">${esc(fmtTsubo(p.tsubo)||'--')} / ${esc(p.floors||'--')}</td>
       ${forMail?'':`<td style="${_TD}">${kinds}</td>`}
-      <td style="${_TD}">${proc}</td>
+      <td style="${_TD}">${proc}${!forMail&&tripsOf(p).some(t=>t.carrier===_carrier().name)?`<div style="margin-top:4px"><button class="btn" style="height:22px;font-size:11px;padding:0 8px" onclick="printCarrierOrder(state.properties.find(x=>x.id===${p.id}),_carrier().name)">指示書を印刷</button></div>`:''}</td>
       <td style="${_TD}">${esc(p.carrierNote||'')}</td></tr>`;
   });
   return h+'</tbody></table>';
@@ -3550,6 +3677,348 @@ function printSchedule(){
   document.getElementById('printDate').textContent=
     `出力日時：${new Date().toLocaleString('ja-JP')}　期間：${fmtDate(dates[0])} 〜 ${fmtDate(dates[dates.length-1])}`;
   window.print();
+}
+
+/* ===== 配送詳細（便）=====
+   p.delivery = { crane:'yes'|'no'|'tbd'|'', craneNote, vehicleLimit, route, siteContact, internalNote,
+                  trips:[{id,date,time,material:'pc'|'raw'|'both',floors:[],carrier:''(自社)|業者名,vehicle,dropAt,useCrane,loadTime}] }
+   便の記号は保存せず、表示のたびに作る（AM1〜PM2の手入力とは混ざらない）
+   材料明細は量が多いので予定表とは別の場所（materials/）に保存し、件数だけ p.matCount に持つ */
+const FLOORS=['1F','2F','3F','小屋','屋根'];
+const MAT_PATH=IS_TEST?'materials_test':'materials';
+const MAT_FIELDS=[['name','品名'],['size','寸法'],['qty','本数'],['note','備考']];
+const CIRC='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
+function _circ(n){return CIRC[n-1]||String(n);}
+function _tkey(t){const m=String(t||'').match(/^(\d{1,2}):(\d{2})/);return m?zp(+m[1])+':'+m[2]:'99:99';}
+function _tdisp(t){const m=String(t||'').match(/^(\d{1,2}):(\d{2})/);return m?(+m[1])+':'+m[2]:'';}
+function delivDetail(p){return p&&p.delivery&&typeof p.delivery==='object'?p.delivery:{};}
+function tripsAll(p){const d=delivDetail(p);return Array.isArray(d.trips)?d.trips.filter(Boolean):[];}
+/* 日付・時間の順に並べ、便の番号（n）を付ける */
+function tripsOf(p){
+  return tripsAll(p).filter(t=>t.date).slice()
+    .sort((a,b)=>(a.date+_tkey(a.time)).localeCompare(b.date+_tkey(b.time)))
+    .map((t,i)=>({...t,n:i+1}));
+}
+function carrierShort(name){
+  if(!name)return '自';
+  const c=(state.carriers||[]).find(x=>x.name===name);
+  return (c&&c.short)||String(name).replace(/^(株式会社|有限会社|\(株\)|\(有\)|㈱|㈲)/,'').charAt(0)||'?';
+}
+function tripFloorText(t){
+  if(t.material==='raw')return '未加工';
+  const fs=FLOORS.filter(f=>(t.floors||[]).includes(f));
+  const a=fs.filter(f=>/F$/.test(f)).join(''),b=fs.filter(f=>!/F$/.test(f)).join('・');
+  return [a,b].filter(Boolean).join('・');
+}
+function tripMaterialText(t){
+  const f=FLOORS.filter(x=>(t.floors||[]).includes(x)).join('・');
+  if(t.material==='raw')return '未加工材';
+  return 'PC'+(f?' '+f:'')+(t.material==='both'?'＋未加工材':'');
+}
+function tripPlain(t){return _tdisp(t.time)+carrierShort(t.carrier)+_circ(t.n)+tripFloorText(t)+(/床/.test(t.dropAt||'')?'床':'')+(t.useCrane?'▲':'');}
+function tripSlot(t){const k=_tkey(t.time);if(k==='99:99')return 1;const [h,m]=k.split(':').map(Number);const v=h*60+m;return v<600?1:v<720?2:v<900?3:4;}
+const _SLOT_KEYS=['koudo','am1','am2','pm1','pm2'];
+/* 便をAM1〜PM2のどの行に出すか：時間で決め、ふさがっていれば下の空いた行へ（同じ行では外注を優先） */
+function tripCellMap(p){
+  const map={};
+  const order=tripsOf(p).slice().sort((a,b)=>a.date.localeCompare(b.date)||tripSlot(a)-tripSlot(b)||((a.carrier?0:1)-(b.carrier?0:1))||_tkey(a.time).localeCompare(_tkey(b.time)));
+  const busy=(ds,r)=>!!map[ds+'_'+_SLOT_KEYS[r]]||!!String(state.cellTexts[`${p.id}_${ds}_${_SLOT_KEYS[r]}`]||'').trim();
+  order.forEach(t=>{
+    const s=tripSlot(t);let r=s;
+    while(r<=4&&busy(t.date,r))r++;
+    if(r>4){r=s-1;while(r>=1&&busy(t.date,r))r--;if(r<1)r=s;}
+    const k=t.date+'_'+_SLOT_KEYS[r];(map[k]=map[k]||[]).push(t);
+  });
+  return map;
+}
+function tripMarkHTML(p,t,maxPx){
+  const own=!t.carrier;
+  /* 黒地の略称・太字・丸数字の分を見込んで、列に収まる大きさにする */
+  const w=Array.from(tripPlain(t)).reduce((a,c)=>a+(c.codePointAt(0)>0x7f?1:0.6),0)+0.6;
+  const fs=Math.min(10.5,Math.floor((maxPx+8)/w*2)/2); /* 便の記号は左右の余白が小さいぶん広く使える */
+  return `<span class="trip-mk ${own?'tm-own':'tm-out'}" data-pid="${p.id}" data-tid="${esc(t.id)}" style="font-size:${Math.max(fs,7)}px" onclick="event.stopPropagation();openDelivModal(${p.id})"><b>${esc(_tdisp(t.time))}</b><i>${esc(carrierShort(t.carrier))}</i>${_circ(t.n)}${esc(tripFloorText(t))}${/床/.test(t.dropAt||'')?'床':''}${t.useCrane?'<span class="tm-cr">▲</span>':''}</span>`;
+}
+function craneLong(d){return d.crane==='yes'?'有'+(d.craneNote?'（'+d.craneNote+'）':''):d.crane==='no'?'無':d.crane==='tbd'?'未定':'';}
+function craneText(d){return d.crane==='yes'?'▲レッカー'+(d.craneNote?' '+d.craneNote:''):d.crane==='no'?'レッカー無':d.crane==='tbd'?'レッカー未定':'';}
+function delivCondText(p,full){const d=delivDetail(p);return [full?craneText(d):craneText({crane:d.crane}),d.vehicleLimit||''].filter(Boolean).join('　');}
+function tripCarriersText(p){return [...new Set(tripsOf(p).map(t=>t.carrier||'自社'))].join('・');}
+function materialFloors(p){const c=p.matCount||{};return FLOORS.filter(f=>c[f]>0);}
+
+/* ===== マウスを乗せたときの詳細 ===== */
+function tripPopHTML(p,t){
+  const d=delivDetail(p),own=!t.carrier,mf=materialFloors(p);
+  const dd=toDate(t.date);
+  const rows=[
+    ['日時',`${dd?(dd.getMonth()+1)+'/'+dd.getDate()+'('+_DOWJ[dd.getDay()]+')':''} ${_tdisp(t.time)||'時間未定'} 現場着`],
+    ['運送',own?'自社便':t.carrier+'（外注）'],
+    ['車両',t.vehicle||'—'],
+    ['荷物',tripMaterialText(t)],
+    ['荷下ろし',t.dropAt||'—'],
+    ['レッカー',t.useCrane?'使用'+(d.craneNote?'（'+d.craneNote+'）':''):'なし'],
+    t.loadTime?['積込',_tdisp(t.loadTime)]:null,
+    ['現場条件',delivCondText(p,true)||'—'],
+    d.route?['経路',d.route]:null,
+    p.carrierNote?['運送備考',p.carrierNote]:null,
+    ['材料明細',mf.length?'別紙あり（'+mf.join('・')+'）':'なし'],
+  ].filter(Boolean);
+  return `<div class="tpop-h"><span class="trip-mk ${own?'tm-own':'tm-out'}" style="display:inline-flex;margin:0"><i>${esc(carrierShort(t.carrier))}</i></span>${esc(p.name||'')}　${_circ(t.n)}便</div><dl>${rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl><div class="tpop-f">クリックで配送詳細を開く</div>`;
+}
+(function(){
+  let pop=null;
+  const place=e=>{const w=pop.offsetWidth,h=pop.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=Math.max(8,innerHeight-h-8);pop.style.left=x+'px';pop.style.top=y+'px';};
+  document.addEventListener('mouseover',e=>{
+    const el=e.target.closest&&e.target.closest('.trip-mk[data-tid]');
+    if(!pop){pop=document.getElementById('tripPop');if(!pop)return;}
+    if(!el){pop.style.display='none';return;}
+    const p=state.properties.find(x=>String(x.id)===el.dataset.pid);if(!p)return;
+    const t=tripsOf(p).find(x=>String(x.id)===el.dataset.tid);if(!t)return;
+    pop.innerHTML=tripPopHTML(p,t);pop.style.display='block';place(e);
+  });
+  document.addEventListener('mousemove',e=>{if(pop&&pop.style.display==='block')place(e);});
+})();
+
+/* ===== 配送詳細の画面 ===== */
+let _dvId=null;
+function _newTripId(){return 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function _carrierOpts(cur){
+  const o=[['','自社']];
+  (state.carriers||[]).forEach(c=>{if(c&&c.name)o.push([c.name,c.name]);});
+  if(cur&&!o.some(x=>x[0]===cur))o.push([cur,cur]);
+  return o.map(([v,l])=>`<option value="${esc(v)}"${v===(cur||'')?' selected':''}>${esc(l)}</option>`).join('');
+}
+function _tripRowHTML(t){
+  t=t||{};
+  const fl=t.floors||[];
+  return `<tr class="dv-trip" data-id="${esc(t.id||_newTripId())}">
+    <td class="dv-no"></td>
+    <td><input type="date" class="t-date" value="${esc(t.date||'')}"></td>
+    <td><input type="time" class="t-time" value="${esc(_tkey(t.time)==='99:99'?'':_tkey(t.time))}" step="300"></td>
+    <td><select class="t-mat"><option value="pc"${t.material!=='raw'&&t.material!=='both'?' selected':''}>PC</option><option value="raw"${t.material==='raw'?' selected':''}>未加工材</option><option value="both"${t.material==='both'?' selected':''}>PC＋未加工材</option></select></td>
+    <td class="t-fl">${FLOORS.map(f=>`<label><input type="checkbox" value="${f}"${fl.includes(f)?' checked':''}>${f}</label>`).join('')}</td>
+    <td><select class="t-car">${_carrierOpts(t.carrier)}</select></td>
+    <td><input type="text" class="t-veh" list="dvVehList" value="${esc(t.vehicle||'')}" placeholder="4t平"></td>
+    <td><input type="text" class="t-drop" value="${esc(t.dropAt||'')}" placeholder="2階床まで"></td>
+    <td style="text-align:center"><input type="checkbox" class="t-crane"${t.useCrane?' checked':''} title="この便でレッカーを使う"></td>
+    <td><input type="time" class="t-load" value="${esc(t.loadTime||'')}" step="300" title="積込時間（指示書に載ります）"></td>
+    <td class="edit-only"><button type="button" class="btn btn-gray dv-del" onclick="this.closest('tr').remove();_dvRenumber()" title="この便を削除" aria-label="この便を削除">✕</button></td>
+  </tr>`;
+}
+function _dvRenumber(){
+  const rows=[...document.querySelectorAll('#dvTrips tr.dv-trip')];
+  const keyed=rows.map(r=>({r,k:(r.querySelector('.t-date').value||'9999')+_tkey(r.querySelector('.t-time').value)}));
+  const sorted=keyed.slice().sort((a,b)=>a.k.localeCompare(b.k));
+  keyed.forEach(x=>{const n=sorted.indexOf(x)+1;x.r.querySelector('.dv-no').textContent=x.r.querySelector('.t-date').value?_circ(n):'—';});
+  const em=document.getElementById('dvTripsEmpty');if(em)em.style.display=rows.length?'none':'';
+}
+function openDelivModal(id){
+  const p=state.properties.find(x=>x.id===id);if(!p)return;
+  _dvId=id;
+  const d=delivDetail(p);
+  document.getElementById('dvTitle').textContent='配送詳細　'+(p.name||'');
+  document.getElementById('dvSub').textContent=[(p.makerName||'')+(p.makerStaff?'（'+p.makerStaff+'）':''),[fmtTsubo(p.tsubo),p.floors].filter(Boolean).join(' / '),p.pcFactory].filter(Boolean).join('　');
+  document.getElementById('dv_address').value=p.address||'';
+  document.getElementById('dv_siteContact').value=d.siteContact||'';
+  document.getElementById('dv_crane').value=d.crane||'';
+  document.getElementById('dv_craneNote').value=d.craneNote||'';
+  document.getElementById('dv_vehicleLimit').value=d.vehicleLimit||'';
+  document.getElementById('dv_route').value=d.route||'';
+  document.getElementById('dv_carrierNote').value=p.carrierNote||'';
+  document.getElementById('dv_internalNote').value=d.internalNote||'';
+  const trips=tripsAll(p).slice().sort((a,b)=>((a.date||'9999')+_tkey(a.time)).localeCompare((b.date||'9999')+_tkey(b.time)));
+  document.getElementById('dvTrips').innerHTML=trips.map(_tripRowHTML).join('');
+  _dvRenumber();
+  _dvRenderFooter();
+  const pcs=pcDatesOf(p);
+  document.getElementById('dvPcInfo').textContent=pcs.length?'PC着日：'+pcs.map(fmtShort).join('、'):'PC着日：未設定';
+  document.getElementById('delivModal').style.display='flex';
+}
+function addTripRow(copy){
+  const tb=document.getElementById('dvTrips');
+  let t={};
+  if(copy){const last=tb.querySelector('tr.dv-trip:last-child');if(last){t=_readTripRow(last);t.id=_newTripId();}}
+  tb.insertAdjacentHTML('beforeend',_tripRowHTML(t));
+  _dvRenumber();
+}
+function _readTripRow(r){
+  return {
+    id:r.dataset.id,
+    date:r.querySelector('.t-date').value,
+    time:r.querySelector('.t-time').value,
+    material:r.querySelector('.t-mat').value,
+    floors:[...r.querySelectorAll('.t-fl input:checked')].map(i=>i.value),
+    carrier:r.querySelector('.t-car').value,
+    vehicle:r.querySelector('.t-veh').value.trim(),
+    dropAt:r.querySelector('.t-drop').value.trim(),
+    useCrane:r.querySelector('.t-crane').checked,
+    loadTime:r.querySelector('.t-load').value,
+  };
+}
+/* 画面の入力内容（保存前）を物件の形で返す */
+function _dvRead(){
+  const p=state.properties.find(x=>x.id===_dvId);if(!p)return null;
+  const trips=[...document.querySelectorAll('#dvTrips tr.dv-trip')].map(_readTripRow)
+    .filter(t=>t.date||t.time||t.floors.length||t.carrier||t.vehicle||t.dropAt)
+    .sort((a,b)=>((a.date||'9999')+_tkey(a.time)).localeCompare((b.date||'9999')+_tkey(b.time)));
+  const delivery={
+    crane:document.getElementById('dv_crane').value,
+    craneNote:document.getElementById('dv_craneNote').value.trim(),
+    vehicleLimit:document.getElementById('dv_vehicleLimit').value.trim(),
+    route:document.getElementById('dv_route').value.trim(),
+    siteContact:document.getElementById('dv_siteContact').value.trim(),
+    internalNote:document.getElementById('dv_internalNote').value.trim(),
+    trips,
+  };
+  return Object.assign(JSON.parse(JSON.stringify(p)),{delivery,address:document.getElementById('dv_address').value.trim(),carrierNote:document.getElementById('dv_carrierNote').value.trim()});
+}
+function _dvRenderFooter(){
+  const box=document.getElementById('dvOrderBtns');if(!box)return;
+  const q=_dvRead();if(!q){box.innerHTML='';return;}
+  const cs=[...new Set(tripsOf(q).map(t=>t.carrier).filter(Boolean))];
+  box.innerHTML=cs.map(c=>`<button type="button" class="btn" onclick="printCarrierOrder(_dvRead(),'${esc(c).replace(/'/g,"\\'")}')">外注指示書（${esc(c)}）</button>`).join('');
+}
+function saveDelivModal(){
+  const q=_dvRead();if(!q)return;
+  const p=state.properties.find(x=>x.id===_dvId);
+  const noDate=q.delivery.trips.filter(t=>!t.date).length;
+  p.delivery=q.delivery;p.address=q.address;p.carrierNote=q.carrierNote;
+  /* PC材を運ぶ便の日がPC着日に無ければ、PC着日に足す（消すことはしない） */
+  const pcs=pcDatesOf(p);
+  const add=[...new Set(q.delivery.trips.filter(t=>t.date&&t.material!=='raw').map(t=>t.date))].filter(d=>!pcs.includes(d));
+  if(add.length){
+    p.pcdates=[...pcs,...add].sort();p.pcdate=p.pcdates[0];
+    Object.keys(state.cellTexts).forEach(k=>{if(k.startsWith(p.id+'_')&&k.endsWith('_koudo')&&String(state.cellTexts[k]).startsWith('PC着'))delete state.cellTexts[k];});
+    p.pcdates.forEach((d,i)=>{state.cellTexts[`${p.id}_${d}_koudo`]=p.pcdates.length===1?'PC着':('PC着'+(i+1));});
+  }
+  closeModal('delivModal');
+  renderTable();scheduleAutoSave();
+  showToast(noDate?`保存しました（日付のない便が${noDate}件あります。予定表には出ません）`:add.length?'保存しました（PC着日に '+add.map(fmtShort).join('、')+' を追加）':'保存しました');
+}
+
+/* ===== 印刷：A4 配送詳細・外注指示書・材料明細 ===== */
+const _A4CSS=`body{font-family:'Yu Gothic UI',Meiryo,sans-serif;font-size:10.5pt;color:#000;line-height:1.45}
+@page{size:A4 portrait;margin:12mm}
+.pg{page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}
+.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:5px;margin-bottom:9px}
+.top h1{font-size:17pt;margin:0;letter-spacing:.06em}.top small{font-size:8.5pt;text-align:right;white-space:pre-line}
+table{width:100%;border-collapse:collapse;margin-bottom:8px}
+th,td{border:1px solid #555;padding:3px 6px;text-align:left;vertical-align:top}
+th{background:#eee;white-space:nowrap}
+table.kv th{width:1%}
+td.c{text-align:center}.big{font-size:12pt;font-weight:700}
+.sec{font-weight:800;font-size:10.5pt;margin:9px 0 3px;border-left:4px solid #000;padding-left:6px}
+.sign{display:flex;gap:10px;margin-top:12px}.sign div{flex:1;border:1px solid #555;height:60px;padding:3px 6px;font-size:8.5pt}
+.mk{display:inline-block;min-width:14px;text-align:center;font-weight:800;border-radius:2px;padding:0 2px}
+.mk.out{background:#000;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.mk.own{border:1px solid #000}`;
+function _jdate(ds){const d=toDate(ds);return d?`${d.getMonth()+1}/${d.getDate()}(${_DOWJ[d.getDay()]})`:'';}
+function _nowStamp(){const n=new Date();return `${n.getFullYear()}/${zp(n.getMonth()+1)}/${zp(n.getDate())}`;}
+function _kvRows(list){return list.filter(x=>x&&x[1]).map(([k,v,cls])=>`<tr><th>${esc(k)}</th><td${cls?` class="${cls}"`:''}>${esc(v)}</td></tr>`).join('');}
+function printDelivSheet(p){
+  if(!p)return;
+  const d=delivDetail(p),ts=tripsOf(p),mf=materialFloors(p);
+  const trips=ts.length?ts.map(t=>`<tr><td class="c big">${_circ(t.n)}</td><td>${_jdate(t.date)}</td><td class="big">${esc(_tdisp(t.time)||'未定')}</td><td>${esc(tripMaterialText(t))}</td><td><span class="mk ${t.carrier?'out':'own'}">${esc(carrierShort(t.carrier))}</span> ${esc(t.carrier||'自社')}</td><td>${esc(t.vehicle||'')}</td><td>${esc(t.dropAt||'')}</td><td class="c">${t.useCrane?'使用':''}</td><td>${esc(_tdisp(t.loadTime))}</td></tr>`).join(''):'<tr><td colspan="9" style="color:#888">便が入力されていません</td></tr>';
+  printHTML(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>配送詳細 ${esc(p.name||'')}</title><style>${_A4CSS}</style></head><body>
+  <div class="top"><h1>配送詳細</h1><small>出力日 ${_nowStamp()}　PC担当 ${esc(p.pc||'')}　営業 ${esc(p.sales||'')}</small></div>
+  <table class="kv">${_kvRows([['現場名',p.name||'','big'],['工務店',(p.makerName||'')+(p.makerStaff?'（'+p.makerStaff+'）':'')],['規模',[fmtTsubo(p.tsubo),p.floors].filter(Boolean).join(' / ')],['現場住所',p.address||''],['現場連絡先',d.siteContact||''],['PC工場',p.pcFactory||''],['PC着日',pcDatesOf(p).map(_jdate).join('、')]])}</table>
+  <div class="sec">現場の条件</div>
+  <table class="kv">${_kvRows([['レッカー',craneLong(d)||'未入力'],['進入車両',d.vehicleLimit||''],['経路・注意',d.route||'']])}</table>
+  <div class="sec">便</div>
+  <table><tr><th>便</th><th>日付</th><th>現場着</th><th>荷物</th><th>運送</th><th>車両</th><th>荷下ろし指定</th><th>レッカー</th><th>積込</th></tr>${trips}</table>
+  <div class="sec">備考</div>
+  <table class="kv">${_kvRows([['運送業者向け',p.carrierNote||'—'],['社内メモ',d.internalNote||'—'],['社内備考',p.note||'']])}</table>
+  <p style="font-weight:700;margin:6px 0 0">材料明細：${mf.length?'別紙あり（'+mf.join('・')+'）':'なし'}</p>
+  </body></html>`);
+}
+function printCarrierOrder(p,carrier){
+  if(!p||!carrier)return;
+  const d=delivDetail(p),ts=tripsOf(p).filter(t=>t.carrier===carrier),mf=materialFloors(p);
+  if(!ts.length){showToast(carrier+' の便がありません');return;}
+  const c=(state.carriers||[]).find(x=>x.name===carrier)||{};
+  const sign=String(state.carrierSign||'').trim();
+  const rows=ts.map(t=>`<tr><td class="c big">${_circ(t.n)}</td><td class="big">${_jdate(t.date)}</td><td class="big">${esc(_tdisp(t.time)||'未定')}</td><td>${esc(_tdisp(t.loadTime))}</td><td>${esc(tripMaterialText(t))}</td><td>${esc(t.dropAt||'')}</td><td>${esc(t.vehicle||'')}</td><td class="c">${t.useCrane?'有':'無'}</td></tr>`).join('');
+  printHTML(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>配送指示書 ${esc(carrier)} ${esc(p.name||'')}</title><style>${_A4CSS}</style></head><body>
+  <div class="top"><div><div style="font-size:11pt">${esc(carrier)} 御中${c.contact?'　'+esc(c.contact)+' 様':''}</div><h1 style="margin-top:4px">配送指示書</h1></div><small>発行日 ${_nowStamp()}\n${esc(sign)}</small></div>
+  <p style="margin:0 0 8px">下記のとおり配送をお願いいたします。</p>
+  <table class="kv">${_kvRows([['現場名',p.name||'','big'],['現場住所',p.address||'','big'],['現場連絡先',[d.siteContact,p.makerName?'（'+p.makerName+'）':''].filter(Boolean).join(' ')],['積込場所',p.pcFactory||'']])}</table>
+  <div class="sec">ご依頼の便</div>
+  <table><tr><th>便</th><th>日付</th><th>現場着</th><th>積込</th><th>荷物</th><th>荷下ろし指定</th><th>車両</th><th>レッカー</th></tr>${rows}</table>
+  <div class="sec">現場の条件・注意事項</div>
+  <table class="kv">${_kvRows([['レッカー',craneLong(d)||'—'],['進入車両',d.vehicleLimit||'—'],['経路',d.route||'—'],['お願い',p.carrierNote||'—']])}</table>
+  <p style="margin:4px 0 0">材料明細：${mf.length?'別紙あり（'+mf.join('・')+'）':'なし'}</p>
+  <div class="sign"><div>受領確認（運送会社）</div><div>積込確認（工場）</div><div>荷受（現場）</div></div>
+  </body></html>`);
+}
+
+/* ===== 材料明細（別紙）===== */
+let _mat=null,_matFloor='1F',_matId=null;
+function _matRef(id){return db.ref(MAT_PATH+'/'+_fsKey(id));}
+function openMaterialModal(id){
+  const p=state.properties.find(x=>x.id===id);if(!p)return;
+  _matId=id;_matFloor='1F';_mat=null;
+  document.getElementById('matTitle').textContent='材料明細　'+(p.name||'');
+  document.getElementById('matBody').innerHTML='<div style="padding:14px;color:#888">読み込み中…</div>';
+  document.getElementById('matModal').style.display='flex';
+  const done=v=>{_mat=_matNorm(v||p.materialsInline);if(_matId===id)_matRender();};
+  try{_matRef(id).once('value').then(s=>done(s.val())).catch(e=>{console.warn('materials load',e);done(null);});}
+  catch(e){console.warn(e);done(null);}
+}
+function _matNorm(v){const o={};FLOORS.forEach(f=>{o[f]=Array.isArray(v&&v[f])?v[f].filter(Boolean).map(r=>({name:r.name||'',size:r.size||'',qty:r.qty||'',trip:r.trip||'',note:r.note||''})):[];});return o;}
+function _matCollect(){
+  if(!_mat)return;
+  const rows=[...document.querySelectorAll('#matRows tr')].map(r=>{const o={};r.querySelectorAll('[data-f]').forEach(i=>o[i.dataset.f]=i.value.trim());return o;});
+  _mat[_matFloor]=rows.filter(r=>r.name||r.size||r.qty||r.note);
+}
+function _matTripOpts(cur){
+  const p=state.properties.find(x=>x.id===_matId);
+  const ts=p?tripsOf(p):[];
+  return '<option value="">—</option>'+ts.map(t=>`<option value="${t.n}"${String(t.n)===String(cur)?' selected':''}>${_circ(t.n)}</option>`).join('');
+}
+function _matRender(){
+  const tabs=FLOORS.map(f=>`<button type="button" class="week-btn${f===_matFloor?' active':''}" onclick="_matCollect();_matFloor='${f}';_matRender()">${f}${_mat[f].length?'（'+_mat[f].length+'）':''}</button>`).join('');
+  const rows=_mat[_matFloor].map(r=>`<tr>${MAT_FIELDS.slice(0,3).map(([k])=>`<td><input type="text" data-f="${k}" value="${esc(r[k])}"></td>`).join('')}<td><select data-f="trip">${_matTripOpts(r.trip)}</select></td><td><input type="text" data-f="note" value="${esc(r.note)}"></td><td class="edit-only"><button type="button" class="btn btn-gray" onclick="this.closest('tr').remove()" aria-label="この行を削除">✕</button></td></tr>`).join('');
+  document.getElementById('matBody').innerHTML=`<div class="week-toggle" style="display:inline-flex;margin-bottom:10px">${tabs}</div>
+  <textarea id="matPaste" class="small-input edit-only" rows="2" style="width:100%;margin-bottom:8px" placeholder="ここにExcelやプレカット明細の行をコピーして貼り付け（Ctrl+V）。列は「品名・寸法・本数・備考」の順として読み込みます。1行目が見出し（品名・寸法・本数など）ならその並びに合わせます。" onpaste="setTimeout(()=>_matPaste(),0)"></textarea>
+  <table class="mat-tbl"><thead><tr><th>品名</th><th>寸法</th><th>本数</th><th>便</th><th>備考</th><th class="edit-only"></th></tr></thead><tbody id="matRows">${rows}</tbody></table>
+  <div style="margin-top:8px" class="edit-only"><button type="button" class="btn" onclick="_matAddRow()">＋ 行を追加</button>　<button type="button" class="btn btn-gray" onclick="if(confirm('${_matFloor} の明細をすべて消しますか？')){_mat[_matFloor]=[];_matRender();}">${_matFloor}をすべて消す</button></div>`;
+}
+function _matAddRow(){_matCollect();_mat[_matFloor].push({name:'',size:'',qty:'',trip:'',note:''});_matRender();const ins=document.querySelectorAll('#matRows tr:last-child input');if(ins[0])ins[0].focus();}
+function _matPaste(){
+  const ta=document.getElementById('matPaste');const txt=ta.value;ta.value='';
+  const lines=txt.split(/\r?\n/).map(l=>l.split('\t').map(s=>s.trim())).filter(c=>c.some(Boolean));
+  if(!lines.length)return;
+  let cols=['name','size','qty','note'];
+  const head=lines[0].join(' ');
+  if(/品名|名称|部材/.test(head)&&/寸法|サイズ|本数|数量/.test(head)){
+    cols=lines[0].map(h=>/品名|名称|部材/.test(h)?'name':/寸法|サイズ|長さ/.test(h)?'size':/本数|数量|数/.test(h)?'qty':/備考|摘要/.test(h)?'note':'');
+    lines.shift();
+  }
+  _matCollect();
+  lines.forEach(c=>{const r={name:'',size:'',qty:'',trip:'',note:''};c.forEach((v,i)=>{const k=cols[i];if(k)r[k]=r[k]?r[k]+' '+v:v;});_mat[_matFloor].push(r);});
+  _matRender();showToast(lines.length+'行を読み込みました');
+}
+function saveMaterialModal(){
+  if(!_mat)return;
+  _matCollect();
+  const p=state.properties.find(x=>x.id===_matId);if(!p)return;
+  const data={};FLOORS.forEach(f=>{if(_mat[f].length)data[f]=_mat[f];});
+  const cnt={};FLOORS.forEach(f=>{if(_mat[f].length)cnt[f]=_mat[f].length;});
+  const finish=inline=>{
+    p.matCount=Object.keys(cnt).length?cnt:null;
+    if(inline)p.materialsInline=Object.keys(data).length?data:null;else delete p.materialsInline;
+    closeModal('matModal');renderTable();scheduleAutoSave();
+    showToast(inline?'保存しました（データベースの設定で別の場所に保存できなかったため、予定表と一緒に保存しました）':'材料明細を保存しました');
+  };
+  try{_matRef(_matId).set(Object.keys(data).length?data:null).then(()=>finish(false)).catch(e=>{console.warn('materials save',e);finish(true);});}
+  catch(e){console.warn(e);finish(true);}
+}
+function printMaterials(){
+  if(!_mat)return;
+  _matCollect();
+  const p=state.properties.find(x=>x.id===_matId);if(!p)return;
+  const fs=FLOORS.filter(f=>_mat[f].length);
+  if(!fs.length){showToast('明細がありません');return;}
+  const body=fs.map(f=>`<div class="sec">${f}（${_mat[f].length}行）</div><table><tr><th style="width:34%">品名</th><th>寸法</th><th style="width:9%">本数</th><th style="width:7%">便</th><th>備考</th></tr>${_mat[f].map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.size)}</td><td class="c">${esc(r.qty)}</td><td class="c">${r.trip?_circ(+r.trip):''}</td><td>${esc(r.note)}</td></tr>`).join('')}</table>`).join('');
+  printHTML(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>材料明細 ${esc(p.name||'')}</title><style>${_A4CSS}</style></head><body>
+  <div class="top"><h1>材料明細（別紙）</h1><small>${esc(p.name||'')}　${esc(p.makerName||'')}\n出力日 ${_nowStamp()}</small></div>${body}</body></html>`);
 }
 
 /* ===== 共通 ===== */
