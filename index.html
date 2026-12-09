@@ -848,13 +848,13 @@ body.test-mode .app-header{background:#fff4e0}
     <div class="dv-sec" style="display:flex;align-items:center;gap:10px">便 <span style="font-weight:400;font-size:11px;color:var(--tx3)">時間からAM1〜PM2の行は自動で決まります。PC材の便の日がPC着日に無ければ、保存時にPC着日へ足します。</span><span style="flex:1"></span><span id="dvPcInfo" style="font-weight:400;font-size:11px;color:var(--tx3)"></span></div>
     <div style="overflow-x:auto">
     <table class="dv-tbl" oninput="_dvRenumber()" onchange="_dvRenumber();_dvRenderFooter()">
-      <thead><tr><th>便</th><th>日付</th><th>現場着</th><th>材料</th><th>階</th><th>運送</th><th>車両</th><th>荷下ろし指定</th><th>レッカー</th><th>積込</th><th class="edit-only"></th></tr></thead>
+      <thead><tr><th>便</th><th>日付</th><th>現場着</th><th>材料</th><th>階</th><th>運送</th><th>車両</th><th>備考</th><th>レッカー</th><th>積込</th><th class="edit-only"></th></tr></thead>
       <tbody id="dvTrips"></tbody>
     </table>
     </div>
     <div id="dvTripsEmpty" style="font-size:11.5px;color:var(--tx3);padding:8px 2px">便はまだありません。「＋ 便を追加」で入力してください。</div>
     <div class="edit-only" style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" onclick="addTripRow(false)">＋ 便を追加</button><button type="button" class="btn" onclick="addTripRow(true)">前の便をコピーして追加</button></div>
-    <datalist id="dvVehList"><option value="4t平"><option value="4tユニック"><option value="3t平"><option value="2t平"><option value="2tユニック"><option value="トレーラー"></datalist>
+    <datalist id="dvVehList"><option value="4t平"><option value="4tユニック"><option value="3t平"><option value="3tユニック"><option value="2t平"><option value="2tユニック"><option value="トレーラー"></datalist>
     <div class="form-grid" style="margin-top:14px">
       <div class="form-group"><label>運送業者向け備考（指示書・外注メールに載ります）</label><input type="text" id="dv_carrierNote" placeholder="例：到着30分前に現場へ電話してください"></div>
       <div class="form-group"><label>社内メモ（指示書には載りません）</label><input type="text" id="dv_internalNote"></div>
@@ -1827,7 +1827,7 @@ function renderTable(){
     const _allPc=(prop.pcdates&&prop.pcdates.length?prop.pcdates:(prop.pcdate?[prop.pcdate]:[])).filter(Boolean).sort();
     const _earliestPc=_allPc[0]||'';
     const pcDateStr=_earliestPc
-      ?('<span class="pc-arrival editable" onclick="openInlineEdit(event,'+prop.id+',\'pcdate\',\'PC着日\',\'date\')" title="クリックで編集">'+fmtShort(_earliestPc)+'着</span>'+(_allPc.length>1?'<span class="pc-extra">分納'+_allPc.length+'回</span>':''))
+      ?('<span class="pc-arrival editable" onclick="openInlineEdit(event,'+prop.id+',\'pcdate\',\'PC着日\',\'date\')" title="クリックで編集">'+fmtShort(_earliestPc)+'着</span>')
       :('<span class="editable no-print" style="color:#aaa;font-size:11px" onclick="openInlineEdit(event,'+prop.id+',\'pcdate\',\'PC着日\',\'date\')" title="PC着日を設定">着日未設定</span>');
     /* 日付欄（土台・上棟・最終確認） */
     const dateField=(field,label,title)=>prop[field]
@@ -3685,6 +3685,8 @@ function printSchedule(){
    便の記号は保存せず、表示のたびに作る（AM1〜PM2の手入力とは混ざらない）
    材料明細は量が多いので予定表とは別の場所（materials/）に保存し、件数だけ p.matCount に持つ */
 const FLOORS=['1F','2F','3F','小屋','屋根'];
+const FLOOR_LABEL={'1F':'1F(土台)'}; /* 表示名（保存する値は1Fのまま） */
+function floorLabel(f){return FLOOR_LABEL[f]||f;}
 const MAT_PATH=IS_TEST?'materials_test':'materials';
 const MAT_FIELDS=[['name','品名'],['size','寸法'],['qty','本数'],['note','備考']];
 const CIRC='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
@@ -3711,7 +3713,7 @@ function tripFloorText(t){
   return [a,b].filter(Boolean).join('・');
 }
 function tripMaterialText(t){
-  const f=FLOORS.filter(x=>(t.floors||[]).includes(x)).join('・');
+  const f=FLOORS.filter(x=>(t.floors||[]).includes(x)).map(floorLabel).join('・');
   if(t.material==='raw')return '未加工材';
   return 'PC'+(f?' '+f:'')+(t.material==='both'?'＋未加工材':'');
 }
@@ -3742,7 +3744,7 @@ function craneLong(d){return d.crane==='yes'?'有'+(d.craneNote?'（'+d.craneNot
 function craneText(d){return d.crane==='yes'?'▲レッカー'+(d.craneNote?' '+d.craneNote:''):d.crane==='no'?'レッカー無':d.crane==='tbd'?'レッカー未定':'';}
 function delivCondText(p,full){const d=delivDetail(p);return [full?craneText(d):craneText({crane:d.crane}),d.vehicleLimit||''].filter(Boolean).join('　');}
 function tripCarriersText(p){return [...new Set(tripsOf(p).map(t=>t.carrier||'自社'))].join('・');}
-function materialFloors(p){const c=p.matCount||{};return FLOORS.filter(f=>c[f]>0);}
+function materialFloors(p){const c=p.matCount||{};return FLOORS.filter(f=>c[f]>0).map(floorLabel);}
 
 /* ===== マウスを乗せたときの詳細 ===== */
 function tripPopHTML(p,t){
@@ -3753,7 +3755,7 @@ function tripPopHTML(p,t){
     ['運送',own?'自社便':t.carrier+'（外注）'],
     ['車両',t.vehicle||'—'],
     ['荷物',tripMaterialText(t)],
-    ['荷下ろし',t.dropAt||'—'],
+    ['備考',t.dropAt||'—'],
     ['レッカー',t.useCrane?'使用'+(d.craneNote?'（'+d.craneNote+'）':''):'なし'],
     t.loadTime?['積込',_tdisp(t.loadTime)]:null,
     ['現場条件',delivCondText(p,true)||'—'],
@@ -3794,10 +3796,10 @@ function _tripRowHTML(t){
     <td><input type="date" class="t-date" value="${esc(t.date||'')}"></td>
     <td><input type="time" class="t-time" value="${esc(_tkey(t.time)==='99:99'?'':_tkey(t.time))}" step="300"></td>
     <td><select class="t-mat"><option value="pc"${t.material!=='raw'&&t.material!=='both'?' selected':''}>PC</option><option value="raw"${t.material==='raw'?' selected':''}>未加工材</option><option value="both"${t.material==='both'?' selected':''}>PC＋未加工材</option></select></td>
-    <td class="t-fl">${FLOORS.map(f=>`<label><input type="checkbox" value="${f}"${fl.includes(f)?' checked':''}>${f}</label>`).join('')}</td>
+    <td class="t-fl">${FLOORS.map(f=>`<label><input type="checkbox" value="${f}"${fl.includes(f)?' checked':''}>${floorLabel(f)}</label>`).join('')}</td>
     <td><select class="t-car">${_carrierOpts(t.carrier)}</select></td>
     <td><input type="text" class="t-veh" list="dvVehList" value="${esc(t.vehicle||'')}" placeholder="4t平"></td>
-    <td><input type="text" class="t-drop" value="${esc(t.dropAt||'')}" placeholder="2階床まで"></td>
+    <td><input type="text" class="t-drop" value="${esc(t.dropAt||'')}" placeholder="例：2階床まで" title="この便の備考（A4・指示書に載ります。「床」と書くとセルの記号に「床」が付きます）"></td>
     <td style="text-align:center"><input type="checkbox" class="t-crane"${t.useCrane?' checked':''} title="この便でレッカーを使う"></td>
     <td><input type="time" class="t-load" value="${esc(t.loadTime||'')}" step="300" title="積込時間（指示書に載ります）"></td>
     <td class="edit-only"><button type="button" class="btn btn-gray dv-del" onclick="this.closest('tr').remove();_dvRenumber()" title="この便を削除" aria-label="この便を削除">✕</button></td>
@@ -3922,7 +3924,7 @@ function printDelivSheet(p){
   <div class="sec">現場の条件</div>
   <table class="kv">${_kvRows([['レッカー',craneLong(d)||'未入力'],['進入車両',d.vehicleLimit||''],['経路・注意',d.route||'']])}</table>
   <div class="sec">便</div>
-  <table><tr><th>便</th><th>日付</th><th>現場着</th><th>荷物</th><th>運送</th><th>車両</th><th>荷下ろし指定</th><th>レッカー</th><th>積込</th></tr>${trips}</table>
+  <table><tr><th>便</th><th>日付</th><th>現場着</th><th>荷物</th><th>運送</th><th>車両</th><th>備考</th><th>レッカー</th><th>積込</th></tr>${trips}</table>
   <div class="sec">備考</div>
   <table class="kv">${_kvRows([['運送業者向け',p.carrierNote||'—'],['社内メモ',d.internalNote||'—'],['社内備考',p.note||'']])}</table>
   <p style="font-weight:700;margin:6px 0 0">材料明細：${mf.length?'別紙あり（'+mf.join('・')+'）':'なし'}</p>
@@ -3940,7 +3942,7 @@ function printCarrierOrder(p,carrier){
   <p style="margin:0 0 8px">下記のとおり配送をお願いいたします。</p>
   <table class="kv">${_kvRows([['現場名',p.name||'','big'],['現場住所',p.address||'','big'],['現場連絡先',[d.siteContact,p.makerName?'（'+p.makerName+'）':''].filter(Boolean).join(' ')],['積込場所',p.pcFactory||'']])}</table>
   <div class="sec">ご依頼の便</div>
-  <table><tr><th>便</th><th>日付</th><th>現場着</th><th>積込</th><th>荷物</th><th>荷下ろし指定</th><th>車両</th><th>レッカー</th></tr>${rows}</table>
+  <table><tr><th>便</th><th>日付</th><th>現場着</th><th>積込</th><th>荷物</th><th>備考</th><th>車両</th><th>レッカー</th></tr>${rows}</table>
   <div class="sec">現場の条件・注意事項</div>
   <table class="kv">${_kvRows([['レッカー',craneLong(d)||'—'],['進入車両',d.vehicleLimit||'—'],['経路',d.route||'—'],['お願い',p.carrierNote||'—']])}</table>
   <p style="margin:4px 0 0">材料明細：${mf.length?'別紙あり（'+mf.join('・')+'）':'なし'}</p>
@@ -3973,7 +3975,7 @@ function _matTripOpts(cur){
   return '<option value="">—</option>'+ts.map(t=>`<option value="${t.n}"${String(t.n)===String(cur)?' selected':''}>${_circ(t.n)}</option>`).join('');
 }
 function _matRender(){
-  const tabs=FLOORS.map(f=>`<button type="button" class="week-btn${f===_matFloor?' active':''}" onclick="_matCollect();_matFloor='${f}';_matRender()">${f}${_mat[f].length?'（'+_mat[f].length+'）':''}</button>`).join('');
+  const tabs=FLOORS.map(f=>`<button type="button" class="week-btn${f===_matFloor?' active':''}" onclick="_matCollect();_matFloor='${f}';_matRender()">${floorLabel(f)}${_mat[f].length?'（'+_mat[f].length+'）':''}</button>`).join('');
   const rows=_mat[_matFloor].map(r=>`<tr>${MAT_FIELDS.slice(0,3).map(([k])=>`<td><input type="text" data-f="${k}" value="${esc(r[k])}"></td>`).join('')}<td><select data-f="trip">${_matTripOpts(r.trip)}</select></td><td><input type="text" data-f="note" value="${esc(r.note)}"></td><td class="edit-only"><button type="button" class="btn btn-gray" onclick="this.closest('tr').remove()" aria-label="この行を削除">✕</button></td></tr>`).join('');
   document.getElementById('matBody').innerHTML=`<div class="week-toggle" style="display:inline-flex;margin-bottom:10px">${tabs}</div>
   <textarea id="matPaste" class="small-input edit-only" rows="2" style="width:100%;margin-bottom:8px" placeholder="ここにExcelやプレカット明細の行をコピーして貼り付け（Ctrl+V）。列は「品名・寸法・本数・備考」の順として読み込みます。1行目が見出し（品名・寸法・本数など）ならその並びに合わせます。" onpaste="setTimeout(()=>_matPaste(),0)"></textarea>
@@ -4016,7 +4018,7 @@ function printMaterials(){
   const p=state.properties.find(x=>x.id===_matId);if(!p)return;
   const fs=FLOORS.filter(f=>_mat[f].length);
   if(!fs.length){showToast('明細がありません');return;}
-  const body=fs.map(f=>`<div class="sec">${f}（${_mat[f].length}行）</div><table><tr><th style="width:34%">品名</th><th>寸法</th><th style="width:9%">本数</th><th style="width:7%">便</th><th>備考</th></tr>${_mat[f].map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.size)}</td><td class="c">${esc(r.qty)}</td><td class="c">${r.trip?_circ(+r.trip):''}</td><td>${esc(r.note)}</td></tr>`).join('')}</table>`).join('');
+  const body=fs.map(f=>`<div class="sec">${floorLabel(f)}（${_mat[f].length}行）</div><table><tr><th style="width:34%">品名</th><th>寸法</th><th style="width:9%">本数</th><th style="width:7%">便</th><th>備考</th></tr>${_mat[f].map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.size)}</td><td class="c">${esc(r.qty)}</td><td class="c">${r.trip?_circ(+r.trip):''}</td><td>${esc(r.note)}</td></tr>`).join('')}</table>`).join('');
   printHTML(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>材料明細 ${esc(p.name||'')}</title><style>${_A4CSS}</style></head><body>
   <div class="top"><h1>材料明細（別紙）</h1><small>${esc(p.name||'')}　${esc(p.makerName||'')}\n出力日 ${_nowStamp()}</small></div>${body}</body></html>`);
 }
