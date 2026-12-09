@@ -5,8 +5,7 @@ const { onValueWritten } = require('firebase-functions/v2/database');
 const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { defineSecret } = require('firebase-functions/params');
 const admin = require('firebase-admin');
-const { props } = require('./notify');
-const { summarize } = require('./notify');
+const { props, summarize, chunks } = require('./notify');
 admin.initializeApp();
 const WEBHOOK = defineSecret('DISCORD_WEBHOOK_URL');
 const REGION = 'asia-southeast1';          // データベースと同じ地域
@@ -43,11 +42,10 @@ exports.flushScheduleNotify = onSchedule(
     if (!q || !q.items) return;
     if (Date.now() - (q.lastAt || 0) < QUIET_MS) return; // まだ編集中
     const entries = Object.entries(q.items).sort((x, y) => x[1].at - y[1].at);
-    const lines = summarize(entries.map(([, v]) => v));
-    if (lines.length) {
-      let body = `📅 **PC搬入予定表が更新されました**\n` + lines.join('\n');
-      if (body.length > 1900) body = body.slice(0, 1900) + '\n…ほか';
-      const res = await fetch(WEBHOOK.value(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: body }) });
+    const blocks = summarize(entries.map(([, v]) => v));
+    /* 長いときは物件の区切りで何回かに分けて投稿（@everyone などの呼び出しは無効にする） */
+    for (const content of chunks('📅 **PC搬入予定表が更新されました**', blocks)) {
+      const res = await fetch(WEBHOOK.value(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content, allowed_mentions: { parse: [] } }) });
       if (!res.ok) throw new Error('Discord投稿失敗 HTTP ' + res.status); // 失敗したら消さずに次回再送
     }
     const del = {};
