@@ -848,7 +848,7 @@ body.test-mode .app-header{background:#fff4e0}
     <div class="dv-sec" style="display:flex;align-items:center;gap:10px">便 <span style="font-weight:400;font-size:11px;color:var(--tx3)">時間からAM1〜PM2の行は自動で決まります。PC材の便の日がPC着日に無ければ、保存時にPC着日へ足します。</span><span style="flex:1"></span><span id="dvPcInfo" style="font-weight:400;font-size:11px;color:var(--tx3)"></span></div>
     <div style="overflow-x:auto">
     <table class="dv-tbl" oninput="_dvRenumber()" onchange="_dvRenumber();_dvRenderFooter()">
-      <thead><tr><th>便</th><th>日付</th><th>現場着</th><th>材料</th><th>階</th><th>運送</th><th>車両</th><th>荷下ろし指定</th><th>レッカー</th><th>積込</th><th class="edit-only"></th></tr></thead>
+      <thead><tr><th>便</th><th>日付</th><th>現場着</th><th>材料</th><th>階</th><th>運送</th><th>車両</th><th>備考</th><th>レッカー</th><th>積込</th><th class="edit-only"></th></tr></thead>
       <tbody id="dvTrips"></tbody>
     </table>
     </div>
@@ -3755,7 +3755,7 @@ function tripPopHTML(p,t){
     ['運送',own?'自社便':t.carrier+'（外注）'],
     ['車両',t.vehicle||'—'],
     ['荷物',tripMaterialText(t)],
-    ['荷下ろし',t.dropAt||'—'],
+    ['備考',t.dropAt||'—'],
     ['レッカー',t.useCrane?'使用'+(d.craneNote?'（'+d.craneNote+'）':''):'なし'],
     t.loadTime?['積込',_tdisp(t.loadTime)]:null,
     ['現場条件',delivCondText(p,true)||'—'],
@@ -3799,7 +3799,7 @@ function _tripRowHTML(t){
     <td class="t-fl">${FLOORS.map(f=>`<label><input type="checkbox" value="${f}"${fl.includes(f)?' checked':''}>${floorLabel(f)}</label>`).join('')}</td>
     <td><select class="t-car">${_carrierOpts(t.carrier)}</select></td>
     <td><input type="text" class="t-veh" list="dvVehList" value="${esc(t.vehicle||'')}" placeholder="4t平"></td>
-    <td><input type="text" class="t-drop" value="${esc(t.dropAt||'')}" placeholder="2階床まで"></td>
+    <td><input type="text" class="t-drop" value="${esc(t.dropAt||'')}" placeholder="例：2階床まで" title="この便の備考（A4・指示書に載ります。「床」と書くとセルの記号に「床」が付きます）"></td>
     <td style="text-align:center"><input type="checkbox" class="t-crane"${t.useCrane?' checked':''} title="この便でレッカーを使う"></td>
     <td><input type="time" class="t-load" value="${esc(t.loadTime||'')}" step="300" title="積込時間（指示書に載ります）"></td>
     <td class="edit-only"><button type="button" class="btn btn-gray dv-del" onclick="this.closest('tr').remove();_dvRenumber()" title="この便を削除" aria-label="この便を削除">✕</button></td>
@@ -3924,7 +3924,7 @@ function printDelivSheet(p){
   <div class="sec">現場の条件</div>
   <table class="kv">${_kvRows([['レッカー',craneLong(d)||'未入力'],['進入車両',d.vehicleLimit||''],['経路・注意',d.route||'']])}</table>
   <div class="sec">便</div>
-  <table><tr><th>便</th><th>日付</th><th>現場着</th><th>荷物</th><th>運送</th><th>車両</th><th>荷下ろし指定</th><th>レッカー</th><th>積込</th></tr>${trips}</table>
+  <table><tr><th>便</th><th>日付</th><th>現場着</th><th>荷物</th><th>運送</th><th>車両</th><th>備考</th><th>レッカー</th><th>積込</th></tr>${trips}</table>
   <div class="sec">備考</div>
   <table class="kv">${_kvRows([['運送業者向け',p.carrierNote||'—'],['社内メモ',d.internalNote||'—'],['社内備考',p.note||'']])}</table>
   <p style="font-weight:700;margin:6px 0 0">材料明細：${mf.length?'別紙あり（'+mf.join('・')+'）':'なし'}</p>
@@ -3942,7 +3942,7 @@ function printCarrierOrder(p,carrier){
   <p style="margin:0 0 8px">下記のとおり配送をお願いいたします。</p>
   <table class="kv">${_kvRows([['現場名',p.name||'','big'],['現場住所',p.address||'','big'],['現場連絡先',[d.siteContact,p.makerName?'（'+p.makerName+'）':''].filter(Boolean).join(' ')],['積込場所',p.pcFactory||'']])}</table>
   <div class="sec">ご依頼の便</div>
-  <table><tr><th>便</th><th>日付</th><th>現場着</th><th>積込</th><th>荷物</th><th>荷下ろし指定</th><th>車両</th><th>レッカー</th></tr>${rows}</table>
+  <table><tr><th>便</th><th>日付</th><th>現場着</th><th>積込</th><th>荷物</th><th>備考</th><th>車両</th><th>レッカー</th></tr>${rows}</table>
   <div class="sec">現場の条件・注意事項</div>
   <table class="kv">${_kvRows([['レッカー',craneLong(d)||'—'],['進入車両',d.vehicleLimit||'—'],['経路',d.route||'—'],['お願い',p.carrierNote||'—']])}</table>
   <p style="margin:4px 0 0">材料明細：${mf.length?'別紙あり（'+mf.join('・')+'）':'なし'}</p>
