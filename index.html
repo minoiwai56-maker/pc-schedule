@@ -845,7 +845,7 @@ body.test-mode .app-header{background:#fff4e0}
       <div class="form-group" style="grid-column:span 2"><label>進入できる車両</label><input type="text" id="dv_vehicleLimit" placeholder="例：4tまで（ユニック可）"></div>
       <div class="form-group full"><label>搬入経路・荷下ろし場所・注意</label><input type="text" id="dv_route" placeholder="例：北側道路 幅4m。電線注意。荷下ろしは敷地南側"></div>
     </div>
-    <div class="dv-sec" style="display:flex;align-items:center;gap:10px">便 <span style="font-weight:400;font-size:11px;color:var(--tx3)">時間からAM1〜PM2の行は自動で決まります。PC材の便の日がPC着日に無ければ、保存時にPC着日へ足します。</span><span style="flex:1"></span><span id="dvPcInfo" style="font-weight:400;font-size:11px;color:var(--tx3)"></span></div>
+    <div class="dv-sec" style="display:flex;align-items:center;gap:10px">便 <span style="font-weight:400;font-size:11px;color:var(--tx3)">時間からAM1〜PM2の行は自動で決まります。PC材の便の日がPC着日に無ければ、保存時にPC着日へ足します（便を消した日は確認してからPC着日からも消します）。</span><span style="flex:1"></span><span id="dvPcInfo" style="font-weight:400;font-size:11px;color:var(--tx3)"></span></div>
     <div style="overflow-x:auto">
     <table class="dv-tbl" oninput="_dvRenumber()" onchange="_dvRenumber();_dvRenderFooter()">
       <thead><tr><th>便</th><th>日付</th><th>現場着</th><th>材料</th><th>階</th><th>運送</th><th>車両</th><th>備考</th><th>レッカー</th><th>積込</th><th class="edit-only"></th></tr></thead>
@@ -3882,18 +3882,25 @@ function saveDelivModal(){
   const q=_dvRead();if(!q)return;
   const p=state.properties.find(x=>x.id===_dvId);
   const noDate=q.delivery.trips.filter(t=>!t.date).length;
+  const pcTripDates=ts=>[...new Set(ts.filter(t=>t.date&&t.material!=='raw').map(t=>t.date))];
+  const oldDays=pcTripDates(tripsAll(p)),newDays=pcTripDates(q.delivery.trips);
   p.delivery=q.delivery;p.address=q.address;p.carrierNote=q.carrierNote;
-  /* PC材を運ぶ便の日がPC着日に無ければ、PC着日に足す（消すことはしない） */
-  const pcs=pcDatesOf(p);
-  const add=[...new Set(q.delivery.trips.filter(t=>t.date&&t.material!=='raw').map(t=>t.date))].filter(d=>!pcs.includes(d));
-  if(add.length){
-    p.pcdates=[...pcs,...add].sort();p.pcdate=p.pcdates[0];
+  /* PC材を運ぶ便の日がPC着日に無ければ、PC着日に足す */
+  let pcs=pcDatesOf(p);
+  const add=newDays.filter(d=>!pcs.includes(d));
+  /* 便を消した・日付を変えたことで便がなくなった日は、確認してからPC着日からも消す */
+  const gone=oldDays.filter(d=>!newDays.includes(d)&&pcs.includes(d));
+  let removed=[];
+  if(gone.length&&confirm(`便がなくなった日（${gone.map(fmtShort).join('、')}）を、PC着日からも消しますか？\n\n「キャンセル」を押すとPC着日はそのまま残します。`)){removed=gone;pcs=pcs.filter(d=>!gone.includes(d));}
+  if(add.length||removed.length){
+    p.pcdates=[...pcs,...add].sort();p.pcdate=p.pcdates[0]||'';
     Object.keys(state.cellTexts).forEach(k=>{if(k.startsWith(p.id+'_')&&k.endsWith('_koudo')&&String(state.cellTexts[k]).startsWith('PC着'))delete state.cellTexts[k];});
     p.pcdates.forEach((d,i)=>{state.cellTexts[`${p.id}_${d}_koudo`]=p.pcdates.length===1?'PC着':('PC着'+(i+1));});
   }
   closeModal('delivModal');
   renderTable();scheduleAutoSave();
-  showToast(noDate?`保存しました（日付のない便が${noDate}件あります。予定表には出ません）`:add.length?'保存しました（PC着日に '+add.map(fmtShort).join('、')+' を追加）':'保存しました');
+  const _msg=[add.length?'PC着日に '+add.map(fmtShort).join('、')+' を追加':'',removed.length?'PC着日から '+removed.map(fmtShort).join('、')+' を削除':''].filter(Boolean).join('、');
+  showToast(noDate?`保存しました（日付のない便が${noDate}件あります。予定表には出ません）`:_msg?'保存しました（'+_msg+'）':'保存しました');
 }
 
 /* ===== 印刷：A4 配送詳細・外注指示書・材料明細 ===== */
