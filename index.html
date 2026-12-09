@@ -238,7 +238,7 @@ tr.r-sub>td{height:20px}
 .dv-tbl th{font-size:11px;color:var(--tx3);font-weight:600;text-align:left;padding:4px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
 .dv-tbl td{padding:4px 4px;border-bottom:1px solid var(--grid);vertical-align:middle}
 .dv-tbl input[type=text],.dv-tbl input[type=date],.dv-tbl input[type=time],.dv-tbl select{border:1px solid var(--inpl);border-radius:5px;padding:4px 5px;font:inherit;font-size:12px;background:var(--inp);color:var(--tx);width:100%}
-.dv-tbl .t-date{min-width:128px}.dv-tbl .t-time,.dv-tbl .t-load{min-width:86px}.dv-tbl .t-mat{min-width:108px}.dv-tbl .t-car{min-width:110px}.dv-tbl .t-veh{min-width:96px}.dv-tbl .t-drop{min-width:120px}
+.dv-tbl .t-date{min-width:128px;width:128px}.dv-tbl .t-pcpick{width:auto;min-width:0;margin-left:3px;padding:4px 2px}.dv-tbl .t-time,.dv-tbl .t-load{min-width:86px}.dv-tbl .t-mat{min-width:108px}.dv-tbl .t-car{min-width:110px}.dv-tbl .t-veh{min-width:96px}.dv-tbl .t-drop{min-width:120px}
 .dv-tbl .t-fl{white-space:nowrap}.dv-tbl .t-fl label{display:inline-flex;align-items:center;gap:2px;margin-right:6px;font-size:11.5px;cursor:pointer}
 .dv-tbl .dv-no{font-weight:800;font-size:14px;text-align:center;width:26px}
 .dv-del{padding:0 8px!important;height:24px!important}
@@ -580,14 +580,6 @@ body.test-mode .app-header{background:#fff4e0}
           <option value="">-- 選択 --</option>
         </select>
       </div>
-      <div class="form-sec">配送</div>
-      <div class="form-group"><label>PC配送</label><select id="f_pcDeliv"></select></div>
-      <div class="form-group"><label>未加工材</label><select id="f_rawDeliv" onchange="onRawDelivChange()"></select></div>
-      <div class="form-group full" id="f_rawdates_box">
-        <label>未加工着日（PCと別の日に届くときだけ入力。空欄ならPC着日に一緒に届きます） <button type="button" class="btn btn-blue" style="padding:1px 8px;font-size:10px;margin-left:6px" onclick="addRawdateField()">＋追加</button></label>
-        <div id="f_rawdates_wrap"></div>
-      </div>
-      <div class="form-group full"><label>運送業者向け備考（外注のメールにだけ載ります）</label><input type="text" id="f_carrierNote" placeholder="例：北側道路4m、2t車まで／荷受け：大工 中村さん"></div>
       <div class="form-sec">備考</div>
       <div class="form-group full"><label>備考（社内用・予定表に表示）</label><input type="text" id="f_note" placeholder="備考"></div>
     </div>
@@ -844,6 +836,17 @@ body.test-mode .app-header{background:#fff4e0}
       <div class="form-group"><label>レッカーの手配・大きさ</label><input type="text" id="dv_craneNote" placeholder="例：工務店手配 25t"></div>
       <div class="form-group" style="grid-column:span 2"><label>進入できる車両</label><input type="text" id="dv_vehicleLimit" placeholder="例：4tまで（ユニック可）"></div>
       <div class="form-group full"><label>搬入経路・荷下ろし場所・注意</label><input type="text" id="dv_route" placeholder="例：北側道路 幅4m。電線注意。荷下ろしは敷地南側"></div>
+    </div>
+    <div id="dvSimple">
+    <div class="dv-sec">配送の方法 <span style="font-weight:400;font-size:11px;color:var(--tx3)">便を入れていない物件用。便を入れると、便の内容が優先されます。</span></div>
+    <div class="form-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px">
+      <div class="form-group"><label>PC配送</label><select id="f_pcDeliv"></select></div>
+      <div class="form-group"><label>未加工材</label><select id="f_rawDeliv" onchange="onRawDelivChange()"></select></div>
+      <div class="form-group" id="f_rawdates_box" style="grid-column:span 2">
+        <label>未加工着日（PCと別の日に届くときだけ。空欄ならPC着日に一緒に届きます） <button type="button" class="btn btn-blue edit-only" style="padding:1px 8px;font-size:10px;margin-left:6px" onclick="addRawdateField()">＋追加</button></label>
+        <div id="f_rawdates_wrap"></div>
+      </div>
+    </div>
     </div>
     <div class="dv-sec" style="display:flex;align-items:center;gap:10px">便 <span style="font-weight:400;font-size:11px;color:var(--tx3)">時間からAM1〜PM2の行は自動で決まります。PC材の便の日がPC着日に無ければ、保存時にPC着日へ足します（便を消した日は確認してからPC着日からも消します）。</span><span style="flex:1"></span><span id="dvPcInfo" style="font-weight:400;font-size:11px;color:var(--tx3)"></span></div>
     <div style="overflow-x:auto">
@@ -1449,7 +1452,9 @@ function normDate(d){
   if(!d)return d;
   const m=String(d).trim().match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/);
   if(!m)return d;
-  return m[1]+'-'+zp(m[2])+'-'+zp(m[3]);
+  /* 日付欄で年を「26」とだけ打つと 0026年 になるので、100年未満は2000年代として直す */
+  const y=+m[1]<100?String(2000+ +m[1]):m[1];
+  return y+'-'+zp(m[2])+'-'+zp(m[3]);
 }
 function normalizeDates(saved){
   if(!saved)return saved;
@@ -1463,6 +1468,7 @@ function normalizeDates(saved){
       joto:normDate(p.joto),
       finalCheck:normDate(p.finalCheck),
       rawdates:(Array.isArray(p.rawdates)?p.rawdates:(p.rawdates?Object.values(p.rawdates):[])).map(normDate).filter(Boolean),
+      ...(p.delivery&&Array.isArray(p.delivery.trips)?{delivery:{...p.delivery,trips:p.delivery.trips.filter(Boolean).map(t=>({...t,date:normDate(t.date)}))}}:{}),
     }));
   }
   if(saved.factoryHolidays&&!Array.isArray(saved.factoryHolidays))saved.factoryHolidays=Object.values(saved.factoryHolidays);
@@ -2045,13 +2051,6 @@ function openEditModal(id){
   _setSel('f_pcFactory',p.pcFactory||'');
   document.getElementById('f_note').value=p.note||'';
   document.getElementById('f_address').value=p.address||'';
-  document.getElementById('f_carrierNote').value=p.carrierNote||'';
-  const _dv=delivOf(p);
-  document.getElementById('f_pcDeliv').innerHTML=delivOptions('pc',delivVal(_dv.pc.mode,_dv.pc.carrier));
-  document.getElementById('f_rawDeliv').innerHTML=delivOptions('raw',delivVal(_dv.raw.mode,_dv.raw.carrier));
-  const _rw=document.getElementById('f_rawdates_wrap');_rw.innerHTML='';
-  (Array.isArray(p.rawdates)?p.rawdates:[]).filter(Boolean).forEach(d=>addRawdateField(d));
-  onRawDelivChange();
 }
 /* 未加工着日の入力欄 */
 function addRawdateField(v){
@@ -2070,9 +2069,7 @@ function onRawDelivChange(){
 function readDelivForm(p){
   applyDelivVal(p,'pc',document.getElementById('f_pcDeliv').value||'own');
   applyDelivVal(p,'raw',document.getElementById('f_rawDeliv').value||'own');
-  p.rawdates=Array.from(new Set(Array.from(document.querySelectorAll('.f_rawdate_item')).map(i=>i.value).filter(Boolean))).sort();
-  p.carrierNote=document.getElementById('f_carrierNote').value.trim();
-  p.address=document.getElementById('f_address').value.trim();
+  p.rawdates=Array.from(new Set(Array.from(document.querySelectorAll('.f_rawdate_item')).map(i=>normDate(i.value)).filter(Boolean))).sort();
 }
 function saveEditedProperty(name){
   const p=state.properties.find(x=>x.id===_editPropId);
@@ -2085,16 +2082,16 @@ function saveEditedProperty(name){
   p.makerStaff=document.getElementById('f_makerStaff').value;
   p.tsubo=document.getElementById('f_tsubo').value;
   p.floors=document.getElementById('f_floors').value;
-  p.pcdates=Array.from(new Set(Array.from(document.querySelectorAll('.f_pcdate_item')).map(i=>i.value).filter(Boolean))).sort();
+  p.pcdates=Array.from(new Set(Array.from(document.querySelectorAll('.f_pcdate_item')).map(i=>normDate(i.value)).filter(Boolean))).sort();
   p.pcdate=p.pcdates[0]||'';
-  p.finalCheck=document.getElementById('f_finalCheck').value;
-  p.dodai=document.getElementById('f_dodai').value;
-  p.joto=document.getElementById('f_joto').value;
+  p.finalCheck=normDate(document.getElementById('f_finalCheck').value);
+  p.dodai=normDate(document.getElementById('f_dodai').value);
+  p.joto=normDate(document.getElementById('f_joto').value);
   p.sales=document.getElementById('f_sales').value;
   p.pc=document.getElementById('f_pc').value;
   p.note=document.getElementById('f_note').value;
   p.pcFactory=document.getElementById('f_pcFactory').value;
-  readDelivForm(p);
+  p.address=document.getElementById('f_address').value.trim();
   /* 日付が変わった予定はセルのラベルも移動（インライン編集と同じ扱い） */
   [['dodai','土台敷き'],['joto','上棟']].forEach(([f,lbl])=>{
     if(old[f]===p[f])return;
@@ -2306,7 +2303,7 @@ function closeInlineEdit(save){
       const sel=document.getElementById('editSelect');
       let val='';
       if(inp.style.display!=='none')val=inp.value.trim();
-      else if(dt.style.display!=='none')val=dt.value;
+      else if(dt.style.display!=='none')val=normDate(dt.value);
       else if(sel.style.display!=='none')val=sel.value;
       const oldVal=prop[_editCtx.field];
       if(_editCtx.field==='_pcDeliv'||_editCtx.field==='_rawDeliv'){
@@ -2675,17 +2672,13 @@ function openAddModal(){
   _editPropId=null;
   document.getElementById('addModalTitle').textContent='新規物件登録';
   document.getElementById('addModalSave').textContent='登録';
-  ['f_name','f_tsubo','f_finalCheck','f_dodai','f_joto','f_note','f_makerFree','f_address','f_carrierNote']
+  ['f_name','f_tsubo','f_finalCheck','f_dodai','f_joto','f_note','f_makerFree','f_address']
     .forEach(id=>document.getElementById(id).value='');
   document.getElementById('f_pcFactory').value='';
   /* PC着日フィールドをリセット（1つだけに戻す） */
   const wrap=document.getElementById('f_pcdates_wrap');
   wrap.innerHTML='<input type="date" class="f_pcdate_item" style="margin-bottom:3px;width:100%;border:1px solid #ccc;border-radius:4px;padding:5px 8px;font-size:12px;font-family:inherit">';
   document.getElementById('f_floors').value='';
-  document.getElementById('f_pcDeliv').innerHTML=delivOptions('pc','own');
-  document.getElementById('f_rawDeliv').innerHTML=delivOptions('raw','own');
-  document.getElementById('f_rawdates_wrap').innerHTML='';
-  onRawDelivChange();
   populateMakerSelect();populateSalesSelect();populatePcSelect();populateFactorySelect();
   document.getElementById('addModal').style.display='flex';
 }
@@ -2728,10 +2721,10 @@ function saveProperty(){
     makerStaff:document.getElementById('f_makerStaff').value,
     tsubo:document.getElementById('f_tsubo').value,
     floors:document.getElementById('f_floors').value,
-    pcdates:Array.from(document.querySelectorAll('.f_pcdate_item')).map(i=>i.value).filter(Boolean),
-    finalCheck:document.getElementById('f_finalCheck').value,
-    dodai:document.getElementById('f_dodai').value,
-    joto:document.getElementById('f_joto').value,
+    pcdates:Array.from(document.querySelectorAll('.f_pcdate_item')).map(i=>normDate(i.value)).filter(Boolean),
+    finalCheck:normDate(document.getElementById('f_finalCheck').value),
+    dodai:normDate(document.getElementById('f_dodai').value),
+    joto:normDate(document.getElementById('f_joto').value),
     sales:document.getElementById('f_sales').value,
     pc:document.getElementById('f_pc').value,
     note:document.getElementById('f_note').value,
@@ -2739,7 +2732,7 @@ function saveProperty(){
   });
   /* 新規登録時：日付が入力されていればcellTextにも反映 */
   const _np=state.properties[state.properties.length-1];
-  readDelivForm(_np);
+  _np.address=document.getElementById('f_address').value.trim();
   /* PC着複数対応 */
   const _pcsInit=(_np.pcdates&&_np.pcdates.length?_np.pcdates:[]).filter(Boolean);
   const _pcTotInit=_pcsInit.length;
@@ -3788,12 +3781,18 @@ function _carrierOpts(cur){
   if(cur&&!o.some(x=>x[0]===cur))o.push([cur,cur]);
   return o.map(([v,l])=>`<option value="${esc(v)}"${v===(cur||'')?' selected':''}>${esc(l)}</option>`).join('');
 }
+/* 便の日付をPC着日から選ぶ */
+function _pcPickHTML(){
+  const p=state.properties.find(x=>x.id===_dvId);const pcs=p?pcDatesOf(p):[];
+  if(!pcs.length)return '';
+  return `<select class="t-pcpick edit-only" title="PC着日から選ぶ" onchange="if(this.value){const i=this.closest('td').querySelector('.t-date');i.value=this.value;this.value='';_dvRenumber();_dvRenderFooter();}"><option value="">PC着日</option>${pcs.map(d=>`<option value="${esc(d)}">${esc(fmtShort(d))}</option>`).join('')}</select>`;
+}
 function _tripRowHTML(t){
   t=t||{};
   const fl=t.floors||[];
   return `<tr class="dv-trip" data-id="${esc(t.id||_newTripId())}">
     <td class="dv-no"></td>
-    <td><input type="date" class="t-date" value="${esc(t.date||'')}"></td>
+    <td style="white-space:nowrap"><input type="date" class="t-date" value="${esc(t.date||'')}">${_pcPickHTML()}</td>
     <td><input type="time" class="t-time" value="${esc(_tkey(t.time)==='99:99'?'':_tkey(t.time))}" step="300"></td>
     <td><select class="t-mat"><option value="pc"${t.material!=='raw'&&t.material!=='both'?' selected':''}>PC</option><option value="raw"${t.material==='raw'?' selected':''}>未加工材</option><option value="both"${t.material==='both'?' selected':''}>PC＋未加工材</option></select></td>
     <td class="t-fl">${FLOORS.map(f=>`<label><input type="checkbox" value="${f}"${fl.includes(f)?' checked':''}>${floorLabel(f)}</label>`).join('')}</td>
@@ -3811,6 +3810,7 @@ function _dvRenumber(){
   const sorted=keyed.slice().sort((a,b)=>a.k.localeCompare(b.k));
   keyed.forEach(x=>{const n=sorted.indexOf(x)+1;x.r.querySelector('.dv-no').textContent=x.r.querySelector('.t-date').value?_circ(n):'—';});
   const em=document.getElementById('dvTripsEmpty');if(em)em.style.display=rows.length?'none':'';
+  const sp=document.getElementById('dvSimple');if(sp)sp.style.display=rows.length?'none':'';
 }
 function openDelivModal(id){
   const p=state.properties.find(x=>x.id===id);if(!p)return;
@@ -3827,6 +3827,12 @@ function openDelivModal(id){
   document.getElementById('dv_carrierNote').value=p.carrierNote||'';
   document.getElementById('dv_internalNote').value=d.internalNote||'';
   const trips=tripsAll(p).slice().sort((a,b)=>((a.date||'9999')+_tkey(a.time)).localeCompare((b.date||'9999')+_tkey(b.time)));
+  const _dv=delivOf(p);
+  document.getElementById('f_pcDeliv').innerHTML=delivOptions('pc',delivVal(_dv.pc.mode,_dv.pc.carrier));
+  document.getElementById('f_rawDeliv').innerHTML=delivOptions('raw',delivVal(_dv.raw.mode,_dv.raw.carrier));
+  document.getElementById('f_rawdates_wrap').innerHTML='';
+  (Array.isArray(p.rawdates)?p.rawdates:[]).filter(Boolean).forEach(d=>addRawdateField(d));
+  onRawDelivChange();
   document.getElementById('dvTrips').innerHTML=trips.map(_tripRowHTML).join('');
   _dvRenumber();
   _dvRenderFooter();
@@ -3844,7 +3850,7 @@ function addTripRow(copy){
 function _readTripRow(r){
   return {
     id:r.dataset.id,
-    date:r.querySelector('.t-date').value,
+    date:normDate(r.querySelector('.t-date').value),
     time:r.querySelector('.t-time').value,
     material:r.querySelector('.t-mat').value,
     floors:[...r.querySelectorAll('.t-fl input:checked')].map(i=>i.value),
@@ -3885,6 +3891,7 @@ function saveDelivModal(){
   const pcTripDates=ts=>[...new Set(ts.filter(t=>t.date&&t.material!=='raw').map(t=>t.date))];
   const oldDays=pcTripDates(tripsAll(p)),newDays=pcTripDates(q.delivery.trips);
   p.delivery=q.delivery;p.address=q.address;p.carrierNote=q.carrierNote;
+  readDelivForm(p); /* 配送の方法（便を入れていない物件用）・未加工着日 */
   /* PC材を運ぶ便の日がPC着日に無ければ、PC着日に足す */
   let pcs=pcDatesOf(p);
   const add=newDays.filter(d=>!pcs.includes(d));
