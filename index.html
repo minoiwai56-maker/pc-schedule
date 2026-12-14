@@ -234,6 +234,15 @@ tr.r-sub>td{height:20px}
 .trip-pop dt{color:#636366}.trip-pop dd{margin:0;overflow-wrap:anywhere}
 .trip-pop .tpop-f{margin-top:6px;font-size:11px;color:var(--acc)}
 .dv-sec{font-size:12.5px;font-weight:700;margin:4px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--grid)}
+/* カード表示（グレーの見出しバー＋白い本文）。配送詳細ほかで使う */
+.ucards{margin:-14px -20px 0;padding:14px 20px;background:#f3f3f5;border-bottom:1px solid var(--grid);display:flex;flex-direction:column;gap:12px}
+.ucard{background:var(--bg);border:1px solid #d6d6dc;border-radius:10px;overflow:hidden}
+.ucard-h{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#dcdce1;border-bottom:1px solid #c6c6cc;font-size:14px;font-weight:700;color:var(--tx)}
+.ucard-h svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ucard-h .uc-hint{font-weight:400;font-size:11.5px;color:var(--tx3)}
+.ucard-b{padding:12px 14px}
+.ucard-b .form-grid{margin-bottom:0!important}
+.ucards + .modal-footer{margin-top:0;border-top:0}
 .dv-tbl{width:100%;border-collapse:collapse;font-size:12px}
 .dv-tbl th{font-size:11px;color:var(--tx3);font-weight:600;text-align:left;padding:4px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
 .dv-tbl td{padding:4px 4px;border-bottom:1px solid var(--grid);vertical-align:middle}
@@ -828,7 +837,8 @@ body.test-mode .app-header{background:#fff4e0}
       <span style="flex:1"></span>
       <button class="btn btn-gray" onclick="closeModal('delivModal')">✕ 閉じる</button>
     </div>
-    <div class="dv-sec">現場の条件</div>
+    <div class="ucards">
+    <section class="ucard"><div class="ucard-h"><svg viewBox="0 0 24 24" style="color:#5b6b7d"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>現場の条件</div><div class="ucard-b">
     <div class="form-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
       <div class="form-group" style="grid-column:span 2"><label>現場住所</label><input type="text" id="dv_address"></div>
       <div class="form-group" style="grid-column:span 2"><label>現場連絡先</label><input type="text" id="dv_siteContact" placeholder="例：大工 中村さん 090-0000-0000"></div>
@@ -837,8 +847,8 @@ body.test-mode .app-header{background:#fff4e0}
       <div class="form-group" style="grid-column:span 2"><label>進入できる車両</label><input type="text" id="dv_vehicleLimit" placeholder="例：4tまで（ユニック可）"></div>
       <div class="form-group full"><label>搬入経路・荷下ろし場所・注意</label><input type="text" id="dv_route" placeholder="例：北側道路 幅4m。電線注意。荷下ろしは敷地南側"></div>
     </div>
-    <div id="dvSimple">
-    <div class="dv-sec">配送の方法 <span style="font-weight:400;font-size:11px;color:var(--tx3)">便を入れていない物件用。便を入れると、便の内容が優先されます。</span></div>
+    </div></section>
+    <section class="ucard" id="dvSimple"><div class="ucard-h"><svg viewBox="0 0 24 24" style="color:#ff9500"><path d="M2 7h12v9H2zM14 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>配送の方法 <span class="uc-hint">便を入れていない物件用。便を入れると、便の内容が優先されます。</span></div><div class="ucard-b">
     <div class="form-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px">
       <div class="form-group"><label>PC配送</label><select id="f_pcDeliv"></select></div>
       <div class="form-group"><label>未加工材</label><select id="f_rawDeliv" onchange="onRawDelivChange()"></select></div>
@@ -847,8 +857,8 @@ body.test-mode .app-header{background:#fff4e0}
         <div id="f_rawdates_wrap"></div>
       </div>
     </div>
-    </div>
-    <div class="dv-sec" style="display:flex;align-items:center;gap:10px">便 <span style="font-weight:400;font-size:11px;color:var(--tx3)">時間からAM1〜PM2の行は自動で決まります。PC材の便の日がPC着日に無ければ、保存時にPC着日へ足します（便を消した日は確認してからPC着日からも消します）。</span><span style="flex:1"></span><span id="dvPcInfo" style="font-weight:400;font-size:11px;color:var(--tx3)"></span></div>
+    </div></section>
+    <section class="ucard"><div class="ucard-h"><svg viewBox="0 0 24 24" style="color:#007aff"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>便 <span class="uc-hint">時間からAM1〜PM2の行は自動で決まります。PC材の便の日がPC着日に無ければ、保存時にPC着日へ足します（便を消した日は確認してからPC着日からも消します）。</span><span style="flex:1"></span><span id="dvPcInfo" class="uc-hint"></span></div><div class="ucard-b">
     <div style="overflow-x:auto">
     <table class="dv-tbl" oninput="_dvRenumber()" onchange="_dvRenumber();_dvRenderFooter()">
       <thead><tr><th>便</th><th>日付</th><th>現場着</th><th>材料</th><th>階</th><th>運送</th><th>車両</th><th>備考</th><th>レッカー</th><th>積込</th><th class="edit-only"></th></tr></thead>
@@ -857,10 +867,14 @@ body.test-mode .app-header{background:#fff4e0}
     </div>
     <div id="dvTripsEmpty" style="font-size:11.5px;color:var(--tx3);padding:8px 2px">便はまだありません。「＋ 便を追加」で入力してください。</div>
     <div class="edit-only" style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" onclick="addTripRow(false)">＋ 便を追加</button><button type="button" class="btn" onclick="addTripRow(true)">前の便をコピーして追加</button></div>
+    </div></section>
     <datalist id="dvVehList"><option value="4t平"><option value="4tユニック"><option value="3t平"><option value="3tユニック"><option value="2t平"><option value="2tユニック"><option value="トレーラー"></datalist>
-    <div class="form-grid" style="margin-top:14px">
+    <section class="ucard"><div class="ucard-h"><svg viewBox="0 0 24 24" style="color:#8e8e93"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6"/></svg>備考</div><div class="ucard-b">
+    <div class="form-grid">
       <div class="form-group"><label>運送業者向け備考（指示書・外注メールに載ります）</label><input type="text" id="dv_carrierNote" placeholder="例：到着30分前に現場へ電話してください"></div>
       <div class="form-group"><label>社内メモ（指示書には載りません）</label><input type="text" id="dv_internalNote"></div>
+    </div>
+    </div></section>
     </div>
     <div class="modal-footer" style="justify-content:flex-start;flex-wrap:wrap">
       <button class="btn" onclick="openMaterialModal(_dvId)">材料明細</button>
