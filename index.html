@@ -243,6 +243,7 @@ tr.r-sub>td{height:20px}
 .ucard-b{padding:12px 14px}
 .ucard-b .form-grid{margin-bottom:0!important}
 .ucards + .modal-footer{margin-top:0;border-top:0}
+.modal h2 + .ucards{margin-top:-16px}
 .dv-tbl{width:100%;border-collapse:collapse;font-size:12px}
 .dv-tbl th{font-size:11px;color:var(--tx3);font-weight:600;text-align:left;padding:4px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
 .dv-tbl td{padding:4px 4px;border-bottom:1px solid var(--grid);vertical-align:middle}
@@ -370,8 +371,9 @@ body.view-mode .view-badge{display:inline-flex!important}
 .st-main{flex:1;overflow:auto;padding:16px 22px}
 .st-pane{display:none}.st-pane.on{display:block}
 .st-row{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:8px 0;flex-wrap:wrap}
-.st-box{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px}
-.st-box h4{margin:0 0 6px;font-size:13px}
+.st-box{border:1px solid #d6d6dc;border-radius:10px;padding:0 0 10px;margin-bottom:12px;background:var(--bg);overflow:hidden}
+.st-box>h4{margin:0 0 10px;padding:7px 14px;font-size:13.5px;background:#dcdce1;border-bottom:1px solid #c6c6cc}
+.st-box>*:not(h4){margin-left:14px;margin-right:14px}
 .st-note{font-size:10.5px;color:#888;margin-top:4px}
 /* PC工場の休み行 */
 .fh-label{position:sticky;left:0;z-index:10;background:var(--panel)!important;font-size:11px;font-weight:600;color:var(--tx2);text-align:left;padding:0 10px!important;white-space:nowrap;border-right:1px solid var(--line)!important}
@@ -551,8 +553,8 @@ body.test-mode .app-header{background:#fff4e0}
 <div class="modal-overlay" id="addModal" style="display:none">
   <div class="modal">
     <h2 id="addModalTitle">新規物件登録</h2>
-    <div class="form-grid">
-      <div class="form-sec">基本情報</div>
+    <div class="ucards">
+    <section class="ucard"><div class="ucard-h"><svg viewBox="0 0 24 24" style="color:#5b6b7d"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>基本情報</div><div class="ucard-b"><div class="form-grid">
       <div class="form-group full"><label>物件名 *</label><input type="text" id="f_name" placeholder="例：細見様邸"></div>
       <div class="form-group"><label>工務店名</label>
         <select id="f_maker" onchange="onMakerChange()"><option value="">-- 選択または下に手入力 --</option></select>
@@ -569,7 +571,8 @@ body.test-mode .app-header{background:#fff4e0}
           <option value="3階">3階</option>
         </select>
       </div>
-      <div class="form-sec">日程</div>
+    </div></div></section>
+    <section class="ucard"><div class="ucard-h"><svg viewBox="0 0 24 24" style="color:#ff9500"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>日程</div><div class="ucard-b"><div class="form-grid">
       <div class="form-group full">
         <label>PC着日 <button type="button" class="btn btn-blue" style="padding:1px 8px;font-size:10px;margin-left:6px" onclick="addPcdateField()">＋追加</button></label>
         <div id="f_pcdates_wrap">
@@ -579,7 +582,8 @@ body.test-mode .app-header{background:#fff4e0}
       <div class="form-group"><label>土台敷き日</label><input type="date" id="f_dodai"></div>
       <div class="form-group"><label>上棟日</label><input type="date" id="f_joto"></div>
       <div class="form-group"><label>最終確認日</label><input type="date" id="f_finalCheck"></div>
-      <div class="form-sec">担当・工場</div>
+    </div></div></section>
+    <section class="ucard"><div class="ucard-h"><svg viewBox="0 0 24 24" style="color:#007aff"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>担当・工場</div><div class="ucard-b"><div class="form-grid">
       <div class="form-group full" style="display:flex;flex-direction:row;gap:14px">
         <div style="flex:1;display:flex;flex-direction:column;gap:3px"><label style="font-size:11px;font-weight:600;color:#555">営業担当</label><select id="f_sales"><option value="">-- 選択 --</option></select></div>
         <div style="flex:1;display:flex;flex-direction:column;gap:3px"><label style="font-size:11px;font-weight:600;color:#555">PC担当</label><select id="f_pc"><option value="">-- 選択 --</option></select></div>
@@ -589,8 +593,10 @@ body.test-mode .app-header{background:#fff4e0}
           <option value="">-- 選択 --</option>
         </select>
       </div>
-      <div class="form-sec">備考</div>
+    </div></div></section>
+    <section class="ucard"><div class="ucard-h"><svg viewBox="0 0 24 24" style="color:#8e8e93"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6"/></svg>備考</div><div class="ucard-b"><div class="form-grid">
       <div class="form-group full"><label>備考（社内用・予定表に表示）</label><input type="text" id="f_note" placeholder="備考"></div>
+    </div></div></section>
     </div>
     <div class="modal-footer">
       <button class="btn btn-gray" onclick="closeModal('addModal')">キャンセル</button>
