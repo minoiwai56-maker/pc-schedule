@@ -4231,7 +4231,7 @@ function _authMsg(e){
   if(/too-many-requests/.test(c))return '何度も失敗したため、しばらくログインできません。少し待つか、パスワードを再設定してください';
   if(/network-request-failed/.test(c))return 'ネットにつながっていません';
   if(/operation-not-allowed/.test(c))return 'メール/パスワードのログインが有効になっていません（Firebaseの設定）';
-  if(/email-already-in-use/.test(c))return 'このメールアドレスはすでに使われています';
+  if(/email-already-in-use/.test(c))return 'このメールアドレスはすでに登録されています。\n以前に削除した人の場合は、Firebaseコンソールの Authentication → ユーザー からそのメールアドレスを削除してから、もう一度追加してください';
   if(/weak-password/.test(c))return 'パスワードは6文字以上にしてください';
   return (e&&e.message)||'エラーが起きました';
 }
@@ -4297,7 +4297,7 @@ function setAccount(uid,k,v){
   db.ref('users/'+uid+'/'+k).set(v).then(()=>showToast('変更しました'),e=>{alert('変更できませんでした：'+e.message);renderAccounts();});
 }
 function removeAccount(uid){
-  if(!confirm('このアカウントを削除しますか？\n予定表にログインできなくなります。'))return;
+  if(!confirm('このアカウントを削除しますか？\n予定表にログインできなくなり、ログイン用のメールアドレスも数秒で削除されます。'))return;
   db.ref('users/'+uid).remove().then(()=>{showToast('削除しました');renderAccounts();},e=>alert('削除できませんでした：'+e.message));
 }
 async function addAccount(){

@@ -1,7 +1,7 @@
 /* PC搬入予定表：物件の新規・予定変更をDiscordに通知する
    - 予定表が保存されるたびに変更点を「通知待ち」にためる
    - 1分ごとに確認し、最後の変更から1分以上たっていたら、まとめて1回投稿する */
-const { onValueWritten } = require('firebase-functions/v2/database');
+const { onValueWritten, onValueDeleted } = require('firebase-functions/v2/database');
 const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { defineSecret } = require('firebase-functions/params');
 const admin = require('firebase-admin');
@@ -102,4 +102,13 @@ exports.sendTestMail = onValueWritten(
     const mails = [...buildMails(data, 'hw', today, hol, { test: true }), ...buildMails(data, 'fc', today, hol, { test: true })];
     try { await sendAll(mails); await writeStatus(true, 'テスト送信：' + [...new Set(mails.map(m => m.name))].join('・')); }
     catch (e) { console.error(e); await writeStatus(false, 'テスト送信失敗：' + e.message); }
+  });
+
+/* 設定 → アカウントで「削除」したら（users/{uid} が消えたら）、ログイン用のアカウント（Authentication）も消す
+   users の削除は管理者だけができる（database.rules.json） */
+exports.deleteLoginOnAccountRemove = onValueDeleted(
+  { ref: '/users/{uid}', region: REGION, instance: INSTANCE },
+  async (event) => {
+    try { await admin.auth().deleteUser(event.params.uid); }
+    catch (e) { if (e.code !== 'auth/user-not-found') throw e; }
   });
