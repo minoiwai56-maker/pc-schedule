@@ -3470,9 +3470,15 @@ function carrierJobs(p,name){
       if(t.carrier===name){jobs.push(it);if(t.material!=='raw')kinds.add('PC');if(t.material!=='pc')kinds.add('未加工材');}
       else refs.push({...it,label:it.label+'（'+(t.carrier||'自社')+'）'});
     });
+    /* PC着日（工場からPC材が入る日）：この業者がPCの便を運ぶなら頼む搬入、そうでなければ参考 */
+    const pcs=pcDatesOf(p).slice().sort();
+    const pcMine=kinds.has('PC'),pcBy=[...new Set(_ts.filter(t=>t.material!=='raw').map(t=>t.carrier||'自社'))].join('・');
+    pcs.forEach((ds,i)=>{const it={date:ds,label:pcs.length===1?'PC着':'PC着'+(i+1),note:'',first:1};
+      if(pcMine)jobs.unshift(it);else refs.push({...it,label:it.label+(pcBy?'（'+pcBy+'）':'')});});
     if(p.dodai)refs.push({date:p.dodai,label:'土台敷き',note:''});
     if(p.joto)refs.push({date:p.joto,label:'上棟',note:''});
-    refs.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+    const by=(a,b)=>String(a.date).localeCompare(String(b.date))||((b.first||0)-(a.first||0));
+    jobs.sort(by);refs.sort(by);
     return {jobs,refs,kinds:['PC','未加工材'].filter(k=>kinds.has(k))};
   }
   const d=delivOf(p),jobs=[],refs=[];
