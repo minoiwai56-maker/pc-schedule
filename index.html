@@ -687,7 +687,7 @@ body.test-mode .app-header{background:#fff4e0}
         </div>
       </div>
       <div class="st-box" style="margin-top:14px"><h4>連絡先（電話番号）</h4>
-        <div style="font-size:11px;color:var(--tx3);margin-bottom:8px">外注運送の一覧と配車表に「弊社担当」として載ります（物件のPC担当。いなければ営業担当）。</div>
+        <div style="font-size:11px;color:var(--tx3);margin-bottom:8px">外注運送の一覧と配車表に「弊社担当」として載ります（物件の営業担当）。</div>
         <div id="staffPhoneList"></div>
       </div>
     </div>
@@ -3669,8 +3669,8 @@ function renderMakerList(){
       <button class="btn btn-red" style="padding:2px 8px;font-size:10px" onclick="deleteMaker(${i})">削除</button>
     </div></div>`).join('');
 }
-/* 弊社担当（PC担当。いなければ営業）と連絡先 */
-function ourStaff(p){const n=p.pc||p.sales||'';return {name:n,tel:n?((state.staffPhones||{})[n]||''):''};}
+/* 弊社担当（営業担当）と連絡先 */
+function ourStaff(p){const n=p.sales||'';return {name:n,tel:n?((state.staffPhones||{})[n]||''):''};}
 function _ourStaffHTML(p){
   const o=ourStaff(p);if(!o.name)return'';
   return `<div style="font-size:11px;color:#333;margin-top:3px;white-space:nowrap">弊社担当：${esc(o.name)}${o.tel?'　連絡先：'+esc(o.tel):''}</div>`;
