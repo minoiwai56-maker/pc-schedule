@@ -1742,13 +1742,13 @@ function pcPillStyle(pc){
 }
 
 let _forPrint=false;
-/* 画面表示では便の記号を列幅いっぱいの大きさにする（実際の幅を測って合わせる。最大12px・最小7px） */
+/* 画面表示では便の記号を列幅いっぱいの大きさにする（実際の幅を測って合わせる。最大12px・最小7px、残りは横だけ詰める） */
 function fitTripMarks(root){
   const els=[...root.querySelectorAll('.trip-mk[data-tid]')];if(!els.length)return;
   els.forEach(e=>{e.style.fontSize='12px';});
   for(let pass=0;pass<1;pass++){
     const m=els.map(e=>[e.clientWidth,e.scrollWidth,parseFloat(e.style.fontSize)]);
-    els.forEach((e,i)=>{const [cw,sw,fs]=m[i];if(sw>cw+0.5&&fs>9)e.style.fontSize=Math.max(9,Math.min(fs,Math.floor(fs*cw/sw/(pass?1:0.8)*2)/2))+'px';});
+    els.forEach((e,i)=>{const [cw,sw,fs]=m[i];if(sw>cw+0.5&&fs>7)e.style.fontSize=Math.max(7,Math.min(fs,Math.floor(fs*cw/sw/(pass?1:0.8)*2)/2))+'px';});
   }
   /* 入りきらない分は、文字の高さはそのままで横だけ詰める（長い記号は少し詰めて大きめに見せる） */
   const m=els.map(e=>[e.clientWidth,e.scrollWidth]);
