@@ -339,6 +339,25 @@ tr.r-sub>td{height:20px}
   .dv-trips{color:#000}
 }
 .print-title{display:none}
+/* ログイン */
+.login-screen{position:fixed;inset:0;z-index:3000;background:#f3f3f5;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{width:100%;max-width:360px;background:#fff;border:1px solid #d6d6dc;border-radius:12px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+.login-card h1{margin:0;padding:14px 20px;font-size:17px;background:#dcdce1;border-bottom:1px solid #c6c6cc}
+.login-card .lg-b{padding:16px 20px 20px;display:flex;flex-direction:column;gap:12px}
+.login-card label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--tx2)}
+.login-card input{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--inpl);border-radius:6px}
+.login-card .btn{height:40px;font-size:14px;justify-content:center}
+.lg-err{font-size:12px;color:var(--redtx);min-height:1em;white-space:pre-line}
+.lg-link{border:0;background:none;color:var(--acc);font:inherit;font-size:12px;cursor:pointer;padding:2px;align-self:center}
+.user-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--tx2);white-space:nowrap}
+.user-chip b{font-weight:700;color:var(--tx)}
+.user-chip .role{font-size:10.5px;border-radius:9px;padding:1px 7px;background:#e7e7ec;color:var(--tx3)}
+.user-chip .role.admin{background:#e3efff;color:#0b5cc7}
+body:not(.role-admin) .admin-only{display:none!important}
+@media(max-width:1420px){.header-time{display:none}} /* 1366px幅でヘッダーが折り返さないよう、時計は広い画面だけ */
+.acct-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px}
+.acct-tbl th{text-align:left;font-size:11px;color:var(--tx3);font-weight:600;border-bottom:1px solid var(--line);padding:4px}
+.acct-tbl td{border-bottom:1px solid var(--grid);padding:5px 4px}
 /* 閲覧モード */
 body.view-mode .edit-only{display:none!important}
 body.view-mode .view-badge{display:inline-flex!important}
@@ -473,6 +492,7 @@ body.test-mode .app-header{background:#fff4e0}
   <button class="save-state edit-only" id="saveState" data-s="wait" onclick="showSaveDetail()" title="保存の状態（クリックで詳細）"><i></i><span>接続中…</span></button>
   <button class="btn mobile-only" id="mobileToggle" onclick="toggleMobileView()">表で見る</button>
   <span class="header-time" id="headerTime"></span>
+  <span class="user-chip" id="userChip"></span>
   <button class="btn edit-only" onclick="sortByPcDate()" title="PC着日順に並べ替え">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>整列
   </button>
@@ -489,7 +509,7 @@ body.test-mode .app-header{background:#fff4e0}
   <button class="btn btn-primary edit-only" onclick="openAddModal()">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>新規物件
   </button>
-  <button class="btn btn-icon edit-only" onclick="openSettings()" aria-label="設定" title="設定">
+  <button class="btn btn-icon edit-only admin-only" onclick="openSettings()" aria-label="設定" title="設定">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
   </button>
 </div>
@@ -518,7 +538,7 @@ body.test-mode .app-header{background:#fff4e0}
   </span>
 </div>
 
-<div class="al-strip no-print edit-only" id="alertStrip" style="display:none"></div>
+<div class="al-strip no-print edit-only admin-only" id="alertStrip" style="display:none"></div>
 <div class="al-panel no-print" id="alertPanel" style="display:none"></div>
 <div class="table-wrap">
   <div class="print-title">
@@ -613,12 +633,24 @@ body.test-mode .app-header{background:#fff4e0}
     <h2 class="modal-titlebar">⚙ 設定<button class="btn btn-gray" onclick="closeModal('settingsModal')" style="margin-left:auto;flex-shrink:0">✕ 閉じる</button></h2>
     <div class="settings-section">
       <h3>この端末</h3>
-      <div style="display:flex;align-items:center;gap:8px">
-        <label style="font-size:12px">名前</label>
-        <input class="small-input" id="editorNameInput" placeholder="例：岩井" style="width:160px" onchange="saveEditorName()">
-        <span style="font-size:10px;color:#888">画面上部の「最終更新」に表示されます</span>
-      </div>
+      <div style="font-size:12px">ログイン中：<b id="meName"></b>　<span style="font-size:10px;color:#888">変更者の名前（最終更新・Discord通知）はログインした人の名前になります</span></div>
       <div id="saveStatus" style="font-size:11px;color:#555;margin-top:6px"></div>
+    </div>
+    <div class="settings-section">
+      <h3>アカウント</h3>
+      <div class="st-box"><h4>ログインできる人</h4>
+        <table class="acct-tbl"><thead><tr><th>名前</th><th>メールアドレス</th><th>役割</th><th></th></tr></thead><tbody id="acctRows"></tbody></table>
+        <div style="font-size:11px;color:var(--tx3)">管理者：設定・アラート・アカウントの管理ができます。営業：予定表の閲覧と入力ができます。</div>
+      </div>
+      <div class="st-box"><h4>アカウントを追加</h4>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <input class="small-input" id="na_name" placeholder="名前（例：篠原）">
+          <select class="small-input" id="na_role"><option value="sales">営業</option><option value="admin">管理者</option></select>
+          <input class="small-input" id="na_email" type="email" placeholder="メールアドレス" autocomplete="off">
+          <input class="small-input" id="na_pass" type="text" placeholder="最初のパスワード（6文字以上）" autocomplete="off">
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:8px"><button class="btn btn-blue" id="na_btn" onclick="addAccount()">追加</button><span style="font-size:11px;color:var(--tx3)">追加したら、メールアドレスと最初のパスワードを本人に伝えてください。</span></div>
+      </div>
     </div>
     <div class="settings-section">
       <h3>アラート（管理者モードのみ・画面に表示）</h3>
@@ -800,6 +832,7 @@ body.test-mode .app-header{background:#fff4e0}
 <!-- Firebase SDK (compat版: グローバル変数として使用可能) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <!-- 工場別一覧モーダル -->
 <div class="modal-overlay" id="factoryModal" style="display:none">
   <div class="modal" style="width:840px;max-height:85vh;overflow-y:auto">
@@ -917,6 +950,18 @@ body.test-mode .app-header{background:#fff4e0}
 </div>
 <div class="trip-pop no-print" id="tripPop"></div>
 
+<div class="login-screen no-print" id="loginScreen" style="display:none">
+  <form class="login-card" onsubmit="event.preventDefault();doLogin()">
+    <h1>PC搬入予定表 ログイン</h1>
+    <div class="lg-b">
+      <label>メールアドレス<input type="email" id="lgEmail" autocomplete="username" required></label>
+      <label>パスワード<input type="password" id="lgPass" autocomplete="current-password" required></label>
+      <div class="lg-err" id="lgErr" role="alert"></div>
+      <button class="btn btn-primary" id="lgBtn" type="submit">ログイン</button>
+      <button type="button" class="lg-link" onclick="sendResetMail()">パスワードを忘れたとき（メールで再設定）</button>
+    </div>
+  </form>
+</div>
 <div class="toast no-print" id="toastEl"></div>
 <div class="alert-bar no-print" id="alertBar"><span id="alertMsg"></span><button onclick="hideAlert()">閉じる</button></div>
 <div class="undo-bar no-print" id="undoBar"><span>変更しました</span><button onclick="undoLast()">元に戻す</button><span class="undo-key">Ctrl+Z</span></div>
@@ -1064,7 +1109,7 @@ function mergeData(b,l,r){
 
 /* この端末の名前（最終更新の表示用） */
 const EDITOR_KEY='pc_schedule_editor';
-function editorName(){try{return localStorage.getItem(EDITOR_KEY)||''}catch(e){return''}}
+function editorName(){if(ME&&ME.name)return ME.name;try{return localStorage.getItem(EDITOR_KEY)||''}catch(e){return''}}
 function renderSaveStatus(){
   const el=document.getElementById('saveStatus');if(!el)return;
   const i=_lastSaveInfo;
@@ -1073,7 +1118,7 @@ function renderSaveStatus(){
     :i.ok?`保存の状態：<b style="color:#1e7e34">正常</b>（${t}）${i.msg?'　'+esc(i.msg):''}`
     :`保存の状態：<b style="color:#d70015">失敗</b>（${t}）　${esc(i.msg)}`;
 }
-function renderEditorName(){const el=document.getElementById('editorNameInput');if(el)el.value=editorName();}
+function renderEditorName(){const el=document.getElementById('meName');if(el)el.textContent=ME?`${ME.name}（${ME.email||''}）`:'';renderAccounts();}
 function saveEditorName(){
   const el=document.getElementById('editorNameInput');
   try{localStorage.setItem(EDITOR_KEY,el.value.trim());}catch(e){}
@@ -2995,7 +3040,7 @@ function buildSettingsLayout(){
   const m=document.querySelector('#settingsModal .modal');
   const secs=[...m.querySelectorAll(':scope > .settings-section')];
   const by=t=>secs.filter(s=>s.querySelector('h3')&&s.querySelector('h3').textContent.trim().startsWith(t));
-  const panes=[['一般',by('この端末')],['アラート',by('アラート')],['メール通知',by('メール通知')],['工務店',by('工務店マスタ')],
+  const panes=[['一般',by('この端末')],['アカウント',by('アカウント')],['アラート',by('アラート')],['メール通知',by('メール通知')],['工務店',by('工務店マスタ')],
     ['担当者',by('弊社担当マスタ')],['PC工場',[...by('PC工場マスタ'),...by('PC工場の長期休暇')]],['長期休暇',by('長期休暇マスタ')],['運送業者',by('運送業者マスタ')],
     ['自動削除',by('自動削除')],['バックアップ',by('バックアップ')]];
   const body=document.createElement('div');body.className='st-body';
@@ -4160,7 +4205,112 @@ async function init(){
   /* 10秒たってもサーバーとつながらない場合は知らせる（編集モードのみ）*/
   if(!IS_VIEW_MODE) setTimeout(()=>{if(!_synced)showToast('サーバーに接続できません。変更は保存されません');},10000);
 }
-init();
+
+/* ===== ログイン（メールアドレス＋パスワード）=====
+   アカウントは users/{uid}: {name,email,role:'admin'|'sales'}。予定表に登録されていない人はログインできない。
+   まだ誰も登録されていないときは、最初にログインした人を管理者として登録する。 */
+const auth=firebase.auth();
+let ME=null,_started=false;
+function isAdmin(){return !!(ME&&ME.role==='admin')}
+function showLogin(msg){
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('lgErr').textContent=msg||'';
+  const b=document.getElementById('lgBtn');b.disabled=false;b.textContent='ログイン';
+  setTimeout(()=>{const e=document.getElementById('lgEmail');if(e&&!e.value)e.focus();},50);
+}
+function _authMsg(e){
+  const c=(e&&e.code)||'';
+  if(/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c))return 'メールアドレスかパスワードが違います';
+  if(/invalid-email/.test(c))return 'メールアドレスの形が正しくありません';
+  if(/too-many-requests/.test(c))return '何度も失敗したため、しばらくログインできません。少し待つか、パスワードを再設定してください';
+  if(/network-request-failed/.test(c))return 'ネットにつながっていません';
+  if(/operation-not-allowed/.test(c))return 'メール/パスワードのログインが有効になっていません（Firebaseの設定）';
+  if(/email-already-in-use/.test(c))return 'このメールアドレスはすでに使われています';
+  if(/weak-password/.test(c))return 'パスワードは6文字以上にしてください';
+  return (e&&e.message)||'エラーが起きました';
+}
+function doLogin(){
+  const em=document.getElementById('lgEmail').value.trim(),pw=document.getElementById('lgPass').value;
+  const b=document.getElementById('lgBtn');b.disabled=true;b.textContent='ログイン中…';
+  document.getElementById('lgErr').textContent='';
+  auth.signInWithEmailAndPassword(em,pw).catch(e=>showLogin(_authMsg(e)));
+}
+function sendResetMail(){
+  const em=document.getElementById('lgEmail').value.trim();
+  if(!em){document.getElementById('lgErr').textContent='メールアドレスを入れてから押してください';return;}
+  auth.sendPasswordResetEmail(em).then(()=>{document.getElementById('lgErr').textContent=em+' にパスワード再設定のメールを送りました';})
+    .catch(e=>{document.getElementById('lgErr').textContent=_authMsg(e);});
+}
+function logout(){
+  if(_hasUnsaved()&&!confirm('まだ保存が終わっていない変更があります。ログアウトしますか？'))return;
+  auth.signOut().then(()=>location.reload());
+}
+async function _loadMe(u){
+  const ref=db.ref('users/'+u.uid);
+  let v=(await ref.once('value')).val();
+  if(!v){
+    const any=(await db.ref('users').limitToFirst(1).once('value')).exists();
+    if(any)return null;
+    v={name:(u.email||'').split('@')[0],email:u.email||'',role:'admin',at:Date.now()};
+    await ref.set(v); /* 最初の1人は管理者 */
+  }
+  return Object.assign({uid:u.uid,email:u.email||''},v);
+}
+function applyRole(){
+  document.body.classList.toggle('role-admin',isAdmin());
+  document.body.classList.toggle('role-sales',!!ME&&!isAdmin());
+  const c=document.getElementById('userChip');
+  if(c)c.innerHTML=ME?`<b title="${isAdmin()?'管理者':'営業'}でログイン中">${esc(ME.name||'')}</b><button class="btn btn-icon" onclick="logout()" aria-label="ログアウト" title="ログアウト"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>`:'';
+}
+auth.onAuthStateChanged(async u=>{
+  if(!u){ME=null;applyRole();showLogin();return;}
+  let me=null;
+  try{me=await _loadMe(u);}catch(e){await auth.signOut();showLogin('アカウント情報を読めませんでした：'+(e.message||e));return;}
+  if(!me){await auth.signOut();showLogin('このアカウントは予定表に登録されていません。\n管理者にアカウントの追加を頼んでください。');return;}
+  ME=me;applyRole();
+  document.getElementById('loginScreen').style.display='none';
+  /* 自分の名前・役割が変わったらすぐ反映。消されたらログアウト */
+  db.ref('users/'+u.uid).on('value',s=>{const v=s.val();if(!v){if(ME)auth.signOut().then(()=>location.reload());return;}ME=Object.assign(ME,v);applyRole();});
+  if(!_started){_started=true;init();}
+});
+
+/* ===== アカウントの管理（管理者のみ）===== */
+function renderAccounts(){
+  const tb=document.getElementById('acctRows');if(!tb||!isAdmin())return;
+  db.ref('users').once('value').then(s=>{
+    const us=Object.entries(s.val()||{}).sort((a,b)=>(a[1].role===b[1].role?0:a[1].role==='admin'?-1:1)||String(a[1].name).localeCompare(String(b[1].name),'ja'));
+    tb.innerHTML=us.map(([uid,u])=>`<tr><td><input class="small-input" value="${esc(u.name||'')}" style="width:110px" onchange="setAccount('${esc(uid)}','name',this.value)"></td><td>${esc(u.email||'')}</td>
+      <td><select class="small-input" onchange="setAccount('${esc(uid)}','role',this.value)"><option value="admin"${u.role==='admin'?' selected':''}>管理者</option><option value="sales"${u.role!=='admin'?' selected':''}>営業</option></select></td>
+      <td style="white-space:nowrap"><button class="btn" style="height:24px;font-size:11px;padding:0 8px" onclick="auth.sendPasswordResetEmail('${esc(u.email||'')}').then(()=>showToast('パスワード再設定メールを送りました'),e=>alert(_authMsg(e)))">再設定メール</button>
+      ${uid===(ME&&ME.uid)?'':`<button class="btn btn-red" style="height:24px;font-size:11px;padding:0 8px" onclick="removeAccount('${esc(uid)}')">削除</button>`}</td></tr>`).join('')||'<tr><td colspan="4" style="color:#888">まだいません</td></tr>';
+  });
+}
+function setAccount(uid,k,v){
+  v=String(v).trim();if(!v)return;
+  if(k==='role'&&uid===ME.uid&&v!=='admin'&&!confirm('自分を「営業」にすると、設定やアカウントの管理ができなくなります。よろしいですか？')){renderAccounts();return;}
+  db.ref('users/'+uid+'/'+k).set(v).then(()=>showToast('変更しました'),e=>{alert('変更できませんでした：'+e.message);renderAccounts();});
+}
+function removeAccount(uid){
+  if(!confirm('このアカウントを削除しますか？\n予定表にログインできなくなります。'))return;
+  db.ref('users/'+uid).remove().then(()=>{showToast('削除しました');renderAccounts();},e=>alert('削除できませんでした：'+e.message));
+}
+async function addAccount(){
+  const g=id=>document.getElementById(id);
+  const name=g('na_name').value.trim(),email=g('na_email').value.trim(),pass=g('na_pass').value,role=g('na_role').value;
+  if(!name||!email||!pass){alert('名前・メールアドレス・最初のパスワードを入れてください');return;}
+  if(pass.length<6){alert('パスワードは6文字以上にしてください');return;}
+  g('na_btn').disabled=true;
+  try{
+    /* 自分がログアウトしないよう、別のFirebaseアプリでアカウントを作る */
+    const sec=firebase.apps.find(a=>a.name==='acct')||firebase.initializeApp(firebaseConfig,'acct');
+    const cred=await sec.auth().createUserWithEmailAndPassword(email,pass);
+    await db.ref('users/'+cred.user.uid).set({name,email,role,at:Date.now()});
+    await sec.auth().signOut();
+    ['na_name','na_email','na_pass'].forEach(id=>g(id).value='');
+    showToast(name+' さんのアカウントを追加しました');renderAccounts();
+  }catch(e){alert('追加できませんでした：'+_authMsg(e));}
+  g('na_btn').disabled=false;
+}
 </script>
 </body>
 </html>
