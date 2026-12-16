@@ -1,3 +1,15 @@
 {
-  "functions": [{ "source": "functions", "codebase": "default", "ignore": ["node_modules", "test.js"] }]
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        "test.js"
+      ]
+    }
+  ],
+  "database": {
+    "rules": "database.rules.json"
+  }
 }
