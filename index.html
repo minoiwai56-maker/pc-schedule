@@ -3848,10 +3848,10 @@ function tripMaterialText(t){
 function tripPlain(t){return _tdisp(t.time)+carrierShort(t.carrier)+_circ(t.n)+tripFloorText(t)+(/床/.test(t.dropAt||'')?'床':'')+(t.useCrane?'▲':'');}
 function tripSlot(t){const k=_tkey(t.time);if(k==='99:99')return 1;const [h,m]=k.split(':').map(Number);const v=h*60+m;return v<600?1:v<720?2:v<900?3:4;}
 const _SLOT_KEYS=['koudo','am1','am2','pm1','pm2'];
-/* 便をAM1〜PM2のどの行に出すか：時間で決め、ふさがっていれば下の空いた行へ（同じ行では外注を優先） */
+/* 便をAM1〜PM2のどの行に出すか：時間で決め、ふさがっていれば下の空いた行へ（時間の早い便から順に入れるので、上から時間順に並ぶ。同じ時間なら外注が先） */
 function tripCellMap(p){
   const map={};
-  const order=tripsOf(p).slice().sort((a,b)=>a.date.localeCompare(b.date)||tripSlot(a)-tripSlot(b)||((a.carrier?0:1)-(b.carrier?0:1))||_tkey(a.time).localeCompare(_tkey(b.time)));
+  const order=tripsOf(p).slice().sort((a,b)=>a.date.localeCompare(b.date)||_tkey(a.time).localeCompare(_tkey(b.time))||((a.carrier?0:1)-(b.carrier?0:1)));
   const busy=(ds,r)=>!!map[ds+'_'+_SLOT_KEYS[r]]||!!String(state.cellTexts[`${p.id}_${ds}_${_SLOT_KEYS[r]}`]||'').trim();
   order.forEach(t=>{
     const s=tripSlot(t);let r=s;
