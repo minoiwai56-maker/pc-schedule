@@ -9,6 +9,34 @@
     "$node": {
       ".read": "auth != null && root.child('users').child(auth.uid).exists()",
       ".write": "auth != null && root.child('users').child(auth.uid).exists()"
+    },
+    "summary": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('sum').exists()",
+      "excel": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('sum').val() === 'edit'"
+      },
+      "cfg": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('sum').val() === 'edit'"
+      },
+      "reg": {
+        "$id": {
+          ".write": "auth != null && root.child('users').child(auth.uid).exists()"
+        }
+      }
+    },
+    "summary_test": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('sum').exists()",
+      "excel": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('sum').val() === 'edit'"
+      },
+      "cfg": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('sum').val() === 'edit'"
+      },
+      "reg": {
+        "$id": {
+          ".write": "auth != null && root.child('users').child(auth.uid).exists()"
+        }
+      }
     }
   }
 }
