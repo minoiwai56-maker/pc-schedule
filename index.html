@@ -635,6 +635,14 @@ body.test-mode .app-header{background:#fff4e0}
       <h3>この端末</h3>
       <div style="font-size:12px">ログイン中：<b id="meName"></b>　<span style="font-size:10px;color:#888">変更者の名前（最終更新・Discord通知）はログインした人の名前になります</span></div>
       <div id="saveStatus" style="font-size:11px;color:#555;margin-top:6px"></div>
+      <div class="st-box" style="margin-top:12px"><h4>自社情報（A4配送詳細の右上に載ります）</h4>
+        <div style="display:grid;grid-template-columns:90px 1fr;gap:6px 10px;align-items:center;font-size:12px">
+          <span>会社名</span><input class="small-input" id="co_name" onchange="saveCompany()">
+          <span>郵便番号</span><input class="small-input" id="co_zip" placeholder="562-0015" style="width:140px" onchange="saveCompany()">
+          <span>住所</span><input class="small-input" id="co_addr" onchange="saveCompany()">
+          <span>電話番号</span><input class="small-input" id="co_tel" style="width:180px" onchange="saveCompany()">
+        </div>
+      </div>
     </div>
     <div class="settings-section">
       <h3>アカウント</h3>
@@ -3697,7 +3705,17 @@ function printCarrier(){
   </head><body><h2 style="margin:0 0 4px">${esc(carrierSubject(c,rows))}</h2>${carrierMailHTML(c,rows)}</body></html>`);
 }
 
+/* 自社情報（A4配送詳細の右上） */
+const COMPANY_DEFAULT={name:'箕面岩井木材　株式会社',zip:'562-0015',addr:'箕面市稲1丁目4番28号',tel:'072-722-5527'};
+function companyInfo(){return Object.assign({},COMPANY_DEFAULT,state.company||{});}
+function renderCompany(){const c=companyInfo();[['co_name','name'],['co_zip','zip'],['co_addr','addr'],['co_tel','tel']].forEach(([id,k])=>{const e=document.getElementById(id);if(e)e.value=c[k]||'';});}
+function saveCompany(){
+  const g=id=>document.getElementById(id).value.trim();
+  state.company={name:g('co_name'),zip:g('co_zip'),addr:g('co_addr'),tel:g('co_tel')};
+  scheduleAutoSave();showToast('自社情報を保存しました');
+}
 function openSettings(){
+  renderCompany();
 
   renderMakerList();renderStaffLists();renderFactoryList();renderHolidayList();renderFactoryHolidayList();
   const sel=document.getElementById('autoDeleteWeeksSelect');
@@ -4055,7 +4073,8 @@ function printDelivSheet(p){
   const trips=ts.length?ts.map(t=>`<tr><td class="c big">${_circ(t.n)}</td><td>${_jdate(t.date)}</td><td class="big">${esc(_tdisp(t.time)||'未定')}</td><td>${esc(tripMaterialText(t))}</td><td><span class="mk ${t.carrier?'out':'own'}">${esc(carrierShort(t.carrier))}</span> ${esc(t.carrier||'自社')}</td><td>${esc(t.vehicle||'')}</td><td>${esc(t.dropAt||'')}</td><td class="c">${t.useCrane?'使用':''}</td><td>${esc(_tdisp(t.loadTime))}</td></tr>`).join(''):'<tr><td colspan="9" style="color:#888">便が入力されていません</td></tr>';
   printHTML(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>配送詳細 ${esc(p.name||'')}</title><style>${_A4CSS}</style></head><body>
   <div class="top"><h1>配送詳細</h1><small>出力日 ${_nowStamp()}　PC担当 ${esc(p.pc||'')}　営業 ${esc(p.sales||'')}</small></div>
-  <table class="kv">${_kvRows([['現場名',p.name||'','big'],['工務店',(p.makerName||'')+(p.makerStaff?'（'+p.makerStaff+'）':'')],['規模',[fmtTsubo(p.tsubo),p.floors].filter(Boolean).join(' / ')],['現場住所',p.address||''],['現場連絡先',d.siteContact||''],['PC工場',p.pcFactory||''],['PC着日',pcDatesOf(p).map(_jdate).join('、')]])}</table>
+  <div style="display:flex;gap:14px;align-items:flex-start"><table class="kv" style="flex:1;width:auto">${_kvRows([['現場名',p.name||'','big'],['工務店',(p.makerName||'')+(p.makerStaff?'（'+p.makerStaff+'）':'')],['規模',[fmtTsubo(p.tsubo),p.floors].filter(Boolean).join(' / ')],['現場住所',p.address||''],['現場連絡先',d.siteContact||''],['PC工場',p.pcFactory||''],['PC着日',pcDatesOf(p).map(_jdate).join('、')]])}</table>
+  ${(()=>{const c=companyInfo();return `<div style="width:62mm;flex:none;font-size:10.5pt;line-height:1.6;padding-top:2px">${c.zip?'〒'+esc(c.zip)+'<br>':''}${esc(c.addr||'')}${c.addr?'<br>':''}<div style="font-size:12.5pt;font-weight:700;margin:6px 0 2px">${esc(c.name||'')}</div>${c.tel?'Tel：'+esc(c.tel):''}</div>`;})()}</div>
   <div class="sec">現場の条件</div>
   <table class="kv">${_kvRows([['レッカー',craneLong(d)||'未入力'],['進入車両',d.vehicleLimit||''],['経路・注意',d.route||'']])}</table>
   <div class="sec">便</div>
