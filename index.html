@@ -680,7 +680,7 @@ body.test-mode .app-header{background:#fff4e0}
       <h3>アカウント</h3>
       <div class="st-box"><h4>ログインできる人</h4>
         <table class="acct-tbl"><thead><tr><th>名前</th><th>表示名（担当者）</th><th>メールアドレス</th><th>役割</th><th>PC集計表</th><th></th></tr></thead><tbody id="acctRows"></tbody></table>
-        <div style="font-size:11px;color:var(--tx3)">表示名：担当者マスタの名前（例：泉(悟)）を選ぶと、最終更新・Discord通知・画面右上にその名前が出ます。<br>管理者：設定・アラート・アカウントの管理ができます。営業：予定表の閲覧と入力ができます。<br>PC集計表：「閲覧」の人は集計表を見られます。「編集」の人はExcelの取り込みと、Excelを使う期間の変更もできます。</div>
+        <div style="font-size:11px;color:var(--tx3)">表示名：担当者マスタの名前（例：泉(悟)）を選ぶと、最終更新・Discord通知・画面右上にその名前が出ます。<br>管理者：設定・アラート・アカウントの管理ができます。営業：予定表の閲覧と入力ができます。<br>PC集計表：「閲覧」（標準）の人は集計表を見られます。「なし」の人には出ません。「編集」の人はExcelの取り込みと、Excelを使う期間の変更もできます。</div>
       </div>
       <div class="st-box"><h4>アカウントを追加</h4>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
@@ -4304,7 +4304,7 @@ async function init(){
    summary/excel/{年}: Excelから取り込んだ明細（過去年の分）
    summary/reg/{物件id}: 予定表から自動で登録した明細（PC着日の翌日に登録。着日が後で変わったら登録し直す）
    summary/cfg/cutoff: この日より前はExcel、この日からは予定表の登録を使う
-   見られる人は users/{uid}/sum が 'view'（閲覧）か 'edit'（Excel取り込み・期間の変更もできる） */
+   users/{uid}/sum：なし（未設定）=閲覧、'edit'=Excel取り込み・期間の変更もできる、'none'=見られない */
 const SUM_PATH=IS_TEST?'summary_test':'summary';
 const SUM_SALES_ORDER=['社長','専務','高尾','勝原','篠原','川口','泉','朝間','野西'];
 let _sum=null,_sumMonth=0;
@@ -4337,7 +4337,7 @@ function registerSummary(){
 function seedSumAccess(){
   db.ref('users').once('value').then(s=>{
     const us=s.val()||{};
-    if(Object.values(us).some(u=>u&&u.sum))return;
+    if(Object.values(us).some(u=>u&&u.sum==='edit'))return;
     Object.entries(us).forEach(([uid,u])=>{
       if(u&&(/悟郎/.test(String(u.name||'').replace(/\s/g,''))||u.staff==='泉(悟)')){
         db.ref('users/'+uid+'/sum').set('edit');
@@ -4384,7 +4384,7 @@ function _sumRows(Y){
   return rows.sort((a,b)=>(a.m-b.m)||String(a.d).localeCompare(String(b.d)));
 }
 function openSummary(){
-  if(!ME||!ME.sum)return;
+  if(!ME||ME.sum==='none')return;
   const body=document.getElementById('sumBody');
   body.innerHTML='<div style="padding:40px;text-align:center;color:#888">読み込み中…</div>';
   document.getElementById('sumModal').style.display='flex';
@@ -4556,7 +4556,7 @@ async function _loadMe(u){
 function applyRole(){
   document.body.classList.toggle('role-admin',isAdmin());
   document.body.classList.toggle('role-sales',!!ME&&!isAdmin());
-  document.body.classList.toggle('can-sum',!!(ME&&ME.sum));
+  document.body.classList.toggle('can-sum',!!(ME&&ME.sum!=='none'));
   document.body.classList.toggle('sum-editor',!!(ME&&ME.sum==='edit'));
   const c=document.getElementById('userChip');
   if(c)c.innerHTML=ME?`<b title="${esc(ME.name||'')}・${isAdmin()?'管理者':'営業'}でログイン中">${esc(ME.staff||ME.name||'')}</b><button class="btn btn-icon" onclick="logout()" aria-label="ログアウト" title="ログアウト"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>`:'';
@@ -4589,7 +4589,7 @@ function renderAccounts(){
     tb.innerHTML=us.map(([uid,u])=>`<tr><td><input class="small-input" value="${esc(u.name||'')}" style="width:90px" onchange="setAccount('${esc(uid)}','name',this.value)"></td>
       <td>${_staffSelect(u.staff||'',`setAccount('${esc(uid)}','staff',this.value)`)}</td><td>${esc(u.email||'')}</td>
       <td><select class="small-input" onchange="setAccount('${esc(uid)}','role',this.value)"><option value="admin"${u.role==='admin'?' selected':''}>管理者</option><option value="sales"${u.role!=='admin'?' selected':''}>営業</option></select></td>
-      <td><select class="small-input" onchange="setAccount('${esc(uid)}','sum',this.value)"><option value="">なし</option><option value="view"${u.sum==='view'?' selected':''}>閲覧</option><option value="edit"${u.sum==='edit'?' selected':''}>編集</option></select></td>
+      <td><select class="small-input" onchange="setAccount('${esc(uid)}','sum',this.value)"><option value="">閲覧</option><option value="edit"${u.sum==='edit'?' selected':''}>編集</option><option value="none"${u.sum==='none'?' selected':''}>なし</option></select></td>
       <td style="white-space:nowrap"><button class="btn" style="height:24px;font-size:11px;padding:0 8px" onclick="auth.sendPasswordResetEmail('${esc(u.email||'')}').then(()=>showToast('パスワード再設定メールを送りました'),e=>alert(_authMsg(e)))">再設定メール</button>
       ${uid===(ME&&ME.uid)?'':`<button class="btn btn-red" style="height:24px;font-size:11px;padding:0 8px" onclick="removeAccount('${esc(uid)}')">削除</button>`}</td></tr>`).join('')||'<tr><td colspan="6" style="color:#888">まだいません</td></tr>';
   });
