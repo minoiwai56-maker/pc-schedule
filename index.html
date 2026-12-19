@@ -371,7 +371,12 @@ body:not(.sum-editor) .sum-edit{display:none!important}
 .sum-bar{display:inline-block;height:8px;border-radius:2px;background:#5b8def;vertical-align:middle;margin-right:5px}
 .sum-src{display:inline-block;font-size:10px;padding:0 5px;border-radius:3px;border:1px solid #c6c6cc;color:var(--tx3)}
 .sum-src.app{border-color:#5b8def;color:#1f5fd6}
-.sum-grid{display:grid;grid-template-columns:1fr 340px;gap:14px;align-items:start}
+.sum-cmp{font-size:12px;margin-top:4px}.sum-pill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:10px;padding:0 8px;background:#eef0f4}
+.sum-charts{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:14px}
+.sum-card{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fff}
+.sum-ch-h{display:flex;align-items:center;gap:12px;margin-bottom:4px;font-size:13px}
+.sum-lg{font-size:11.5px;color:var(--tx3);display:flex;align-items:center;gap:4px}.sum-lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-left:8px}
+.sum-grid{display:grid;grid-template-columns:1fr 360px;gap:14px;align-items:start}
 .sum-scroll{overflow-x:auto}
 .sum-busy{position:fixed;inset:0;background:rgba(255,255,255,.7);z-index:3000;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
 .print-wait{position:fixed;inset:0;z-index:4000;background:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center}
@@ -927,6 +932,7 @@ body.test-mode .app-header{background:#fff4e0}
         <button class="btn" onclick="document.getElementById('sumFile').click()">Excelを取り込む</button>
         <input type="file" id="sumFile" accept=".xlsx,.xlsm,.xls" style="display:none" onchange="importSumExcel(event)">
       </span>
+      <button class="btn" onclick="showToast('先月の報告（A4）の印刷は、内容が決まったら作ります')">先月の報告を印刷</button>
       <button class="btn btn-gray" onclick="closeModal('sumModal')">✕ 閉じる</button>
     </div>
     <div id="sumBody"></div>
@@ -4396,6 +4402,25 @@ function openSummary(){
 }
 function _f(n,dg){return (n||0).toLocaleString('ja-JP',{minimumFractionDigits:dg,maximumFractionDigits:dg});}
 function _td(n,dg){return n?`<td class="n">${_f(n,dg||0)}</td>`:'<td class="n z">0</td>';}
+function _sumBarPath(x,y,w,base){const r=Math.min(4,w/2,base-y);return `M${x.toFixed(1)},${base} V${(y+r).toFixed(1)} q0,-${r} ${r},-${r} h${(w-2*r).toFixed(1)} q${r},0 ${r},${r} V${base} Z`;}
+function _sumMonthChart(a,b,Y,nowM){
+  const W=640,H=230,L=30,T=12,B=26,ph=H-T-B,pw=W-L-6,mx=Math.max(5,Math.ceil(Math.max(...a,...b)/5)*5);let g='';
+  for(let v=0;v<=mx;v+=mx/5){const y=T+ph-ph*v/mx;g+=`<line x1="${L}" x2="${W-6}" y1="${y}" y2="${y}" stroke="#ececee"/><text x="${L-5}" y="${y+4}" text-anchor="end" font-size="10" fill="#636366">${v}</text>`;}
+  const cw=pw/12,bw=(cw-10)/2;
+  for(let i=0;i<12;i++){const x0=L+i*cw+5;
+    [[a[i],'#f47230',Y-1],[b[i],'#257de0',Y]].forEach(([v,c,yr],j)=>{if(!v)return;const x=x0+j*(bw+2),y=T+ph-ph*v/mx;g+=`<path d="${_sumBarPath(x,y,bw,T+ph)}" fill="${c}"><title>${yr}年${i+1}月 ${v}棟</title></path>`;});
+    g+=`<text x="${L+i*cw+cw/2}" y="${H-8}" text-anchor="middle" font-size="10.5" fill="${i+1===nowM?'#c07000':'#636366'}">${i+1}月</text>`;}
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="月別の棟数">${g}<line x1="${L}" x2="${W-6}" y1="${T+ph}" y2="${T+ph}" stroke="#c6c6cc"/></svg>`;
+}
+function _sumYearChart(ys,Y){
+  if(!ys.length)return '<div style="color:#888;font-size:12px;padding:20px">データがありません</div>';
+  const W=460,H=230,L=34,T=18,B=26,ph=H-T-B,pw=W-L-6,mx=Math.max(10,Math.ceil(Math.max(...ys.map(x=>x[1]))/100)*100);let g='';
+  for(let v=0;v<=mx;v+=mx/(mx>=300?3:2)){const y=T+ph-ph*v/mx;g+=`<line x1="${L}" x2="${W-6}" y1="${y}" y2="${y}" stroke="#ececee"/><text x="${L-5}" y="${y+4}" text-anchor="end" font-size="10" fill="#636366">${Math.round(v)}</text>`;}
+  const cw=pw/ys.length,bw=Math.min(30,cw-8);
+  ys.forEach(([y_,v],i)=>{const x=L+i*cw+(cw-bw)/2,y=T+ph-ph*v/mx,c=y_===Y?'#257de0':'#9db9df';
+    g+=`<path d="${_sumBarPath(x,y,bw,T+ph)}" fill="${c}"><title>${y_}年 ${v}棟</title></path><text x="${x+bw/2}" y="${y-4}" text-anchor="middle" font-size="10" fill="#1d1d1f"${y_===Y?' font-weight="700"':''}>${v}</text><text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="10" fill="#636366">${String(y_).slice(2)}年</text>`;});
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="年別の棟数">${g}<line x1="${L}" x2="${W-6}" y1="${T+ph}" y2="${T+ph}" stroke="#c6c6cc"/></svg>`;
+}
 function renderSummary(){
   if(!_sum)return;
   const Y=+document.getElementById('sumYear').value||TODAY.getFullYear();
@@ -4420,29 +4445,53 @@ function renderSummary(){
     const lab=m+'月'+(m===nowM?'<br><small style="font-weight:400;color:#c07000">集計中</small>':'')+(w?`<br><small style="font-weight:400;color:#888">着日待ち${w}</small>`:'');
     months+=row(lab,o,'mrow'+(_sumMonth===m?' sel':''),` onclick="_sumMonth=_sumMonth===${m}?0:${m};renderSummary()" title="クリックでこの月の明細だけ表示"`);
   }
-  /* 工務店 */
-  const mk={};done.forEach(r=>{const k=_makerKey(r.maker)||'（未入力）';mk[k]=(mk[k]||0)+1;});
-  const mks=Object.entries(mk).sort((a,b)=>b[1]-a[1]);const top=mks.slice(0,12),rest=mks.slice(12).reduce((s,x)=>s+x[1],0);
-  if(rest)top.push(['その他',rest]);
-  const mx=Math.max(1,...top.map(x=>x[1]));
-  const mkHTML=top.map(([n,c])=>`<tr><td style="max-width:170px;overflow:hidden;text-overflow:ellipsis" title="${esc(n)}">${esc(n)}</td><td class="n">${c}</td><td><span class="sum-bar" style="width:${Math.round(c/mx*90)}px"></span>${done.length?_f(c/done.length*100,1):0}%</td></tr>`).join('')||'<tr><td colspan="3" style="color:#888">なし</td></tr>';
+  /* 比べる期間：今年は集計が済んだ月まで（今月の前の月まで）、過去の年は1年分。前年の同じ月と比べる */
+  const lastM=nowM>=13||!nowM?12:Math.max(1,nowM-1);
+  const prevDone=_sumRows(Y-1).filter(r=>!r.wait);
+  const inP=r=>r.m<=lastM;
+  const cur=agg(done.filter(inP)),prv=agg(prevDone.filter(inP)),hasPrev=prevDone.length>0;
+  /* 工務店（今年の多い順に12社、前年の同じ期間と比べる） */
+  const mk={},mkp={};done.filter(inP).forEach(r=>{const k=_makerKey(r.maker)||'（未入力）';mk[k]=(mk[k]||0)+1;});
+  prevDone.filter(inP).forEach(r=>{const k=_makerKey(r.maker)||'（未入力）';mkp[k]=(mkp[k]||0)+1;});
+  const mks=Object.entries(mk).sort((a,b)=>b[1]-a[1]);const top=mks.slice(0,12);
+  const restN=mks.slice(12).reduce((s,x)=>s+x[1],0),restP=Object.entries(mkp).filter(([k])=>!top.some(t=>t[0]===k)).reduce((s,x)=>s+x[1],0);
+  if(restN||restP)top.push(['その他',restN,restP]);
+  const dlt=(a,b)=>{const d=a-b;return d>0?`▲ ${d}`:d<0?`▼ ${-d}`:'－';};
+  const mkHTML=top.map(([n,c,pp])=>{const p0=pp!=null?pp:(mkp[n]||0);return `<tr><td style="max-width:190px;overflow:hidden;text-overflow:ellipsis" title="${esc(n)}">${esc(n)}</td><td class="n" style="color:var(--tx3)">${hasPrev?p0:'—'}</td><td class="n">${c}</td><td class="n" style="font-weight:700">${hasPrev?dlt(c,p0):''}</td></tr>`;}).join('')||'<tr><td colspan="4" style="color:#888">なし</td></tr>';
+  /* グラフ */
+  const mN=rs=>{const a=Array(12).fill(0);rs.forEach(r=>{if(r.m>=1&&r.m<=12)a[r.m-1]++;});return a;};
+  const chM=_sumMonthChart(mN(prevDone),mN(done),Y,nowM);
+  const yrs=_sumYears().filter(y=>y<=TODAY.getFullYear()).sort((a,b)=>a-b).map(y=>[y,_sumRows(y).filter(r=>!r.wait).length]).filter(x=>x[1]);
+  const chY=_sumYearChart(yrs,Y);
+  /* これからの予定（予定表の着日待ち） */
+  const tm=TODAY.getMonth()+1,nm=tm%12+1,ny=tm===12?TODAY.getFullYear()+1:TODAY.getFullYear();
+  const waitAll=state.properties.map(p=>_firstPc(p)).filter(d=>d&&d>=isoDate(TODAY));
+  const wThis=waitAll.filter(d=>d.slice(0,7)===`${TODAY.getFullYear()}-${zp(tm)}`).length,wNext=waitAll.filter(d=>d.slice(0,7)===`${ny}-${zp(nm)}`).length;
+  const prevNext=_sumRows(ny-1).filter(r=>!r.wait&&r.m===nm).length;
+  const pill=t=>`<span class="sum-pill">${t}</span>`;
+  const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+  const per=lastM===12?'1年':`1〜${lastM}月`;
   /* 明細 */
   const det=all.filter(r=>!_sumMonth||r.m===_sumMonth);
   const detHTML=det.map(r=>`<tr class="${r.wait?'wait':''}"><td class="n">${r.m}</td><td>${r.d?_jdate(r.d):''}</td><td>${esc(r.no||'')}</td><td>${esc(r.name||'')}</td><td>${esc(_makerKey(r.maker))}</td><td class="n">${_f(_num(r.tsubo),2)}</td><td>${esc(r.ev||'')}</td><td class="n">${_f(_num(r.yt),2)}</td><td>${esc(r.fac||'')}</td><td>${esc(r.sales||'')}</td><td>${esc(r.cad||'')}</td><td><span class="sum-src ${r.src==='app'?'app':''}">${r.src==='app'?'予定表':'Excel'}</span></td><td>${r.wait?'着日待ち':'確定'}</td></tr>`).join('')||'<tr><td colspan="13" style="color:#888">データがありません。右上の「Excelを取り込む」から集計表のExcelを読み込んでください。</td></tr>';
   document.getElementById('sumBody').innerHTML=`
   <div class="sum-kpis">
-    <div class="sum-kpi"><small>棟数</small><b>${_f(tot.n)}</b><span>棟${wait.length?`（ほか着日待ち ${wait.length}棟）`:''}</span></div>
-    <div class="sum-kpi"><small>坪数</small><b>${_f(tot.t,2)}</b><span>坪　平均 ${_f(tot.n?tot.t/tot.n:0,2)}坪/棟</span></div>
-    <div class="sum-kpi"><small>安松入力</small><b>${tot.t?_f(tot.y/tot.t*100,1):'0'}%</b><span>${_f(tot.y,2)}坪</span></div>
-    <div class="sum-kpi"><small>CAD担当（棟）</small><b style="font-size:18px">${cadNames.map(c=>`${esc(c)} ${tot.cad[c]||0}`).join('　')}</b></div>
+    <div class="sum-kpi"><small>棟数（${per}）</small><b>${_f(cur.n)}</b><span>棟</span><div class="sum-cmp">${hasPrev?`前年同期 ${_f(prv.n)}棟　${pill((cur.n>=prv.n?'▲ ':'▼ ')+Math.abs(cur.n-prv.n)+'棟・'+pct(cur.n,prv.n))}`:'前年のデータなし'}</div></div>
+    <div class="sum-kpi"><small>坪数（${per}）</small><b>${_f(cur.t,2)}</b><span>坪</span><div class="sum-cmp">${hasPrev?`前年同期 ${_f(prv.t,2)}坪　${pill((cur.t>=prv.t?'▲ ':'▼ ')+pct(cur.t,prv.t))}`:'前年のデータなし'}</div></div>
+    <div class="sum-kpi"><small>平均坪数（${per}）</small><b>${_f(cur.n?cur.t/cur.n:0,2)}</b><span>坪/棟</span><div class="sum-cmp">${hasPrev&&prv.n?`前年 ${_f(prv.t/prv.n,2)}坪/棟　${pill(((cur.n?cur.t/cur.n:0)>=prv.t/prv.n?'▲ ':'▼ ')+_f(Math.abs((cur.n?cur.t/cur.n:0)-prv.t/prv.n),2)+'坪')}`:'前年のデータなし'}</div></div>
+    <div class="sum-kpi"><small>これからの予定（予定表の着日待ち）</small><b>${wThis} / ${wNext}</b><span>棟</span><div class="sum-cmp">${tm}月の残り ${wThis}棟・${nm}月 ${wNext}棟　<span style="color:var(--tx3)">前年の${nm}月 ${prevNext}棟</span></div></div>
   </div>
   <div class="sum-grid">
     <div class="sum-scroll"><table class="sum-tbl">
       <thead><tr><th rowspan="2">月</th><th colspan="3">全体</th><th colspan="3">CAD評価坪数（坪）</th><th colspan="${cadNames.length}">CAD担当（棟）</th>${sales.length?`<th colspan="${sales.length}">営業別（棟）</th>`:''}</tr>
       <tr><th>棟数</th><th>坪数</th><th>坪/棟</th><th>安松入力</th><th>泉入力</th><th>安松%</th>${cadNames.map(c=>`<th>${esc(c)}</th>`).join('')}${sales.map(n=>`<th>${esc(n)}</th>`).join('')}</tr></thead>
       <tbody>${months}</tbody><tfoot>${row('合計',tot)}</tfoot></table></div>
-    <div><table class="sum-tbl"><thead><tr><th>主要工務店</th><th>棟数</th><th>割合</th></tr></thead><tbody>${mkHTML}</tbody></table>
-      <div style="font-size:11px;color:var(--tx3);margin-top:8px;line-height:1.6">予定表の物件は、PC着日（複数あるときは最初の日）の翌日に自動で登録されます。登録の後で着日を変えると、新しい着日で登録し直します。月の行を押すと、その月の明細だけを表示します。</div></div>
+    <div><table class="sum-tbl"><thead><tr><th>主要工務店（${per}）</th><th>前年</th><th>${Y}年</th><th>増減</th></tr></thead><tbody>${mkHTML}</tbody></table>
+      <div style="font-size:11px;color:var(--tx3);margin-top:8px;line-height:1.6">${Y}年の棟数が多い順に12社。前年は同じ期間の棟数です。月の行を押すと、その月の明細だけを表示します。</div></div>
+  </div>
+  <div class="sum-charts">
+    <div class="sum-card"><div class="sum-ch-h"><b>月別の棟数　前年と比べる</b><span class="sum-lg"><i style="background:#f47230"></i>${Y-1}年<i style="background:#257de0"></i>${Y}年</span></div>${chM}</div>
+    <div class="sum-card"><div class="sum-ch-h"><b>年別の棟数</b><span style="font-size:11px;color:var(--tx3)">${TODAY.getFullYear()}年は集計中</span></div>${chY}</div>
   </div>
   <div style="font-weight:800;margin:16px 0 6px">明細${_sumMonth?`（${_sumMonth}月）`:''}　<small style="font-weight:400;color:var(--tx3)">${det.length}件</small></div>
   <div class="sum-scroll" style="max-height:460px;overflow-y:auto"><table class="sum-tbl"><thead style="position:sticky;top:0"><tr><th>月</th><th>着日</th><th>物件番号</th><th>邸名</th><th>工務店</th><th>坪数</th><th>安松評価</th><th>安松坪数</th><th>PC工場</th><th>営業</th><th>CAD</th><th>出典</th><th>状態</th></tr></thead><tbody>${detHTML}</tbody></table></div>`;
