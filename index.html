@@ -639,7 +639,7 @@ body.test-mode .app-header{background:#fff4e0}
     <section class="ucard"><div class="ucard-h"><svg viewBox="0 0 24 24" style="color:#ff9500"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>日程</div><div class="ucard-b"><div class="form-grid">
       <div class="form-group full">
         <label>PC着日 <button type="button" class="btn btn-blue" style="padding:1px 8px;font-size:10px;margin-left:6px" onclick="addPcdateField()">＋追加</button></label>
-        <div id="f_pcdates_wrap">
+        <div id="f_pcdates_wrap" onchange="onFormPcDateChange()">
           <input type="date" class="f_pcdate_item" style="margin-bottom:3px;width:100%;border:1px solid #ccc;border-radius:4px;padding:5px 8px;font-size:12px;font-family:inherit">
         </div>
       </div>
@@ -2039,7 +2039,7 @@ function renderTable(){
 
     const _no=prop.no
       ?`<span class="prop-no editable" onclick="openInlineEdit(event,${prop.id},'no','物件番号','propNo')" title="物件番号（クリックで変更）">${esc(prop.no)}</span>`
-      :`<span class="prop-no none editable print-hide edit-only" onclick="openInlineEdit(event,${prop.id},'no','物件番号','propNo')" title="物件番号を付ける（空き番 ${esc(suggestPropNo())}）">番号</span>`;
+      :`<span class="prop-no none editable print-hide edit-only" onclick="openInlineEdit(event,${prop.id},'no','物件番号','propNo')" title="物件番号を付ける（空き番 ${esc(suggestPropNo(prop.id,_noYear(_firstPc(prop))))}）">番号</span>`;
 
     /* 配送（PC配送・未加工材） */
     const _dv=delivOf(prop);
@@ -2231,6 +2231,7 @@ function openEditModal(id){
   _setSel('f_pcFactory',p.pcFactory||'');
   document.getElementById('f_note').value=p.note||'';
   document.getElementById('f_address').value=p.address||'';
+  renderNoHint();
 }
 /* 未加工着日の入力欄 */
 function addRawdateField(v){
@@ -2431,7 +2432,7 @@ function openInlineEdit(e,propId,field,label,type){
 
   if(type==='text'||type==='propNo'){
     const inp=document.getElementById('editInput');
-    inp.value=prop[field]||(type==='propNo'?suggestPropNo():'');inp.style.display='block';
+    inp.value=prop[field]||(type==='propNo'?suggestPropNo(prop.id,_noYear(_firstPc(prop))):'');inp.style.display='block';
     if(type==='propNo')document.getElementById('editLabel').textContent=label+(prop[field]?'':'（空き番を入れています）');
     setTimeout(()=>inp.focus(),50);
     inp.onkeydown=ev=>{if(ev.key==='Enter')closeInlineEdit(true)};
@@ -2861,7 +2862,17 @@ function sortByPcDate(){
    state.propNos に付けた番号を控える（予定表から消した物件の番号も残すので、同じ番号を二度出さない）。
    次に出す番号：その年の空けた番号（中止など）があれば一番小さいもの、なければ控えた番号の一番大きいもの+1。
    手で番号を入れたら、それより後の番号から続ける（例：27-0003を入れたら次は27-0004）。 */
-function _noYear(){return String(TODAY.getFullYear()%100).padStart(2,'0');}
+/* 番号の年：PC着日（一番早い日）の年。着日が無ければ今日の年 */
+function _noYear(d){const y=/^\d{4}-/.test(d||'')?+d.slice(0,4):TODAY.getFullYear();return String(y%100).padStart(2,'0');}
+/* 新規・編集画面のPC着日から年を決める */
+function _formNoYear(){return _noYear(Array.from(document.querySelectorAll('.f_pcdate_item')).map(i=>normDate(i.value)).filter(Boolean).sort()[0]);}
+let _autoNo=''; /* 画面に自動で入れた番号（PC着日を変えたら入れ直す） */
+function onFormPcDateChange(){
+  const el=document.getElementById('f_no');if(!el)return;
+  const sug=suggestPropNo(_editPropId,_formNoYear());
+  if(_autoNo&&el.value===_autoNo&&sug!==_autoNo){el.value=sug;_autoNo=sug;}
+  renderNoHint();
+}
 function normPropNo(v){
   v=String(v||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\s/g,'');
   if(!v)return '';
@@ -2869,14 +2880,27 @@ function normPropNo(v){
   if(!m||+m[2]===0)return null;
   return m[1]+'-'+m[2].padStart(4,'0');
 }
-function suggestPropNo(exceptId){
-  const yy=_noYear(),led=state.propNos||{};
-  const onProp=new Set(state.properties.filter(p=>p.no&&p.id!==exceptId).map(p=>p.no));
-  const free=Object.keys(led).filter(k=>k.startsWith(yy+'-')&&led[k]&&led[k].free&&!onProp.has(k)).sort();
-  if(free.length)return free[0];
-  let max=0;
-  [...Object.keys(led).filter(k=>led[k]&&!led[k].free),...onProp].forEach(k=>{if(k.startsWith(yy+'-'))max=Math.max(max,+k.slice(3)||0);});
-  return yy+'-'+String(max+1).padStart(4,'0');
+/* その年に使った番号（台帳・予定表の物件・PC集計表のExcelと登録行）と、空いている番号 */
+let _sumNoLoaded=false;
+function propNoGaps(exceptId,yy){
+  yy=yy||_noYear();const led=state.propNos||{},used=new Set();
+  Object.keys(led).forEach(k=>{if(led[k]&&!led[k].free)used.add(k);});
+  state.properties.forEach(p=>{if(p.no&&p.id!==exceptId)used.add(p.no);});
+  if(_sum){
+    Object.values(_sum.excel||{}).forEach(rs=>(rs||[]).forEach(r=>{const n=r&&normPropNo(r.no);if(n)used.add(n);}));
+    Object.entries(_sum.reg||{}).forEach(([id,r])=>{const n=r&&normPropNo(r.no);if(n&&String(id)!==String(exceptId))used.add(n);});
+  }
+  let max=0;used.forEach(k=>{if(k.startsWith(yy+'-'))max=Math.max(max,+k.slice(3)||0);});
+  const gaps=[];
+  /* 番号の抜け：集計表（Excel）も読めたときだけ数える。読めないときは中止で空けた番号だけ */
+  for(let i=1;i<=max;i++){const k=yy+'-'+String(i).padStart(4,'0');if(!used.has(k)&&(_sum||(led[k]&&led[k].free)))gaps.push(k);}
+  return {gaps,next:yy+'-'+String(max+1).padStart(4,'0')};
+}
+/* 次に出す番号：空いている番号の一番小さいもの、なければ使った番号の最大+1 */
+function suggestPropNo(exceptId,yy){
+  if(!_sum&&!_sumNoLoaded&&typeof _loadSum==='function'&&ME){_sumNoLoaded=true;_loadSum().then(()=>{renderNoHint();renderTable();},()=>{});}
+  const g=propNoGaps(exceptId,yy);
+  return g.gaps[0]||g.next;
 }
 /* 入力した番号を確かめる。正しければ整えた番号（空欄は''）、だめならnull */
 function checkPropNo(v,propId){
@@ -2896,16 +2920,19 @@ function setPropNo(p,no){
   if(old&&old!==no){const e=state.propNos[old];if(!e||e.id===p.id)releasePropNo(old);}
   if(no){p.no=no;state.propNos[no]={id:p.id,name:p.name||''};}
   else delete p.no;
+  setTimeout(()=>{try{registerSummary();}catch(e){}},0); /* 集計表に登録済みの行の番号も直す */
 }
 function releasePropNo(no){if(no){state.propNos=state.propNos||{};state.propNos[no]={free:1};}}
 /* 新規・編集画面の「空き番」の案内 */
 function renderNoHint(){
   const el=document.getElementById('f_noHint');if(!el)return;
   const cur=normPropNo(document.getElementById('f_no').value);
-  const sug=suggestPropNo(_editPropId);
+  const yy=_formNoYear(),sug=suggestPropNo(_editPropId,yy);
   const ep=_editPropId!==null?state.properties.find(x=>x.id===_editPropId):null;
   if(ep&&ep.no&&cur===ep.no){el.innerHTML='';return;}
-  el.innerHTML=cur===sug?'空き番です':`空き番：<b>${esc(sug)}</b><button type="button" class="btn btn-gray" onclick="document.getElementById('f_no').value='${esc(sug)}';renderNoHint()">入れる</button>`;
+  const gaps=propNoGaps(_editPropId,yy).gaps.filter(k=>k!==sug&&k!==cur);
+  el.innerHTML=(cur===sug?'空き番です':`空き番：<b>${esc(sug)}</b><button type="button" class="btn btn-gray" onclick="document.getElementById('f_no').value='${esc(sug)}';renderNoHint()">入れる</button>`)
+    +(gaps.length?`<div>ほかの空き番：${gaps.slice(0,8).map(esc).join('、')}${gaps.length>8?` ほか${gaps.length-8}件`:''}</div>`:'');
 }
 
 /* ===== 物件削除 ===== */
@@ -2935,7 +2962,7 @@ function openAddModal(){
   const wrap=document.getElementById('f_pcdates_wrap');
   wrap.innerHTML='<input type="date" class="f_pcdate_item" style="margin-bottom:3px;width:100%;border:1px solid #ccc;border-radius:4px;padding:5px 8px;font-size:12px;font-family:inherit">';
   document.getElementById('f_floors').value='';
-  document.getElementById('f_no').value=suggestPropNo();renderNoHint();
+  document.getElementById('f_no').value=_autoNo=suggestPropNo(null,_formNoYear());renderNoHint();
   populateMakerSelect();populateSalesSelect();populatePcSelect();populateFactorySelect();
   document.getElementById('addModal').style.display='flex';
 }
@@ -4416,9 +4443,18 @@ function registerSummary(){
     if(p.sumReg&&p.sumReg!==d&&(!d||d>=today)){ /* 登録の後で着日が先に延びた・消えた → 登録を取り消す */
       db.ref(SUM_PATH+'/reg/'+p.id).remove().catch(()=>{});delete p.sumReg;n++;return;
     }
-    if(!d||d>=today||p.sumReg===d)return;
+    if(p.sumReg&&p.sumReg===d){
+      /* 登録の後で物件番号を付けた・直した → 登録した行の番号も直す（p.sumRegNo に登録した番号を控える） */
+      if((p.no||'')!==(p.sumRegNo||'')){
+        db.ref(SUM_PATH+'/reg/'+p.id+'/no').set(p.no||null).then(()=>{},e=>console.warn('集計表の番号の更新に失敗',e));
+        if(_sum&&_sum.reg&&_sum.reg[p.id])_sum.reg[p.id].no=p.no||'';
+        if(p.no)p.sumRegNo=p.no;else delete p.sumRegNo;n++;
+      }
+      return;
+    }
+    if(!d||d>=today)return;
     db.ref(SUM_PATH+'/reg/'+p.id).set(_sumRowOf(p,d)).then(()=>{},e=>console.warn('集計表の登録に失敗',e));
-    p.sumReg=d;n++;
+    p.sumReg=d;if(p.no)p.sumRegNo=p.no;else delete p.sumRegNo;n++;
   });
   if(n)scheduleAutoSave();
 }
@@ -4462,7 +4498,9 @@ function _sumRows(Y){
   const regIds=new Set();
   Object.entries(_sum.reg).forEach(([id,r])=>{
     if(!r||!r.d||+r.d.slice(0,4)!==Y||r.d<cut)return;
-    regIds.add(id);rows.push(Object.assign({},r,{y:Y,m:+r.d.slice(5,7),id}));
+    regIds.add(id);
+    const p=state.properties.find(x=>String(x.id)===String(id)); /* 予定表に残っている物件は今の物件番号を出す */
+    rows.push(Object.assign({},r,{y:Y,m:+r.d.slice(5,7),id},p&&p.no?{no:p.no}:{}));
   });
   const today=isoDate(TODAY);
   state.properties.forEach(p=>{
