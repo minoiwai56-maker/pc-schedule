@@ -2869,14 +2869,27 @@ function normPropNo(v){
   if(!m||+m[2]===0)return null;
   return m[1]+'-'+m[2].padStart(4,'0');
 }
+/* その年に使った番号（台帳・予定表の物件・PC集計表のExcelと登録行）と、空いている番号 */
+let _sumNoLoaded=false;
+function propNoGaps(exceptId){
+  const yy=_noYear(),led=state.propNos||{},used=new Set();
+  Object.keys(led).forEach(k=>{if(led[k]&&!led[k].free)used.add(k);});
+  state.properties.forEach(p=>{if(p.no&&p.id!==exceptId)used.add(p.no);});
+  if(_sum){
+    Object.values(_sum.excel||{}).forEach(rs=>(rs||[]).forEach(r=>{const n=r&&normPropNo(r.no);if(n)used.add(n);}));
+    Object.entries(_sum.reg||{}).forEach(([id,r])=>{const n=r&&normPropNo(r.no);if(n&&String(id)!==String(exceptId))used.add(n);});
+  }
+  let max=0;used.forEach(k=>{if(k.startsWith(yy+'-'))max=Math.max(max,+k.slice(3)||0);});
+  const gaps=[];
+  /* 番号の抜け：集計表（Excel）も読めたときだけ数える。読めないときは中止で空けた番号だけ */
+  for(let i=1;i<=max;i++){const k=yy+'-'+String(i).padStart(4,'0');if(!used.has(k)&&(_sum||(led[k]&&led[k].free)))gaps.push(k);}
+  return {gaps,next:yy+'-'+String(max+1).padStart(4,'0')};
+}
+/* 次に出す番号：空いている番号の一番小さいもの、なければ使った番号の最大+1 */
 function suggestPropNo(exceptId){
-  const yy=_noYear(),led=state.propNos||{};
-  const onProp=new Set(state.properties.filter(p=>p.no&&p.id!==exceptId).map(p=>p.no));
-  const free=Object.keys(led).filter(k=>k.startsWith(yy+'-')&&led[k]&&led[k].free&&!onProp.has(k)).sort();
-  if(free.length)return free[0];
-  let max=0;
-  [...Object.keys(led).filter(k=>led[k]&&!led[k].free),...onProp].forEach(k=>{if(k.startsWith(yy+'-'))max=Math.max(max,+k.slice(3)||0);});
-  return yy+'-'+String(max+1).padStart(4,'0');
+  if(!_sum&&!_sumNoLoaded&&typeof _loadSum==='function'&&ME){_sumNoLoaded=true;_loadSum().then(()=>{renderNoHint();renderTable();},()=>{});}
+  const g=propNoGaps(exceptId);
+  return g.gaps[0]||g.next;
 }
 /* 入力した番号を確かめる。正しければ整えた番号（空欄は''）、だめならnull */
 function checkPropNo(v,propId){
@@ -2906,7 +2919,9 @@ function renderNoHint(){
   const sug=suggestPropNo(_editPropId);
   const ep=_editPropId!==null?state.properties.find(x=>x.id===_editPropId):null;
   if(ep&&ep.no&&cur===ep.no){el.innerHTML='';return;}
-  el.innerHTML=cur===sug?'空き番です':`空き番：<b>${esc(sug)}</b><button type="button" class="btn btn-gray" onclick="document.getElementById('f_no').value='${esc(sug)}';renderNoHint()">入れる</button>`;
+  const gaps=propNoGaps(_editPropId).gaps.filter(k=>k!==sug&&k!==cur);
+  el.innerHTML=(cur===sug?'空き番です':`空き番：<b>${esc(sug)}</b><button type="button" class="btn btn-gray" onclick="document.getElementById('f_no').value='${esc(sug)}';renderNoHint()">入れる</button>`)
+    +(gaps.length?`<div>ほかの空き番：${gaps.slice(0,8).map(esc).join('、')}${gaps.length>8?` ほか${gaps.length-8}件`:''}</div>`:'');
 }
 
 /* ===== 物件削除 ===== */
