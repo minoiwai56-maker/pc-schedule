@@ -380,12 +380,13 @@ body:not(.sum-editor) .sum-edit{display:none!important}
 .sum-det{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:1100;justify-content:flex-end}.sum-det-in{width:760px;max-width:96vw;height:100%;overflow-y:auto;background:#fff;padding:0 18px 18px;box-shadow:-10px 0 30px rgba(0,0,0,.2)}
 .sum-click{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.sum-click:hover{background:#dbe9ff!important}
 .sum-bar2{flex-basis:100%;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}.sum-grp{display:flex;align-items:center;gap:6px}.sum-gl{font-size:11px;font-weight:700;color:var(--tx3);margin-right:2px}.sum-sep{width:1px;align-self:stretch;background:#c6c6cc}
+.sum-mon th.sum-k{line-height:1.15;font-size:11px;padding:3px 2px;width:34px}.sum-mon td{padding:4px 4px}
 .sum-cmp{font-size:12px;margin-top:4px}.sum-pill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:10px;padding:0 8px;background:#eef0f4}
-.sum-charts{display:grid;grid-template-columns:330px 1.3fr 1fr;gap:14px;margin-top:14px;align-items:start}
+.sum-charts{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:14px;align-items:start}
 .sum-card{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fff}
 .sum-ch-h{display:flex;align-items:center;gap:12px;margin-bottom:4px;font-size:13px}
 .sum-lg{font-size:11.5px;color:var(--tx3);display:flex;align-items:center;gap:4px}.sum-lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-left:8px}
-.sum-grid{display:grid;grid-template-columns:1fr 310px;gap:14px;align-items:start}
+.sum-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
 .sum-scroll{overflow-x:auto}
 .sum-busy{position:fixed;inset:0;background:rgba(255,255,255,.7);z-index:3000;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
 .print-wait{position:fixed;inset:0;z-index:4000;background:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center}
@@ -4655,6 +4656,8 @@ async function exportSumExcel(){
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(det),'明細');
   XLSX.writeFile(wb,`PC集計表_${Y}年_${_nowStamp().replace(/\//g,'')}.xlsx`);
 }
+/* 列見出しの名前を2行に（岩井社長→岩井／社長、泉(悟)→泉／(悟)）して列を細くする */
+function _nm2(n){n=String(n||'');const m=n.match(/^(.+?)([（(].+[)）])$/);if(m)return esc(m[1])+'<br>'+esc(m[2]);if(/^岩井/.test(n)&&n.length>2)return '岩井<br>'+esc(n.slice(2));return esc(n);}
 function _sumBarPath(x,y,w,base){const r=Math.min(4,w/2,base-y);return `M${x.toFixed(1)},${base} V${(y+r).toFixed(1)} q0,-${r} ${r},-${r} h${(w-2*r).toFixed(1)} q${r},0 ${r},${r} V${base} Z`;}
 function _sumMonthChart(a,b,Y,nowM,CY){
   const W=640,H=230,L=30,T=12,B=26,ph=H-T-B,pw=W-L-6,mx=Math.max(5,Math.ceil(Math.max(...a,...b)/5)*5);let g='';
@@ -4740,15 +4743,15 @@ function renderSummary(){
     <div class="sum-kpi"><small>平均坪数（${per}）</small><b>${_f(cur.n?cur.t/cur.n:0,2)}</b><span>坪/棟</span><div class="sum-cmp">${hasPrev&&prv.n?`${CY}年 ${_f(prv.t/prv.n,2)}坪/棟　${pill(((cur.n?cur.t/cur.n:0)>=prv.t/prv.n?'▲ ':'▼ ')+_f(Math.abs((cur.n?cur.t/cur.n:0)-prv.t/prv.n),2)+'坪')}`:'比べる年のデータなし'}</div></div>
     <div class="sum-kpi"><small>これからの予定（予定表の着日待ち）</small><b>${wThis} / ${wNext}</b><span>棟</span><div class="sum-cmp">${tm}月の残り ${wThis}棟・${nm}月 ${wNext}棟　<span style="color:var(--tx3)">${ny===Y?CY:ny-1}年の${nm}月 ${prevNext}棟</span></div></div>
   </div>
-  <div>
-    <div class="sum-scroll"><table class="sum-tbl">
+  <div class="sum-grid">
+    <div class="sum-scroll"><table class="sum-tbl sum-mon">
       <thead><tr><th rowspan="2">月</th><th colspan="3">全体</th><th colspan="3">CAD評価坪数（坪）</th><th colspan="${cadNames.length}">プレカット担当（棟）</th>${sales.length?`<th colspan="${sales.length}">営業別（棟）</th>`:''}</tr>
-      <tr><th>棟数</th><th>坪数</th><th>坪/棟</th><th>安松入力</th><th>泉入力</th><th>安松%</th>${cadNames.map(c=>`<th class="sum-click" onclick="openSumDetail('cad','${esc(c)}')" title="${esc(c)}さんの詳細">${esc(c)}</th>`).join('')}${sales.map(n=>`<th class="sum-click" onclick="openSumDetail('sales','${esc(n)}')" title="${esc(n)}さんの詳細">${esc(n)}</th>`).join('')}</tr></thead>
+      <tr><th>棟数</th><th>坪数</th><th>坪/棟</th><th>安松入力</th><th>泉入力</th><th>安松%</th>${cadNames.map(c=>`<th class="sum-click sum-k" onclick="openSumDetail('cad','${esc(c)}')" title="${esc(c)}さんの詳細">${_nm2(c)}</th>`).join('')}${sales.map(n=>`<th class="sum-click sum-k" onclick="openSumDetail('sales','${esc(n)}')" title="${esc(n)}さんの詳細">${_nm2(n)}</th>`).join('')}</tr></thead>
       <tbody>${months}</tbody><tfoot>${row('合計',tot)}</tfoot></table></div>
-  </div>
-  <div class="sum-charts">
     <div><table class="sum-tbl"><thead><tr><th>主要工務店（${per}）</th><th>${CY}年</th><th>${Y}年</th><th>増減</th></tr></thead><tbody>${mkHTML}</tbody></table>
       <div style="font-size:11px;color:var(--tx3);margin-top:8px;line-height:1.6">${Y}年の棟数が多い順に12社。左の年は同じ期間の棟数です。月・営業・担当・工務店の名前を押すと、詳細が開きます。</div></div>
+  </div>
+  <div class="sum-charts">
     <div class="sum-card"><div class="sum-ch-h"><b>月別の棟数　${CY}年と比べる</b><span class="sum-lg"><i style="background:#f47230"></i>${CY}年<i style="background:#257de0"></i>${Y}年</span></div>${chM}</div>
     <div class="sum-card"><div class="sum-ch-h"><b>年別の棟数</b><span style="font-size:11px;color:var(--tx3)">${TODAY.getFullYear()}年は集計中</span></div>${chY}</div>
   </div>
