@@ -11,7 +11,7 @@
       ".write": "auth != null && root.child('users').child(auth.uid).exists()"
     },
     "summary": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('sum').exists()",
+      ".read": "auth != null && root.child('users').child(auth.uid).exists() && root.child('users').child(auth.uid).child('sum').val() !== 'none'",
       "excel": {
         ".write": "auth != null && root.child('users').child(auth.uid).child('sum').val() === 'edit'"
       },
@@ -25,7 +25,7 @@
       }
     },
     "summary_test": {
-      ".read": "auth != null && root.child('users').child(auth.uid).child('sum').exists()",
+      ".read": "auth != null && root.child('users').child(auth.uid).exists() && root.child('users').child(auth.uid).child('sum').val() !== 'none'",
       "excel": {
         ".write": "auth != null && root.child('users').child(auth.uid).child('sum').val() === 'edit'"
       },
