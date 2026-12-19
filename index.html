@@ -379,6 +379,7 @@ body:not(.sum-editor) .sum-edit{display:none!important}
 .sum-pace{border:1px solid #c9dcf7;background:#f2f7ff;border-radius:10px;padding:8px 14px;margin-bottom:10px;font-size:13px}.sum-pace b.big{font-size:16px}
 .sum-det{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:1100;justify-content:flex-end}.sum-det-in{width:760px;max-width:96vw;height:100%;overflow-y:auto;background:#fff;padding:0 18px 18px;box-shadow:-10px 0 30px rgba(0,0,0,.2)}
 .sum-click{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.sum-click:hover{background:#dbe9ff!important}
+.sum-bar2{flex-basis:100%;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}.sum-grp{display:flex;align-items:center;gap:6px}.sum-gl{font-size:11px;font-weight:700;color:var(--tx3);margin-right:2px}.sum-sep{width:1px;align-self:stretch;background:#c6c6cc}
 .sum-cmp{font-size:12px;margin-top:4px}.sum-pill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:10px;padding:0 8px;background:#eef0f4}
 .sum-charts{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:14px}
 .sum-card{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fff}
@@ -936,16 +937,21 @@ body.test-mode .app-header{background:#fff4e0}
       <select id="sumCmp" class="small-input" onchange="_sumCmpY=+this.value;renderSummary()" title="比べる年"></select>
       <span id="sumNote" style="font-size:11px;color:var(--tx3)"></span>
       <span style="flex:1"></span>
-      <span class="sum-edit" style="display:flex;gap:6px;align-items:center">
-        <label style="font-size:11px;color:var(--tx3)">Excelを使う期間：この日より前</label>
-        <input type="date" id="sumCutoff" class="small-input" onchange="saveSumCutoff(this.value)">
-        <button class="btn" onclick="document.getElementById('sumFile').click()">Excelを取り込む</button>
-        <input type="file" id="sumFile" accept=".xlsx,.xlsm,.xls" style="display:none" onchange="importSumExcel(event)">
-      </span>
-      <button class="btn sum-edit" onclick="openSumAlias()">工務店名をまとめる</button>
-      <button class="btn" onclick="printSumReport()">先月の報告を印刷</button>
-      <button class="btn" onclick="exportSumExcel()">Excelに書き出し</button>
       <button class="btn btn-gray" onclick="closeModal('sumModal')">✕ 閉じる</button>
+      <div class="sum-bar2">
+        <span class="sum-edit sum-grp"><span class="sum-gl">データ</span>
+          <label style="font-size:11px;color:var(--tx3)">Excelを使う期間：この日より前</label>
+          <input type="date" id="sumCutoff" class="small-input" onchange="saveSumCutoff(this.value)">
+          <button class="btn" onclick="document.getElementById('sumFile').click()">Excelを取り込む</button>
+          <input type="file" id="sumFile" accept=".xlsx,.xlsm,.xls" style="display:none" onchange="importSumExcel(event)">
+          <button class="btn" onclick="openSumAlias()">工務店名をまとめる</button>
+        </span>
+        <span class="sum-edit sum-sep"></span>
+        <span class="sum-grp"><span class="sum-gl">出力</span>
+          <button class="btn" onclick="printSumReport()">先月の報告を印刷</button>
+          <button class="btn" onclick="exportSumExcel()">Excelに書き出し</button>
+        </span>
+      </div>
     </div>
     <div id="sumAlias" style="display:none;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px;background:#fafafb"></div>
     <div id="sumBody"></div>
