@@ -2896,6 +2896,7 @@ function setPropNo(p,no){
   if(old&&old!==no){const e=state.propNos[old];if(!e||e.id===p.id)releasePropNo(old);}
   if(no){p.no=no;state.propNos[no]={id:p.id,name:p.name||''};}
   else delete p.no;
+  setTimeout(()=>{try{registerSummary();}catch(e){}},0); /* 集計表に登録済みの行の番号も直す */
 }
 function releasePropNo(no){if(no){state.propNos=state.propNos||{};state.propNos[no]={free:1};}}
 /* 新規・編集画面の「空き番」の案内 */
@@ -4416,9 +4417,18 @@ function registerSummary(){
     if(p.sumReg&&p.sumReg!==d&&(!d||d>=today)){ /* 登録の後で着日が先に延びた・消えた → 登録を取り消す */
       db.ref(SUM_PATH+'/reg/'+p.id).remove().catch(()=>{});delete p.sumReg;n++;return;
     }
-    if(!d||d>=today||p.sumReg===d)return;
+    if(p.sumReg&&p.sumReg===d){
+      /* 登録の後で物件番号を付けた・直した → 登録した行の番号も直す（p.sumRegNo に登録した番号を控える） */
+      if((p.no||'')!==(p.sumRegNo||'')){
+        db.ref(SUM_PATH+'/reg/'+p.id+'/no').set(p.no||null).then(()=>{},e=>console.warn('集計表の番号の更新に失敗',e));
+        if(_sum&&_sum.reg&&_sum.reg[p.id])_sum.reg[p.id].no=p.no||'';
+        if(p.no)p.sumRegNo=p.no;else delete p.sumRegNo;n++;
+      }
+      return;
+    }
+    if(!d||d>=today)return;
     db.ref(SUM_PATH+'/reg/'+p.id).set(_sumRowOf(p,d)).then(()=>{},e=>console.warn('集計表の登録に失敗',e));
-    p.sumReg=d;n++;
+    p.sumReg=d;if(p.no)p.sumRegNo=p.no;else delete p.sumRegNo;n++;
   });
   if(n)scheduleAutoSave();
 }
@@ -4462,7 +4472,9 @@ function _sumRows(Y){
   const regIds=new Set();
   Object.entries(_sum.reg).forEach(([id,r])=>{
     if(!r||!r.d||+r.d.slice(0,4)!==Y||r.d<cut)return;
-    regIds.add(id);rows.push(Object.assign({},r,{y:Y,m:+r.d.slice(5,7),id}));
+    regIds.add(id);
+    const p=state.properties.find(x=>String(x.id)===String(id)); /* 予定表に残っている物件は今の物件番号を出す */
+    rows.push(Object.assign({},r,{y:Y,m:+r.d.slice(5,7),id},p&&p.no?{no:p.no}:{}));
   });
   const today=isoDate(TODAY);
   state.properties.forEach(p=>{
