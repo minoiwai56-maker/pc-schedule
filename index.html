@@ -3606,14 +3606,42 @@ function printFactory(){
 }
 /* 一覧の印刷：予定表の印刷と同じく、この画面で window.print() を呼ぶ（プレビューも同じものが出る）
    印刷のあいだだけ、渡した内容以外を隠し、用紙をA4縦にする */
-/* 印刷プレビューの作成中に「作成中」とバーを出す（ブラウザが固まる間もバーは動く）。印刷画面を閉じたら消す */
+/* 印刷の準備中に「準備しています」とバーを出す（ブラウザが固まる間もバーは動く）。印刷画面が閉じたら消す。
+   GR Mail の中では window.print() が置き換えられていてすぐ戻り、PDF を作ったあと別アプリの印刷画面が開くまで数秒かかる。
+   そのときは、印刷画面が前に出る（この画面がフォーカスを失う）まで出しておく */
+let _pwEnd=null;
 function withPrintWait(fn){
+  if(_pwEnd)_pwEnd();
+  const external=!/\[native code\]/.test(Function.prototype.toString.call(window.print));
   let w=document.getElementById('printWait');
-  if(!w){w=document.createElement('div');w.id='printWait';w.className='print-wait no-print';w.innerHTML='<div>印刷プレビューを作成しています…<div class="pw-bar"><i></i></div><small>件数が多いと少し時間がかかります</small></div>';document.body.appendChild(w);}
+  if(!w){
+    w=document.createElement('div');w.id='printWait';w.className='print-wait no-print';w.setAttribute('role','status');
+    w.innerHTML='<div><span id="printWaitMsg"></span><div class="pw-bar"><i></i></div><small id="printWaitSub"></small></div>';
+    w.addEventListener('click',()=>{if(_pwEnd)_pwEnd();});
+    document.body.appendChild(w);
+  }
+  const say=(m,sub)=>{document.getElementById('printWaitMsg').textContent=m;document.getElementById('printWaitSub').textContent=sub;};
+  say('印刷の準備をしています…','件数が多いと少し時間がかかります');
   w.style.display='flex';
-  const hide=()=>{w.style.display='none';window.removeEventListener('afterprint',hide);};
-  window.addEventListener('afterprint',hide);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{try{fn();}catch(e){hide();throw e;}setTimeout(hide,1500);},30)));
+  let timer=null;
+  const later=ms=>{clearTimeout(timer);timer=setTimeout(end,ms);};
+  const onAfter=()=>{
+    if(!external){end();return;}
+    say('印刷の画面を開いています…','そのままお待ちください（クリックで閉じます）');
+    later(15000); /* 印刷画面が開いたことに気づけなかったときの保険 */
+  };
+  const onBlur=()=>later(500);
+  function end(){
+    clearTimeout(timer);w.style.display='none';_pwEnd=null;
+    window.removeEventListener('afterprint',onAfter);window.removeEventListener('blur',onBlur);
+  }
+  _pwEnd=end;
+  window.addEventListener('afterprint',onAfter);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{
+    if(external)window.addEventListener('blur',onBlur);
+    try{fn();}catch(e){end();throw e;}
+    if(_pwEnd===end)later(external?60000:1500);
+  },30)));
 }
 function printHTML(html){
   const doc=new DOMParser().parseFromString(html,'text/html');
