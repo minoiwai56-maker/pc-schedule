@@ -815,12 +815,14 @@ body.test-mode .app-header{background:#fff4e0}
     <div class="settings-section">
       <h3>運送業者マスタ</h3>
       <div id="carrierList"></div>
-      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,.8fr) auto;gap:4px;align-items:center;margin-top:6px">
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,.8fr) minmax(0,.8fr) auto;gap:4px;align-items:center;margin-top:6px">
         <input class="small-input" id="newCarrierName" placeholder="業者名（例：丸山運送）">
         <input class="small-input" id="newCarrierEmail" type="email" placeholder="メールアドレス">
         <input class="small-input" id="newCarrierContact" placeholder="担当者（例：小林様）">
+        <input class="small-input" id="newCarrierTel" type="tel" placeholder="電話番号">
         <button class="btn btn-blue" onclick="addCarrier()">＋</button>
       </div>
+      <div style="font-size:10px;color:#888;margin-top:4px">電話番号は社内用です。外注運送一覧の画面、便の記号にマウスを乗せたときの詳細、A4の配送詳細に出ます。業者あてのメールと配車表には載りません。</div>
       <div style="font-size:10px;color:#888;margin-top:4px">ここに登録した業者を、物件の「PC配送」「未加工材」で外注先として選べます。業者名を変えると、その業者を選んでいる物件も変わります。</div>
       <div style="font-size:11px;font-weight:600;margin:12px 0 4px;color:#333">メールの署名（外注運送の一覧をコピーするとき最後に付きます）</div>
       <textarea class="small-input" id="carrierSign" rows="4" style="width:100%;resize:vertical" placeholder="例：&#10;○○株式会社 プレカット課&#10;TEL 000-000-0000" onchange="saveCarrierSign()"></textarea>
@@ -3666,11 +3668,12 @@ function renderCarrierList(){
   const list=state.carriers||[];
   el.innerHTML=list.length?list.map((c,i)=>{
     const used=state.properties.filter(p=>carriersOf(p).includes(c.name)).length;
-    return `<div style="display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1.5fr) minmax(0,.8fr) auto;gap:4px;align-items:center;margin-bottom:4px">
+    return `<div style="display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1.3fr) minmax(0,.8fr) minmax(0,.8fr) auto;gap:4px;align-items:center;margin-bottom:4px">
       <input class="small-input" value="${esc(c.name)}" onchange="updateCarrier(${i},'name',this.value)" title="業者名">
       <input class="small-input" value="${esc(c.short||'')}" maxlength="2" placeholder="${esc(carrierShort(c.name))}" onchange="updateCarrier(${i},'short',this.value)" title="予定表のセルに出す略称（1文字。空欄なら業者名の1文字目）" style="text-align:center">
       <input class="small-input" type="email" value="${esc(c.email)}" placeholder="メールアドレス" onchange="updateCarrier(${i},'email',this.value)">
       <input class="small-input" value="${esc(c.contact)}" placeholder="担当者" onchange="updateCarrier(${i},'contact',this.value)">
+      <input class="small-input" type="tel" value="${esc(c.tel||'')}" placeholder="電話番号" onchange="updateCarrier(${i},'tel',this.value)" title="電話番号（社内用）">
       <button class="btn btn-red" style="padding:1px 7px;font-size:10px" onclick="removeCarrier(${i})" title="${used?used+'件の物件で使っています':''}">削除</button>
     </div>`;}).join(''):'<div style="font-size:11px;color:#aaa">登録なし</div>';
   const sg=document.getElementById('carrierSign');if(sg&&document.activeElement!==sg)sg.value=state.carrierSign||'';
@@ -3680,8 +3683,8 @@ function addCarrier(){
   if(!name){showToast('業者名を入力してください');return;}
   if(!state.carriers)state.carriers=[];
   if(state.carriers.some(c=>c.name===name)){showToast('同じ名前の業者があります');return;}
-  state.carriers.push({name,email:document.getElementById('newCarrierEmail').value.trim(),contact:document.getElementById('newCarrierContact').value.trim()});
-  ['newCarrierName','newCarrierEmail','newCarrierContact'].forEach(id=>document.getElementById(id).value='');
+  state.carriers.push({name,email:document.getElementById('newCarrierEmail').value.trim(),contact:document.getElementById('newCarrierContact').value.trim(),tel:document.getElementById('newCarrierTel').value.trim()});
+  ['newCarrierName','newCarrierEmail','newCarrierContact','newCarrierTel'].forEach(id=>document.getElementById(id).value='');
   renderCarrierList();renderTable();scheduleAutoSave();
 }
 function updateCarrier(i,field,val){
@@ -3868,7 +3871,7 @@ function renderCarrierModal(){
   _carrierShown={name:c.name,rows};
   const at=state.carrierSentAt&&state.carrierSentAt[_csKey(c.name)];
   document.getElementById('carrierMailHead').innerHTML=
-    `宛先：<b>${esc(c.email||'未登録（設定 → 運送業者で入力）')}</b>${c.contact?'（'+esc(c.contact)+'）':''}<br>件名：<b>${esc(carrierSubject(c,rows))}</b><br><span style="color:#888">前回コピー：${at?new Date(at).toLocaleString('ja-JP'):'まだありません（最初のコピーまでは「新規」「変更」は付きません）'}</span>`;
+    `宛先：<b>${esc(c.email||'未登録（設定 → 運送業者で入力）')}</b>${c.contact?'（'+esc(c.contact)+'）':''}${c.tel?'　電話：<b>'+esc(c.tel)+'</b>':''}<br>件名：<b>${esc(carrierSubject(c,rows))}</b><br><span style="color:#888">前回コピー：${at?new Date(at).toLocaleString('ja-JP'):'まだありません（最初のコピーまでは「新規」「変更」は付きません）'}</span>`;
   document.getElementById('carrierTableArea').innerHTML=buildCarrierTable(rows,false);
 }
 /* コピーできたら、今回の内容を次回の新規/変更/取消の基準にする */
@@ -4077,6 +4080,8 @@ function carrierShort(name){
   const c=(state.carriers||[]).find(x=>x.name===name);
   return (c&&c.short)||String(name).replace(/^(株式会社|有限会社|\(株\)|\(有\)|㈱|㈲)/,'').charAt(0)||'?';
 }
+/* 運送業者の電話番号（社内用。業者に渡すメール・配車表には載せない） */
+function carrierTel(name){const c=name&&(state.carriers||[]).find(x=>x.name===name);return (c&&c.tel)||'';}
 function tripFloorText(t){
   if(t.material==='raw')return '未加工';
   const fs=FLOORS.filter(f=>(t.floors||[]).includes(f));
@@ -4124,6 +4129,7 @@ function tripPopHTML(p,t){
   const rows=[
     ['日時',`${dd?(dd.getMonth()+1)+'/'+dd.getDate()+'('+_DOWJ[dd.getDay()]+')':''} ${_tdisp(t.time)||'時間未定'} 現場着`],
     ['運送',own?'自社便':t.carrier+'（外注）'],
+    carrierTel(t.carrier)?['業者電話',carrierTel(t.carrier)]:null,
     ['車両',t.vehicle||'—'],
     ['荷物',tripMaterialText(t)],
     ['備考',t.dropAt||'—'],
@@ -4295,7 +4301,7 @@ function _kvRows(list){return list.filter(x=>x&&x[1]).map(([k,v,cls])=>`<tr><th>
 function printDelivSheet(p){
   if(!p)return;
   const d=delivDetail(p),ts=tripsOf(p),mf=materialFloors(p);
-  const trips=ts.length?ts.map(t=>`<tr><td class="c big">${_circ(t.n)}</td><td>${_jdate(t.date)}</td><td class="big">${esc(_tdisp(t.time)||'未定')}</td><td>${esc(tripMaterialText(t))}</td><td><span class="mk ${t.carrier?'out':'own'}">${esc(carrierShort(t.carrier))}</span> ${esc(t.carrier||'自社')}</td><td>${esc(t.vehicle||'')}</td><td>${esc(t.dropAt||'')}</td><td class="c">${t.useCrane?'使用':''}</td><td>${esc(_tdisp(t.loadTime))}</td></tr>`).join(''):'<tr><td colspan="9" style="color:#888">便が入力されていません</td></tr>';
+  const trips=ts.length?ts.map(t=>`<tr><td class="c big">${_circ(t.n)}</td><td>${_jdate(t.date)}</td><td class="big">${esc(_tdisp(t.time)||'未定')}</td><td>${esc(tripMaterialText(t))}</td><td><span class="mk ${t.carrier?'out':'own'}">${esc(carrierShort(t.carrier))}</span> ${esc(t.carrier||'自社')}${carrierTel(t.carrier)?`<div style="font-size:9pt;white-space:nowrap">TEL ${esc(carrierTel(t.carrier))}</div>`:''}</td><td>${esc(t.vehicle||'')}</td><td>${esc(t.dropAt||'')}</td><td class="c">${t.useCrane?'使用':''}</td><td>${esc(_tdisp(t.loadTime))}</td></tr>`).join(''):'<tr><td colspan="9" style="color:#888">便が入力されていません</td></tr>';
   printHTML(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>配送詳細 ${esc(p.name||'')}</title><style>${_A4CSS}</style></head><body>
   <div class="top"><h1>配送詳細</h1><small>出力日 ${_nowStamp()}　PC担当 ${esc(p.pc||'')}　営業 ${esc(p.sales||'')}</small></div>
   <div style="display:flex;gap:14px;align-items:flex-start"><table class="kv" style="flex:1;width:auto">${_kvRows([['物件番号',p.no||''],['現場名',p.name||'','big'],['工務店',(p.makerName||'')+(p.makerStaff?'（'+p.makerStaff+'）':'')],['規模',[fmtTsubo(p.tsubo),p.floors].filter(Boolean).join(' / ')],['現場住所',p.address||''],['現場連絡先',d.siteContact||''],['PC工場',p.pcFactory||''],['PC着日',pcDatesOf(p).map(_jdate).join('、')]])}</table>
