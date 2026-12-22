@@ -220,6 +220,13 @@ tr.r-sub>td{height:20px}
 .staff-tag button{background:none;border:none;cursor:pointer;color:var(--redtx);font-size:11px;padding:0;line-height:1}
 .small-input{border:1px solid var(--inpl);border-radius:6px;padding:4px 7px;font-size:12px;font-family:inherit;outline:none;color:var(--tx);background:var(--inp)}
 .small-input:focus{border-color:var(--acc)}
+.mt-bar{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;font-size:12px;color:var(--tx2)}
+.mt-bar select{border:1px solid var(--inpl);border-radius:4px;padding:4px 8px;font-size:12px;font-family:inherit;max-width:260px;color:var(--tx);background:var(--inp)}
+.mt-pre{border:1px dashed var(--line);border-radius:6px;padding:8px 10px;margin:8px 0;font-size:12px;line-height:1.6;color:var(--tx);overflow-wrap:anywhere}
+.mt-pre:empty{display:none}
+.mt-pre p:last-child{margin-bottom:0!important}
+.mt-ins{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:var(--tx2)}
+.mt-ins .btn{height:22px;font-size:11px;padding:0 8px;margin-right:4px}
 .notice{font-size:11px;color:var(--tx3);background:var(--panel);border-radius:6px;padding:6px 10px;margin-top:6px}
 
 /* ===== 配送詳細・便の記号 ===== */
@@ -822,7 +829,7 @@ body.test-mode .app-header{background:#fff4e0}
         <button class="btn btn-blue" onclick="addCarrier()">＋</button>
       </div>
       <div style="font-size:10px;color:#888;margin-top:4px">ここに登録した業者を、物件の「PC配送」「未加工材」で外注先として選べます。業者名を変えると、その業者を選んでいる物件も変わります。</div>
-      <div style="font-size:11px;font-weight:600;margin:12px 0 4px;color:#333">メールの署名（外注運送の一覧をコピーするとき最後に付きます）</div>
+      <div style="font-size:11px;font-weight:600;margin:12px 0 4px;color:#333">メールの署名（外注運送・PC工場の一覧をコピーするとき、文面の最後に付きます）</div>
       <textarea class="small-input" id="carrierSign" rows="4" style="width:100%;resize:vertical" placeholder="例：&#10;○○株式会社 プレカット課&#10;TEL 000-000-0000" onchange="saveCarrierSign()"></textarea>
     </div>
     <div class="settings-section">
@@ -903,7 +910,15 @@ body.test-mode .app-header{background:#fff4e0}
       <button class="btn" onclick="closeModal('factoryModal');openCarrierModal()" style="margin-left:auto">外注運送一覧へ</button>
       <span id="htmlCopiedMsg" style="font-size:11px;color:#27ae60;display:none">コピーしました！</span>
     </div>
+    <div class="mt-bar">
+      <span>メールの文面</span>
+      <select id="factoryTpl" onchange="selectMailTpl('factory',this.value)" title="この宛先で使う文面（宛先ごとに覚えます）"></select>
+      <button class="btn" id="factoryTplEdit" onclick="openMailTpl('factory')">文面を編集</button>
+      <button class="btn" onclick="openMailTpl('factory',true)">＋ 新しい文面</button>
+    </div>
+    <div id="factoryMailTop" class="mt-pre"></div>
     <div id="factoryTableArea"></div>
+    <div id="factoryMailBottom" class="mt-pre"></div>
     <div class="modal-footer"><button class="btn btn-gray" onclick="closeModal('factoryModal')">✕ 閉じる</button></div>
   </div>
 </div>
@@ -923,9 +938,35 @@ body.test-mode .app-header{background:#fff4e0}
       <span id="carrierCopiedMsg" style="font-size:11px;color:#27ae60;display:none">コピーしました！</span>
     </div>
     <div id="carrierMailHead" style="font-size:12px;color:#555;margin-bottom:10px"></div>
+    <div class="mt-bar">
+      <span>メールの文面</span>
+      <select id="carrierTpl" onchange="selectMailTpl('carrier',this.value)" title="この宛先で使う文面（宛先ごとに覚えます）"></select>
+      <button class="btn" id="carrierTplEdit" onclick="openMailTpl('carrier')">文面を編集</button>
+      <button class="btn" onclick="openMailTpl('carrier',true)">＋ 新しい文面</button>
+    </div>
+    <div id="carrierMailTop" class="mt-pre"></div>
     <div id="carrierTableArea"></div>
+    <div id="carrierMailBottom" class="mt-pre"></div>
     <div style="font-size:11px;color:#888;margin-top:8px">黒字はこの業者に頼む搬入、灰色は参考（土台敷き・上棟・自社で運ぶ分）です。コピーしたメール本文には頼む搬入だけが入ります。「新規」「変更」「取消」は、この業者の一覧を前回コピーした時点と比べて自動で付きます。</div>
     <div class="modal-footer"><button class="btn btn-gray" onclick="closeModal('carrierModal')">✕ 閉じる</button></div>
+  </div>
+</div>
+
+<!-- メールの文面の登録・編集 -->
+<div class="modal-overlay" id="mailTplModal" style="display:none;z-index:1100">
+  <div class="modal" style="width:640px">
+    <h2 id="mt_title">メールの文面</h2>
+    <div class="form-group"><label>文面の名前</label><input type="text" id="mt_name" maxlength="30" placeholder="例：年末のごあいさつ入り"></div>
+    <div class="form-group" style="margin-top:12px"><label>一覧表の前に入れる文</label><textarea class="small-input" id="mt_head" rows="6" style="width:100%;resize:vertical" oninput="renderMailTplPreview()" onfocus="_mtFocus=this"></textarea></div>
+    <div class="form-group" style="margin-top:12px"><label>一覧表の後に入れる文</label><textarea class="small-input" id="mt_foot" rows="4" style="width:100%;resize:vertical" oninput="renderMailTplPreview()" onfocus="_mtFocus=this"></textarea></div>
+    <div class="mt-ins"><span>宛先に合わせて変わる言葉を入れる：</span><span id="mt_words"></span></div>
+    <div style="font-size:11.5px;font-weight:600;color:var(--tx2);margin:14px 0 4px">できあがり</div>
+    <div class="mt-pre" id="mt_preview" style="display:block"></div>
+    <div class="modal-footer">
+      <button class="btn" id="mt_del" onclick="deleteMailTpl()" style="margin-right:auto"></button>
+      <button class="btn btn-gray" onclick="closeModal('mailTplModal')">キャンセル</button>
+      <button class="btn btn-green" onclick="saveMailTpl()">保存</button>
+    </div>
   </div>
 </div>
 
@@ -1119,7 +1160,7 @@ let _localRev=0,_ackRev=0,_inflight=0,_synced=false;
 function _hasUnsaved(){return _localRev!==_ackRev||_inflight>0}
 
 /* Firebaseは空のリスト・空のオブジェクトを保存しないため、受信時に無い項目は空で補う */
-const SYNC_EMPTY_DEFAULTS={properties:[],cellTexts:{},rentalTexts:{},holidays:[],makers:[],salesStaff:[],pcStaff:[],pcFactories:[],factoryHolidays:[],factoryHolShow:[],carriers:[],staffPhones:{},propNos:{}};
+const SYNC_EMPTY_DEFAULTS={properties:[],cellTexts:{},rentalTexts:{},holidays:[],makers:[],salesStaff:[],pcStaff:[],pcFactories:[],factoryHolidays:[],factoryHolShow:[],carriers:[],staffPhones:{},propNos:{},mailTpls:{},mailTplSel:{}};
 
 /* ===== 同期：2人が同時に保存しても上書きで消えないよう、項目ごとにマージして保存 =====
    _base : 最後にサーバーと一致していたデータ（ここからの差分を「手元の変更」とみなす） */
@@ -1187,7 +1228,7 @@ function mergeData(b,l,r){
   new Set([...Object.keys(b),...Object.keys(l),...Object.keys(r)]).forEach(k=>{
     let v;
     if(k==='properties')v=_mergeProps(b[k],l[k],r[k]);
-    else if(k==='cellTexts'||k==='rentalTexts'||k==='factorySent'||k==='carrierSent'||k==='carrierSentAt'||k==='propNos')v=_mergeMap(b[k],l[k],r[k]);
+    else if(k==='cellTexts'||k==='rentalTexts'||k==='factorySent'||k==='carrierSent'||k==='carrierSentAt'||k==='propNos'||k==='mailTpls'||k==='mailTplSel')v=_mergeMap(b[k],l[k],r[k]);
     else v=_eq(l[k],b[k])?r[k]:l[k];
     if(v!==undefined)out[k]=v;
   });
@@ -3463,6 +3504,7 @@ function renderFactoryModal(){
   }
   _factoryShown=[].concat(...groups.map(g=>g.props.map(p=>p.id)));
   area.innerHTML=groups.map(g=>buildFactoryTable(g)).join('');
+  renderMailTplBar('factory');
 }
 
 function buildFactoryTable(g){
@@ -3554,8 +3596,11 @@ function copyFactoryHTML(){
   clone.querySelectorAll('td,th').forEach(el=>{
     el.style.padding='3px 6px';
   });
-  const html='<meta charset="UTF-8">'+clone.innerHTML;
-  const text=Array.from(clone.querySelectorAll('tr')).map(tr=>Array.from(tr.children).map(td=>td.textContent.replace(/\s+/g,' ').trim()).join('\t')).join('\n');
+  const m=mailParts('factory',currentMailTpl('factory'));
+  const html='<meta charset="UTF-8">'+(m.top||m.bottom?`<div style="${_MAIL_WRAP}">${m.top}${clone.innerHTML}${m.bottom}</div>`:clone.innerHTML);
+  const plain=h=>{const d=document.createElement('div');d.innerHTML=h.replace(/<br>/g,'\n').replace(/<\/p>\s*/g,'\n\n');return d.textContent.trim();};
+  const table=Array.from(clone.querySelectorAll('tr')).map(tr=>Array.from(tr.children).map(td=>td.textContent.replace(/\s+/g,' ').trim()).join('\t')).join('\n');
+  const text=[plain(m.top),table,plain(m.bottom)].filter(Boolean).join('\n\n');
   const done=()=>{
     msg.style.display='inline';
     setTimeout(()=>msg.style.display='none',2500);
@@ -3572,13 +3617,14 @@ function copyFactoryHTML(){
   if(navigator.clipboard&&window.ClipboardItem){
     navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})])
       .then(done)
-      .catch(()=>{if(fallbackCopy(area,msg))markFactorySent();});
+      .catch(()=>{if(fallbackCopy(html,msg))markFactorySent();});
   } else {
-    if(fallbackCopy(area,msg))markFactorySent();
+    if(fallbackCopy(html,msg))markFactorySent();
   }
 }
-function fallbackCopy(area,msg){
+function fallbackCopy(html,msg){
   /* フォールバック: 選択してexecCommand */
+  const area=document.createElement('div');area.innerHTML=html;document.body.appendChild(area);
   const sel=window.getSelection();
   const range=document.createRange();
   range.selectNodeContents(area);
@@ -3590,9 +3636,9 @@ function fallbackCopy(area,msg){
     setTimeout(()=>msg.style.display='none',2500);
   }catch(e){
     showToast('コピーに失敗しました。手動でコピーしてください。');
-    sel.removeAllRanges();return false;
+    sel.removeAllRanges();area.remove();return false;
   }
-  sel.removeAllRanges();
+  sel.removeAllRanges();area.remove();
   return true;
 }
 
@@ -3668,6 +3714,7 @@ function updateCarrier(i,field,val){
     const ok=_csKey(old),nk=_csKey(val);
     if(state.carrierSent&&state.carrierSent[ok]){state.carrierSent[nk]=state.carrierSent[ok];delete state.carrierSent[ok];}
     if(state.carrierSentAt&&state.carrierSentAt[ok]){state.carrierSentAt[nk]=state.carrierSentAt[ok];delete state.carrierSentAt[ok];}
+    if(state.mailTplSel&&state.mailTplSel[ok]){state.mailTplSel[nk]=state.mailTplSel[ok];delete state.mailTplSel[ok];}
   }
   c[field]=val;
   renderCarrierList();renderTable();scheduleAutoSave();
@@ -3820,19 +3867,126 @@ function buildCarrierTable(rows,forMail){
   });
   return h+'</tbody></table>';
 }
+/* 日付の並びを「1月・2月」にする */
+function _monthsText(dates){
+  return [...new Set(dates.map(toDate).filter(Boolean).sort((a,b)=>a-b).map(d=>(d.getMonth()+1)+'月'))].join('・');
+}
 function carrierSubject(c,rows){
   const live=rows.filter(r=>!r.cancel);
-  const ms=[...new Set(live.flatMap(r=>r.cj.jobs.map(j=>toDate(j.date))).filter(Boolean).sort((a,b)=>a-b).map(d=>(d.getMonth()+1)+'月'))];
-  return `【搬入予定】${c.name}様 ${ms.length?ms.join('・')+'分 ':''}${live.length}件（${TODAY.getMonth()+1}/${TODAY.getDate()}更新）`;
+  const ms=_monthsText(live.flatMap(r=>r.cj.jobs.map(j=>j.date)));
+  return `【搬入予定】${c.name}様 ${ms?ms+'分 ':''}${live.length}件（${TODAY.getMonth()+1}/${TODAY.getDate()}更新）`;
+}
+/* ===== メールの文面（外注運送・PC工場） =====
+   state.mailTpls   : {文面ID:{k:'carrier'|'factory',name,head,foot}}。「標準」は登録がなくても使え、書き換えたときだけ保存する
+   state.mailTplSel : {宛先キー:文面ID}。宛先ごとに最後に選んだ文面（'none'=表だけ） */
+const MAIL_TPL_STD={
+  carrier:{name:'標準',head:'{宛名}\n\nいつもお世話になっております。\n下記の現場の搬入をお願いいたします。「新規」「変更」「取消」の印がある物件は、前回のご連絡から追加・変更・取り消しになったものです。',foot:'ご不明な点がございましたらご連絡ください。\nよろしくお願いいたします。'},
+  factory:{name:'標準',head:'{宛名}\n\nいつもお世話になっております。\n下記の物件の搬入予定をお送りいたします。「新規」「変更」の印がある物件は、前回のご連絡から追加・変更になったものです。',foot:'ご不明な点がございましたらご連絡ください。\nよろしくお願いいたします。'}
+};
+const MAIL_TPL_WORDS=['宛名','会社名','件数','月'];
+function mailTplList(kind){
+  const m=state.mailTpls||{},std='std_'+kind;
+  return [{id:std,...MAIL_TPL_STD[kind],...(m[std]||{})},
+    ...Object.keys(m).filter(id=>id!==std&&m[id]&&m[id].k===kind).sort().map(id=>({id,...m[id]}))];
+}
+function _mailTplKey(kind){return kind==='carrier'?_csKey(_carrier().name):'f_'+_csKey(document.getElementById('factoryFilter').value).slice(2);}
+/* 今の宛先で使う文面（null=表だけ） */
+function currentMailTpl(kind){
+  const id=(state.mailTplSel||{})[_mailTplKey(kind)];
+  if(id==='none')return null;
+  const l=mailTplList(kind);
+  return l.find(t=>t.id===id)||l[0];
+}
+/* {宛名} などに入れる中身 */
+function mailTplVars(kind){
+  if(kind==='carrier'){
+    const c=_carrier(),live=(_carrierShown&&_carrierShown.name===c.name?_carrierShown.rows:carrierRows(c.name)).filter(r=>!r.cancel);
+    return {宛名:c.name+'　'+(c.contact||'ご担当者様'),会社名:c.name,件数:String(live.length),月:_monthsText(live.flatMap(r=>r.cj.jobs.map(j=>j.date)))};
+  }
+  const f=document.getElementById('factoryFilter').value,name=f==='__unset__'?'':f,ids=new Set(_factoryShown||[]);
+  const ps=state.properties.filter(p=>ids.has(p.id));
+  return {宛名:(name?name+'　':'')+'ご担当者様',会社名:name,件数:String(ps.length),月:_monthsText(ps.flatMap(p=>pcDatesOf(p)))};
+}
+/* 文面をHTMLにする（空行で段落を分ける。全角の｛ ｝でも置き換える） */
+function mailTextHTML(text,vars,margin){
+  const t=String(text||'').replace(/\r/g,'').replace(/[{｛]\s*([^{}｛｝\n]+?)\s*[}｝]/g,(m,k)=>Object.prototype.hasOwnProperty.call(vars,k)?vars[k]:m).trim();
+  return t?t.split('\n\n').map(x=>`<p style="margin:${margin}">${esc(x).replace(/\n/g,'<br>')}</p>`).join('\n'):'';
+}
+function mailParts(kind,tpl){
+  if(!tpl)return {top:'',bottom:''};
+  const v=mailTplVars(kind);
+  return {top:mailTextHTML(tpl.head,v,'0 0 10px'),bottom:mailTextHTML(tpl.foot,v,'10px 0 0')+mailTextHTML(state.carrierSign,{},'12px 0 0')};
+}
+const _MAIL_WRAP=`font-family:Meiryo,'Yu Gothic UI',sans-serif;font-size:13px;color:#222`;
+/* 一覧画面の文面の選択欄と、表の前後の文 */
+function renderMailTplBar(kind){
+  const cur=currentMailTpl(kind),m=mailParts(kind,cur);
+  const sel=document.getElementById(kind+'Tpl');
+  sel.innerHTML=mailTplList(kind).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')+'<option value="none">文面なし（表だけ）</option>';
+  sel.value=cur?cur.id:'none';
+  document.getElementById(kind+'TplEdit').disabled=!cur;
+  document.getElementById(kind+'MailTop').innerHTML=m.top;
+  document.getElementById(kind+'MailBottom').innerHTML=m.bottom;
+}
+function _saveQuiet(){_quietUndo=true;scheduleAutoSave();_quietUndo=false;}
+function selectMailTpl(kind,id){
+  if(!state.mailTplSel)state.mailTplSel={};
+  state.mailTplSel[_mailTplKey(kind)]=id;
+  _saveQuiet();renderMailTplBar(kind);
+}
+let _mt=null,_mtFocus=null;
+function openMailTpl(kind,isNew){
+  const cur=currentMailTpl(kind);
+  if(!isNew&&!cur)return;
+  const base=cur||mailTplList(kind)[0];
+  _mt={kind,id:isNew?null:cur.id};
+  document.getElementById('mt_title').textContent=(kind==='carrier'?'外注運送':'PC工場')+'のメールの文面'+(isNew?'：新しく登録':'を編集');
+  document.getElementById('mt_name').value=isNew?'':base.name;
+  document.getElementById('mt_head').value=base.head||'';
+  document.getElementById('mt_foot').value=base.foot||'';
+  document.getElementById('mt_words').innerHTML=MAIL_TPL_WORDS.map(w=>`<button type="button" class="btn" onclick="insertMailWord('${w}')">{${w}}</button>`).join('');
+  const del=document.getElementById('mt_del'),std=_mt.id==='std_'+kind;
+  del.style.display=isNew||(std&&!(state.mailTpls||{})[_mt.id])?'none':'';
+  del.textContent=std?'最初の文面に戻す':'この文面を削除';
+  _mtFocus=document.getElementById('mt_head');
+  renderMailTplPreview();
+  document.getElementById('mailTplModal').style.display='flex';
+  document.getElementById(isNew?'mt_name':'mt_head').focus();
+}
+function insertMailWord(w){
+  const el=_mtFocus||document.getElementById('mt_head');
+  el.setRangeText('{'+w+'}',el.selectionStart,el.selectionEnd,'end');
+  el.focus();renderMailTplPreview();
+}
+function renderMailTplPreview(){
+  const m=mailParts(_mt.kind,{head:document.getElementById('mt_head').value,foot:document.getElementById('mt_foot').value});
+  document.getElementById('mt_preview').innerHTML=m.top+'<div style="background:#f4f6f8;color:#888;text-align:center;padding:8px;border:1px solid #ddd">一覧表</div>'+m.bottom;
+}
+function saveMailTpl(){
+  const name=document.getElementById('mt_name').value.trim();
+  if(!name){showToast('文面の名前を入れてください');document.getElementById('mt_name').focus();return;}
+  const {kind}=_mt,id=_mt.id||'t'+Date.now();
+  if(mailTplList(kind).some(t=>t.id!==id&&t.name===name)){showToast('同じ名前の文面があります');return;}
+  if(!state.mailTpls)state.mailTpls={};
+  state.mailTpls[id]={k:kind,name,head:document.getElementById('mt_head').value,foot:document.getElementById('mt_foot').value};
+  closeModal('mailTplModal');
+  selectMailTpl(kind,id);
+  showToast('文面を保存しました');
+}
+function deleteMailTpl(){
+  const {kind,id}=_mt,std=id==='std_'+kind;
+  if(!confirm(std?'標準の文面を、最初の内容に戻しますか？':'この文面を削除しますか？\nこの文面を使っている宛先は「標準」に戻ります。'))return;
+  if(state.mailTpls)delete state.mailTpls[id];
+  Object.keys(state.mailTplSel||{}).forEach(k=>{if(state.mailTplSel[k]===id)delete state.mailTplSel[k];});
+  closeModal('mailTplModal');
+  _saveQuiet();renderMailTplBar(kind);
 }
 function carrierMailHTML(c,rows){
-  const sign=String(state.carrierSign||'').trim();
-  const nl=t=>esc(t).replace(/\n/g,'<br>');
-  return `<div style="font-family:Meiryo,'Yu Gothic UI',sans-serif;font-size:13px;color:#222">
-<p style="margin:0 0 10px">${esc(c.name)}${c.contact?'　'+esc(c.contact):'　ご担当者様'}</p>
-<p style="margin:0 0 10px">いつもお世話になっております。<br>下記の現場の搬入をお願いいたします。「新規」「変更」「取消」の印がある物件は、前回のご連絡から追加・変更・取り消しになったものです。</p>
+  const m=mailParts('carrier',currentMailTpl('carrier'));
+  return `<div style="${_MAIL_WRAP}">
+${m.top}
 ${buildCarrierTable(rows,true)}
-<p style="margin:10px 0 0">ご不明な点がございましたらご連絡ください。<br>よろしくお願いいたします。</p>${sign?`<p style="margin:12px 0 0">${nl(sign)}</p>`:''}</div>`;
+${m.bottom}</div>`;
 }
 function renderCarrierModal(){
   const c=_carrier();
@@ -3842,6 +3996,7 @@ function renderCarrierModal(){
   document.getElementById('carrierMailHead').innerHTML=
     `宛先：<b>${esc(c.email||'未登録（設定 → 運送業者で入力）')}</b>${c.contact?'（'+esc(c.contact)+'）':''}<br>件名：<b>${esc(carrierSubject(c,rows))}</b><br><span style="color:#888">前回コピー：${at?new Date(at).toLocaleString('ja-JP'):'まだありません（最初のコピーまでは「新規」「変更」は付きません）'}</span>`;
   document.getElementById('carrierTableArea').innerHTML=buildCarrierTable(rows,false);
+  renderMailTplBar('carrier');
 }
 /* コピーできたら、今回の内容を次回の新規/変更/取消の基準にする */
 function markCarrierSent(){
