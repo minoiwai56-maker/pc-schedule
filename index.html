@@ -122,6 +122,10 @@ tr.r-sub>td{height:20px}
 .prop-name.pn-fit{flex:0 1 auto;max-width:62%}
 .prop-size-line{display:flex;align-items:baseline;gap:8px;min-width:0;font-size:11px;color:var(--tx2);white-space:nowrap}
 .prop-size-line .pm-size{font-size:11px;color:var(--tx2)}
+.prop-no{flex:none;font-size:10.5px;font-weight:600;color:#3a3a3c;background:#eef0f3;border-radius:3px;padding:0 4px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.prop-no.none{background:none;color:#bbb;font-weight:400;border:1px dashed #ccc}
+.pno-hint{font-size:11px;color:var(--tx3);margin-top:3px}
+.pno-hint button{font-size:11px;padding:0 6px;margin-left:4px}
 .prop-addr{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--tx3)}
 .prop-deliv{display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--tx3);white-space:nowrap;min-width:0}
 .dv-item{display:inline-flex;align-items:center;gap:3px;min-width:0}
@@ -216,6 +220,13 @@ tr.r-sub>td{height:20px}
 .staff-tag button{background:none;border:none;cursor:pointer;color:var(--redtx);font-size:11px;padding:0;line-height:1}
 .small-input{border:1px solid var(--inpl);border-radius:6px;padding:4px 7px;font-size:12px;font-family:inherit;outline:none;color:var(--tx);background:var(--inp)}
 .small-input:focus{border-color:var(--acc)}
+.mt-bar{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;font-size:12px;color:var(--tx2)}
+.mt-bar select{border:1px solid var(--inpl);border-radius:4px;padding:4px 8px;font-size:12px;font-family:inherit;max-width:260px;color:var(--tx);background:var(--inp)}
+.mt-pre{border:1px dashed var(--line);border-radius:6px;padding:8px 10px;margin:8px 0;font-size:12px;line-height:1.6;color:var(--tx);overflow-wrap:anywhere}
+.mt-pre:empty{display:none}
+.mt-pre p:last-child{margin-bottom:0!important}
+.mt-ins{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:var(--tx2)}
+.mt-ins .btn{height:22px;font-size:11px;padding:0 8px;margin-right:4px}
 .notice{font-size:11px;color:var(--tx3);background:var(--panel);border-radius:6px;padding:6px 10px;margin-top:6px}
 
 /* ===== 配送詳細・便の記号 ===== */
@@ -250,7 +261,7 @@ tr.r-sub>td{height:20px}
 .dv-tbl th{font-size:11px;color:var(--tx3);font-weight:600;text-align:left;padding:4px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
 .dv-tbl td{padding:4px 4px;border-bottom:1px solid var(--grid);vertical-align:middle}
 .dv-tbl input[type=text],.dv-tbl input[type=date],.dv-tbl input[type=time],.dv-tbl select{border:1px solid var(--inpl);border-radius:5px;padding:4px 5px;font:inherit;font-size:12px;background:var(--inp);color:var(--tx);width:100%}
-.dv-tbl .t-date{min-width:128px;width:128px}.dv-tbl .t-pcpick{width:auto;min-width:0;margin-left:3px;padding:4px 2px}.dv-tbl .t-time,.dv-tbl .t-load{min-width:86px}.dv-tbl .t-mat{min-width:108px}.dv-tbl .t-car{min-width:110px}.dv-tbl .t-veh{min-width:96px}.dv-tbl .t-drop{min-width:120px}
+.dv-tbl input.t-date{min-width:120px;width:120px}.dv-tbl select.t-pcpick{width:auto;min-width:0;margin-left:3px;padding:4px 2px}.dv-tbl .t-time,.dv-tbl .t-load{min-width:86px}.dv-tbl .t-mat{min-width:108px}.dv-tbl .t-car{min-width:110px}.dv-tbl .t-veh{min-width:96px}.dv-tbl .t-drop{min-width:120px}
 .dv-tbl .t-fl{white-space:nowrap}.dv-tbl .t-fl label{display:inline-flex;align-items:center;gap:2px;margin-right:6px;font-size:11.5px;cursor:pointer}
 .dv-tbl .dv-no{font-weight:800;font-size:14px;text-align:center;width:26px}
 .dv-del{padding:0 8px!important;height:24px!important}
@@ -308,6 +319,7 @@ tr.r-sub>td{height:20px}
   .pc-arrival{font-size:14px}
   .prop-staff,.prop-note{font-size:9.5px;color:#333}
   .prop-size-line,.prop-addr,.prop-deliv{font-size:9.5px;color:#333}
+  .prop-no{background:none;padding:0;font-size:9.5px;color:#000}
   .dv-pill{font-size:9.5px;line-height:13px}
   .dv-cnote{display:none}
   .prop-info-cell .prop-dates{gap:5px}
@@ -362,7 +374,7 @@ body:not(.sum-editor) .sum-edit{display:none!important}
 .sum-kpi{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fff}
 .sum-kpi small{display:block;font-size:11px;color:var(--tx3)}.sum-kpi b{font-size:22px;font-variant-numeric:tabular-nums}.sum-kpi span{font-size:11px;color:var(--tx3);margin-left:4px}
 .sum-tbl{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
-.sum-tbl th,.sum-tbl td{border:1px solid #d6d6db;padding:4px 6px;white-space:nowrap}
+.sum-tbl th,.sum-tbl td{border:1px solid #d6d6db;padding:4px 5px;white-space:nowrap}
 .sum-tbl th{background:#ececf0;font-weight:700;text-align:center}
 .sum-tbl td.n{text-align:right}.sum-tbl td.z{color:#b0b0b5}
 .sum-tbl tfoot td{background:#f4f4f6;font-weight:700}
@@ -371,7 +383,17 @@ body:not(.sum-editor) .sum-edit{display:none!important}
 .sum-bar{display:inline-block;height:8px;border-radius:2px;background:#5b8def;vertical-align:middle;margin-right:5px}
 .sum-src{display:inline-block;font-size:10px;padding:0 5px;border-radius:3px;border:1px solid #c6c6cc;color:var(--tx3)}
 .sum-src.app{border-color:#5b8def;color:#1f5fd6}
-.sum-grid{display:grid;grid-template-columns:1fr 340px;gap:14px;align-items:start}
+.sum-pace{border:1px solid #c9dcf7;background:#f2f7ff;border-radius:10px;padding:8px 14px;margin-bottom:10px;font-size:13px}.sum-pace b.big{font-size:16px}
+.sum-det{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:1100;justify-content:flex-end}.sum-det-in{width:760px;max-width:96vw;height:100%;overflow-y:auto;background:#fff;padding:0 18px 18px;box-shadow:-10px 0 30px rgba(0,0,0,.2)}
+.sum-click{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.sum-click:hover{background:#dbe9ff!important}
+.sum-bar2{flex-basis:100%;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}.sum-grp{display:flex;align-items:center;gap:6px}.sum-gl{font-size:11px;font-weight:700;color:var(--tx3);margin-right:2px}.sum-sep{width:1px;align-self:stretch;background:#c6c6cc}
+.sum-mon th.sum-k{line-height:1.15;font-size:11px;padding:3px 2px;width:34px}.sum-mon td{padding:4px 4px}
+.sum-cmp{font-size:12px;margin-top:4px}.sum-pill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:10px;padding:0 8px;background:#eef0f4}
+.sum-charts{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:14px;align-items:start}
+.sum-card{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fff}
+.sum-ch-h{display:flex;align-items:center;gap:12px;margin-bottom:4px;font-size:13px}
+.sum-lg{font-size:11.5px;color:var(--tx3);display:flex;align-items:center;gap:4px}.sum-lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-left:8px}
+.sum-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
 .sum-scroll{overflow-x:auto}
 .sum-busy{position:fixed;inset:0;background:rgba(255,255,255,.7);z-index:3000;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
 .print-wait{position:fixed;inset:0;z-index:4000;background:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center}
@@ -459,6 +481,8 @@ body.test-mode .app-header{background:#fff4e0}
 .lg-filter{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
 .lg-filter select,.lg-filter input{font:inherit;font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:#fff;color:var(--tx)}
 .lg-filter input{width:150px}
+/* 絞り込みが増えたぶん、横幅の狭い画面でも凡例と1段に収める */
+@media screen and (min-width:768px) and (max-width:1700px){.legend{gap:8px}.lg-filter{gap:4px}.lg-filter select{max-width:104px;padding:3px 2px}.lg-filter input{width:124px}}
 .lg-filter.active select:not([data-v=""]),.lg-filter.active input:not(:placeholder-shown){border-color:var(--acc);background:#eef5ff}
 .flt-clear{border:0;background:transparent;color:var(--acc);font:inherit;font-size:11.5px;cursor:pointer;display:none}
 .lg-filter.active .flt-clear{display:inline}
@@ -486,6 +510,7 @@ body.test-mode .app-header{background:#fff4e0}
 .ml-dh .hol{font-size:11px;font-weight:500;color:var(--redtx)}
 .ml-item{display:flex;align-items:center;gap:8px;padding:5px 2px;font-size:13px;border-bottom:1px solid var(--grid)}
 .ml-item .cell-event,.ml-item .cell-text{margin:0;flex:none;font-size:11px;min-width:60px;cursor:default}
+.ml-item .ml-trip{margin:0;flex:none;font-size:11px;min-width:60px;justify-content:center;cursor:default}
 .ml-item .ml-name{font-weight:600}.ml-item .ml-sub{font-size:11px;color:var(--tx3)}
 .ml-empty{color:var(--tx3);font-size:13px;padding:20px 0;text-align:center}
 </style>
@@ -561,6 +586,7 @@ body.test-mode .app-header{background:#fff4e0}
   <span class="last-update" id="lastUpdate"></span>
   <span class="lg-filter" id="fltBox">
     <select id="flt_pc" data-v="" onchange="setFilter()" aria-label="PC担当で絞り込み"><option value="">PC担当：全員</option></select>
+    <select id="flt_sales" data-v="" onchange="setFilter()" aria-label="営業担当で絞り込み"><option value="">営業：全員</option></select>
     <select id="flt_factory" data-v="" onchange="setFilter()" aria-label="工場で絞り込み"><option value="">工場：すべて</option></select>
     <select id="flt_deliv" data-v="" onchange="setFilter()" aria-label="配送で絞り込み"><option value="">配送：すべて</option></select>
     <input id="flt_q" type="search" placeholder="物件名・工務店で検索" oninput="setFilter()" aria-label="物件名・工務店で検索">
@@ -607,7 +633,8 @@ body.test-mode .app-header{background:#fff4e0}
     <h2 id="addModalTitle">新規物件登録</h2>
     <div class="ucards">
     <section class="ucard"><div class="ucard-h"><svg viewBox="0 0 24 24" style="color:#5b6b7d"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>基本情報</div><div class="ucard-b"><div class="form-grid">
-      <div class="form-group full"><label>物件名 *</label><input type="text" id="f_name" placeholder="例：細見様邸"></div>
+      <div class="form-group"><label>物件番号</label><input type="text" id="f_no" placeholder="例：26-0001" autocomplete="off" oninput="renderNoHint()"><div class="pno-hint" id="f_noHint"></div></div>
+      <div class="form-group"><label>物件名 *</label><input type="text" id="f_name" placeholder="例：細見様邸"></div>
       <div class="form-group"><label>工務店名</label>
         <select id="f_maker" onchange="onMakerChange()"><option value="">-- 選択または下に手入力 --</option></select>
         <input type="text" id="f_makerFree" placeholder="マスタ外の場合ここに手入力" style="margin-top:4px;font-size:11px">
@@ -619,15 +646,16 @@ body.test-mode .app-header{background:#fff4e0}
         <select id="f_floors">
           <option value="">-</option>
           <option value="平屋">平屋</option>
-          <option value="2階">2階</option>
-          <option value="3階">3階</option>
+          <option value="2階建て">2階建て</option>
+          <option value="3階建て">3階建て</option>
+          <option value="平屋/2階建て">平屋/2階建て</option>
         </select>
       </div>
     </div></div></section>
     <section class="ucard"><div class="ucard-h"><svg viewBox="0 0 24 24" style="color:#ff9500"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>日程</div><div class="ucard-b"><div class="form-grid">
       <div class="form-group full">
         <label>PC着日 <button type="button" class="btn btn-blue" style="padding:1px 8px;font-size:10px;margin-left:6px" onclick="addPcdateField()">＋追加</button></label>
-        <div id="f_pcdates_wrap">
+        <div id="f_pcdates_wrap" onchange="onFormPcDateChange()">
           <input type="date" class="f_pcdate_item" style="margin-bottom:3px;width:100%;border:1px solid #ccc;border-radius:4px;padding:5px 8px;font-size:12px;font-family:inherit">
         </div>
       </div>
@@ -799,14 +827,16 @@ body.test-mode .app-header{background:#fff4e0}
     <div class="settings-section">
       <h3>運送業者マスタ</h3>
       <div id="carrierList"></div>
-      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,.8fr) auto;gap:4px;align-items:center;margin-top:6px">
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,.8fr) minmax(0,.8fr) auto;gap:4px;align-items:center;margin-top:6px">
         <input class="small-input" id="newCarrierName" placeholder="業者名（例：丸山運送）">
         <input class="small-input" id="newCarrierEmail" type="email" placeholder="メールアドレス">
         <input class="small-input" id="newCarrierContact" placeholder="担当者（例：小林様）">
+        <input class="small-input" id="newCarrierTel" type="tel" placeholder="電話番号">
         <button class="btn btn-blue" onclick="addCarrier()">＋</button>
       </div>
+      <div style="font-size:10px;color:#888;margin-top:4px">電話番号は社内用です。外注運送一覧の画面、便の記号にマウスを乗せたときの詳細、A4の配送詳細に出ます。業者あてのメールと配車表には載りません。</div>
       <div style="font-size:10px;color:#888;margin-top:4px">ここに登録した業者を、物件の「PC配送」「未加工材」で外注先として選べます。業者名を変えると、その業者を選んでいる物件も変わります。</div>
-      <div style="font-size:11px;font-weight:600;margin:12px 0 4px;color:#333">メールの署名（外注運送の一覧をコピーするとき最後に付きます）</div>
+      <div style="font-size:11px;font-weight:600;margin:12px 0 4px;color:#333">メールの署名（外注運送・PC工場の一覧をコピーするとき、文面の最後に付きます）</div>
       <textarea class="small-input" id="carrierSign" rows="4" style="width:100%;resize:vertical" placeholder="例：&#10;○○株式会社 プレカット課&#10;TEL 000-000-0000" onchange="saveCarrierSign()"></textarea>
     </div>
     <div class="settings-section">
@@ -824,7 +854,7 @@ body.test-mode .app-header{background:#fff4e0}
         </select>
         <label style="font-size:12px">経過した物件を自動削除</label>
       </div>
-      <div style="font-size:10px;color:#888;margin-top:6px">アプリ起動時に自動チェックします。削除前に確認ダイアログが表示されます。</div>
+      <div style="font-size:10px;color:#888;margin-top:6px">アプリ起動時に自動チェックします。削除前に確認ダイアログが表示されます。上棟や便など、これからの予定がある物件は対象にしません。</div>
     </div>
     <div class="settings-section">
       <h3>バックアップ</h3>
@@ -887,7 +917,15 @@ body.test-mode .app-header{background:#fff4e0}
       <button class="btn" onclick="closeModal('factoryModal');openCarrierModal()" style="margin-left:auto">外注運送一覧へ</button>
       <span id="htmlCopiedMsg" style="font-size:11px;color:#27ae60;display:none">コピーしました！</span>
     </div>
+    <div class="mt-bar">
+      <span>メールの文面</span>
+      <select id="factoryTpl" onchange="selectMailTpl('factory',this.value)" title="この宛先で使う文面（宛先ごとに覚えます）"></select>
+      <button class="btn" id="factoryTplEdit" onclick="openMailTpl('factory')">文面を編集</button>
+      <button class="btn" onclick="openMailTpl('factory',true)">＋ 新しい文面</button>
+    </div>
+    <div id="factoryMailTop" class="mt-pre"></div>
     <div id="factoryTableArea"></div>
+    <div id="factoryMailBottom" class="mt-pre"></div>
     <div class="modal-footer"><button class="btn btn-gray" onclick="closeModal('factoryModal')">✕ 閉じる</button></div>
   </div>
 </div>
@@ -907,9 +945,35 @@ body.test-mode .app-header{background:#fff4e0}
       <span id="carrierCopiedMsg" style="font-size:11px;color:#27ae60;display:none">コピーしました！</span>
     </div>
     <div id="carrierMailHead" style="font-size:12px;color:#555;margin-bottom:10px"></div>
+    <div class="mt-bar">
+      <span>メールの文面</span>
+      <select id="carrierTpl" onchange="selectMailTpl('carrier',this.value)" title="この宛先で使う文面（宛先ごとに覚えます）"></select>
+      <button class="btn" id="carrierTplEdit" onclick="openMailTpl('carrier')">文面を編集</button>
+      <button class="btn" onclick="openMailTpl('carrier',true)">＋ 新しい文面</button>
+    </div>
+    <div id="carrierMailTop" class="mt-pre"></div>
     <div id="carrierTableArea"></div>
+    <div id="carrierMailBottom" class="mt-pre"></div>
     <div style="font-size:11px;color:#888;margin-top:8px">黒字はこの業者に頼む搬入、灰色は参考（土台敷き・上棟・自社で運ぶ分）です。コピーしたメール本文には頼む搬入だけが入ります。「新規」「変更」「取消」は、この業者の一覧を前回コピーした時点と比べて自動で付きます。</div>
     <div class="modal-footer"><button class="btn btn-gray" onclick="closeModal('carrierModal')">✕ 閉じる</button></div>
+  </div>
+</div>
+
+<!-- メールの文面の登録・編集 -->
+<div class="modal-overlay" id="mailTplModal" style="display:none;z-index:1100">
+  <div class="modal" style="width:640px">
+    <h2 id="mt_title">メールの文面</h2>
+    <div class="form-group"><label>文面の名前</label><input type="text" id="mt_name" maxlength="30" placeholder="例：年末のごあいさつ入り"></div>
+    <div class="form-group" style="margin-top:12px"><label>一覧表の前に入れる文</label><textarea class="small-input" id="mt_head" rows="6" style="width:100%;resize:vertical" oninput="renderMailTplPreview()" onfocus="_mtFocus=this"></textarea></div>
+    <div class="form-group" style="margin-top:12px"><label>一覧表の後に入れる文</label><textarea class="small-input" id="mt_foot" rows="4" style="width:100%;resize:vertical" oninput="renderMailTplPreview()" onfocus="_mtFocus=this"></textarea></div>
+    <div class="mt-ins"><span>宛先に合わせて変わる言葉を入れる：</span><span id="mt_words"></span></div>
+    <div style="font-size:11.5px;font-weight:600;color:var(--tx2);margin:14px 0 4px">できあがり</div>
+    <div class="mt-pre" id="mt_preview" style="display:block"></div>
+    <div class="modal-footer">
+      <button class="btn" id="mt_del" onclick="deleteMailTpl()" style="margin-right:auto"></button>
+      <button class="btn btn-gray" onclick="closeModal('mailTplModal')">キャンセル</button>
+      <button class="btn btn-green" onclick="saveMailTpl()">保存</button>
+    </div>
   </div>
 </div>
 
@@ -918,24 +982,35 @@ body.test-mode .app-header{background:#fff4e0}
   <div class="modal">
     <div style="display:flex;align-items:center;gap:10px;margin:0 -20px 14px;padding:10px 20px;background:var(--hdr);border-bottom:1px solid var(--line);flex-wrap:wrap">
       <h2 style="margin:0;padding:0;background:none;border:0">PC集計表</h2>
-      <select id="sumYear" class="small-input" onchange="_sumMonth=0;renderSummary()" style="font-size:13px;font-weight:700"></select>
+      <select id="sumYear" class="small-input" onchange="_sumMonth=0;_sumCmpY=0;renderSummary()" style="font-size:13px;font-weight:700"></select>
+      <select id="sumCmp" class="small-input" onchange="_sumCmpY=+this.value;renderSummary()" title="比べる年"></select>
       <span id="sumNote" style="font-size:11px;color:var(--tx3)"></span>
       <span style="flex:1"></span>
-      <span class="sum-edit" style="display:flex;gap:6px;align-items:center">
-        <label style="font-size:11px;color:var(--tx3)">Excelを使う期間：この日より前</label>
-        <input type="date" id="sumCutoff" class="small-input" onchange="saveSumCutoff(this.value)">
-        <button class="btn" onclick="document.getElementById('sumFile').click()">Excelを取り込む</button>
-        <input type="file" id="sumFile" accept=".xlsx,.xlsm,.xls" style="display:none" onchange="importSumExcel(event)">
-      </span>
       <button class="btn btn-gray" onclick="closeModal('sumModal')">✕ 閉じる</button>
+      <div class="sum-bar2">
+        <span class="sum-edit sum-grp"><span class="sum-gl">データ</span>
+          <label style="font-size:11px;color:var(--tx3)">Excelを使う期間：この日より前</label>
+          <input type="date" id="sumCutoff" class="small-input" onchange="saveSumCutoff(this.value)">
+          <button class="btn" onclick="document.getElementById('sumFile').click()">Excelを取り込む</button>
+          <input type="file" id="sumFile" accept=".xlsx,.xlsm,.xls" style="display:none" onchange="importSumExcel(event)">
+          <button class="btn" onclick="openSumAlias()">工務店名をまとめる</button>
+        </span>
+        <span class="sum-edit sum-sep"></span>
+        <span class="sum-grp"><span class="sum-gl">出力</span>
+          <button class="btn" onclick="printSumReport()">先月の報告を印刷</button>
+          <button class="btn" onclick="exportSumExcel()">Excelに書き出し</button>
+        </span>
+      </div>
     </div>
+    <div id="sumAlias" style="display:none;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px;background:#fafafb"></div>
     <div id="sumBody"></div>
+    <div id="sumDetail" class="sum-det" style="display:none"></div>
   </div>
 </div>
 
 <!-- 配送詳細 -->
 <div class="modal-overlay" id="delivModal" style="display:none">
-  <div class="modal" style="width:1120px">
+  <div class="modal" style="width:min(1300px,96vw);max-width:none">
     <div style="display:flex;align-items:center;gap:12px;margin:0 -20px 14px;padding:10px 20px;background:var(--hdr);border-bottom:1px solid var(--line);flex-wrap:wrap">
       <h2 id="dvTitle" style="margin:0;padding:0;background:none;border:0">配送詳細</h2>
       <span id="dvSub" style="font-size:12px;color:var(--tx3)"></span>
@@ -1031,7 +1106,7 @@ body.test-mode .app-header{background:#fff4e0}
 let HOLIDAYS={}; /* { 'YYYY-MM-DD': '祝日名' } */
 let _holidayFetched=false;
 
-/* 固定祝日フォールバック（2025〜2026年主要祝日） */
+/* 固定祝日フォールバック（2025〜2027年主要祝日） */
 const HOLIDAY_FALLBACK={
   '2025-01-01':'元日','2025-01-13':'成人の日','2025-02-11':'建国記念の日',
   '2025-02-23':'天皇誕生日','2025-02-24':'天皇誕生日 振替','2025-03-20':'春分の日',
@@ -1046,7 +1121,13 @@ const HOLIDAY_FALLBACK={
   '2026-05-06':'こどもの日 振替','2026-07-20':'海の日','2026-08-11':'山の日',
   '2026-09-21':'敬老の日','2026-09-22':'国民の休日','2026-09-23':'秋分の日',
   '2026-10-12':'スポーツの日','2026-11-03':'文化の日','2026-11-23':'勤労感謝の日',
+  '2027-01-01':'元日','2027-01-11':'成人の日','2027-02-11':'建国記念の日',
+  '2027-02-23':'天皇誕生日','2027-03-21':'春分の日','2027-03-22':'春分の日 振替','2027-04-29':'昭和の日',
+  '2027-05-03':'憲法記念日','2027-05-04':'みどりの日','2027-05-05':'こどもの日',
+  '2027-07-19':'海の日','2027-08-11':'山の日','2027-09-20':'敬老の日','2027-09-23':'秋分の日',
+  '2027-10-11':'スポーツの日','2027-11-03':'文化の日','2027-11-23':'勤労感謝の日',
 };
+HOLIDAYS=HOLIDAY_FALLBACK; /* 最新の祝日を取得するまでのあいだも、祝日の判定ができるように */
 
 async function fetchHolidays(){
   if(_holidayFetched)return;
@@ -1092,7 +1173,7 @@ let _localRev=0,_ackRev=0,_inflight=0,_synced=false;
 function _hasUnsaved(){return _localRev!==_ackRev||_inflight>0}
 
 /* Firebaseは空のリスト・空のオブジェクトを保存しないため、受信時に無い項目は空で補う */
-const SYNC_EMPTY_DEFAULTS={properties:[],cellTexts:{},rentalTexts:{},holidays:[],makers:[],salesStaff:[],pcStaff:[],pcFactories:[],factoryHolidays:[],factoryHolShow:[],carriers:[],staffPhones:{}};
+const SYNC_EMPTY_DEFAULTS={properties:[],cellTexts:{},rentalTexts:{},holidays:[],makers:[],salesStaff:[],pcStaff:[],pcFactories:[],factoryHolidays:[],factoryHolShow:[],carriers:[],staffPhones:{},propNos:{},mailTpls:{},mailTplSel:{}};
 
 /* ===== 同期：2人が同時に保存しても上書きで消えないよう、項目ごとにマージして保存 =====
    _base : 最後にサーバーと一致していたデータ（ここからの差分を「手元の変更」とみなす） */
@@ -1160,7 +1241,7 @@ function mergeData(b,l,r){
   new Set([...Object.keys(b),...Object.keys(l),...Object.keys(r)]).forEach(k=>{
     let v;
     if(k==='properties')v=_mergeProps(b[k],l[k],r[k]);
-    else if(k==='cellTexts'||k==='rentalTexts'||k==='factorySent'||k==='carrierSent'||k==='carrierSentAt')v=_mergeMap(b[k],l[k],r[k]);
+    else if(k==='cellTexts'||k==='rentalTexts'||k==='factorySent'||k==='factorySentBy'||k==='carrierSent'||k==='carrierSentAt'||k==='propNos'||k==='mailTpls'||k==='mailTplSel')v=_mergeMap(b[k],l[k],r[k]);
     else v=_eq(l[k],b[k])?r[k]:l[k];
     if(v!==undefined)out[k]=v;
   });
@@ -1218,13 +1299,20 @@ function _saveFailed(msg){
   setSaveState('error');
   showAlert('保存できていません。この画面での変更はサーバーに届いていません（'+msg.slice(0,80)+'）');
 }
+/* 別経路（REST）で読む。ログインしている人だけ読めるので、ログインの証明（トークン）を付ける */
+async function _restGet(path){
+  const u=auth.currentUser;if(!u)throw new Error('未ログイン');
+  const r=await fetch(firebaseConfig.databaseURL+'/'+path.split('/').map(encodeURIComponent).join('/')+'.json?auth='+encodeURIComponent(await u.getIdToken()),{cache:'no-store'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return r.json();
+}
 /* 保存後、サーバーに本当に入ったかを別経路（REST）で確かめる */
 function _verifySaved(at){
-  const url=firebaseConfig.databaseURL+'/'+DB_PATH+'/meta/at.json?t='+Date.now();
-  fetch(url,{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status)))
-    .then(v=>{
-      if(typeof v!=='number'||v<at){_saveFailed('サーバーの内容が更新されていません');}
-    })
+  const read=()=>_restGet(DB_PATH+'/meta/at');
+  const ok=v=>typeof v==='number'&&(v>=at||(_remote&&_remote.meta&&_remote.meta.at===v)); /* 後から他の人が保存した（時計のずれ）なら正常 */
+  read().then(v=>ok(v)?null:new Promise(r=>setTimeout(r,3000)).then(read).then(v2=>{ /* 念のため少し待ってもう一度 */
+      if(!ok(v2))_saveFailed('サーバーの内容が更新されていません');
+    }))
     .catch(e=>console.warn('verify skipped',e)); /* 確認自体の通信失敗は警告しない */
 }
 
@@ -1340,6 +1428,7 @@ function _afterFirstSync(){
   setSaveState('ok');
   startupCheck();
   dailyBackup();
+  migrateFactorySent();
   setTimeout(registerSummary,200);
   setTimeout(checkAutoDelete,300);
 }
@@ -1355,8 +1444,7 @@ function startupCheck(){
   p.then(()=>{
     clearTimeout(to);
     /* 別経路（REST）で読み戻して確認。確認用の通信自体が失敗したときは警告しない */
-    fetch(firebaseConfig.databaseURL+'/'+(IS_TEST?'backups_test':'backups')+'/health/'+encodeURIComponent(key)+'/at.json?t='+v,{cache:'no-store'})
-      .then(r=>r.ok?r.json():null)
+    _restGet((IS_TEST?'backups_test':'backups')+'/health/'+key+'/at')
       .then(x=>{if(typeof x==='number'&&x<v)_saveFailed('起動時チェック：書き込んだ内容を読み戻せません');})
       .catch(e=>console.warn('startup verify skipped',e));
   },e=>{clearTimeout(to);_saveFailed('起動時チェック：サーバーに書き込めません（'+String(e&&e.message||e)+'）');});
@@ -1431,6 +1519,7 @@ function restoreBackup(key){
     Object.keys(_undoSnap()).forEach(k=>{if(!(k in data))delete state[k];});
     Object.assign(state,JSON.parse(JSON.stringify(data)));
     migratePcdate();
+    syncSummaryRows(true);
     renderTable();
     scheduleAutoSave();
     closeModal('settingsModal');
@@ -1468,6 +1557,7 @@ function undoLast(){
   Object.keys(cur).forEach(k=>{if(!(k in merged))delete state[k];});
   Object.assign(state,JSON.parse(JSON.stringify(merged)));
   migratePcdate();
+  syncSummaryRows(true); /* 集計表の行も元の内容に戻す */
   _undoBase=_undoSnap();
   renderTable();
   scheduleAutoSave();
@@ -1641,6 +1731,8 @@ function calcCellFs(text,maxPx){
 }
 
 /* 坪数を「##.##坪」形式に整形 */
+/* 階数の書き方をそろえる（以前の「2階」「3階」は「2階建て」「3階建て」として扱う） */
+function normFloors(v){v=String(v||'').trim();return /^[23]階$/.test(v)?v+'建て':v;}
 function fmtTsubo(v){
   if(!v)return'';
   const s=String(v).replace(/[坪\s]/g,'').replace(/[^\d.]/g,'');
@@ -1731,6 +1823,7 @@ let state={
   salesStaff:['社長','専務','高尾','川口','泉(大)','篠原','勝原','泉(悟)'],
   pcStaff:['安松','泉'],
   staffPhones:{}, /* 弊社担当の連絡先 {担当者名:電話番号} */
+  propNos:{},     /* 物件番号の台帳 {'26-0001':{id,name}（使用中・使用済み）| {free:1}（中止などで空けた番号）} */
   pcFactories:['中国木材','朝間PC'],
   dragData:null,cellTexts:{},autoDeleteWeeks:3,
   holidays:[],
@@ -1745,6 +1838,7 @@ function saveData(){
   if(IS_VIEW_MODE)return;
   clearTimeout(_ast);
   _localRev++;
+  syncSummaryRows();
   _recordUndo();
   /* LocalStorageにも保存（オフライン対応）*/
   const s={...state};delete s.dragData;
@@ -1766,6 +1860,7 @@ let _ast=null;
 function scheduleAutoSave(){
   if(IS_VIEW_MODE)return;
   _localRev++; /* 未保存の変更あり → 保存が終わるまで受信で上書きしない */
+  syncSummaryRows();
   _recordUndo();
   if(_saveState!=='error'&&_saveState!=='offline')setSaveState('pending');
   clearTimeout(_ast);_ast=setTimeout(saveData,300);
@@ -2020,6 +2115,10 @@ function renderTable(){
       ?`<span class="prop-addr editable" onclick="openInlineEdit(event,${prop.id},'address','現場住所','text')" title="${esc(prop.address)}（クリックで編集）">${esc(prop.address)}</span>`
       :`<span class="prop-addr editable print-hide" style="color:#bbb" onclick="openInlineEdit(event,${prop.id},'address','現場住所','text')" title="現場住所を入力">住所を入力</span>`;
 
+    const _no=prop.no
+      ?`<span class="prop-no editable" onclick="openInlineEdit(event,${prop.id},'no','物件番号','propNo')" title="物件番号（クリックで変更）">${esc(prop.no)}</span>`
+      :`<span class="prop-no none editable print-hide edit-only" onclick="openInlineEdit(event,${prop.id},'no','物件番号','propNo')" title="物件番号を付ける（空き番 ${esc(suggestPropNo(prop.id,_noYear(_firstPc(prop))))}）">番号</span>`;
+
     /* 配送（PC配送・未加工材） */
     const _dv=delivOf(prop);
     const _dvPc=`<span class="dv-item">PC<span class="dv-pill ${delivCls(_dv.pc.mode)} editable" onclick="openInlineEdit(event,${prop.id},'_pcDeliv','PC配送','pcDelivSelect')" title="PC配送：${esc(delivText(_dv.pc.mode,_dv.pc.carrier))}（クリックで変更）">${esc(delivText(_dv.pc.mode,_dv.pc.carrier))}</span></span>`;
@@ -2039,7 +2138,7 @@ function renderTable(){
         <button class="prop-edit-btn no-print edit-only" onclick="openEditModal(${prop.id})" title="まとめて編集" aria-label="この物件をまとめて編集"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
         <button class="prop-delete-btn no-print edit-only" onclick="deleteProp(${prop.id})" title="削除" aria-label="この物件を削除"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
-      <div class="prop-size-line"><span class="pm-size">${_ts}</span>${_addr}</div>
+      <div class="prop-size-line">${_no}<span class="pm-size">${_ts}</span>${_addr}</div>
       <div class="prop-dates">${pcDateStr}${dateField('dodai','土台','土台敷き日')}${dateField('joto','上棟','上棟日')}${dateField('finalCheck','最終確認','最終確認日')}</div>
       <div class="prop-deliv">${factoryTag}${tripsOf(prop).length?`<span class="dv-trips" onclick="openDelivModal(${prop.id})" title="配送詳細を開く">${esc(tripCarriersText(prop))}</span>${delivCondText(prop)?`<span class="dv-cond">${esc(delivCondText(prop))}</span>`:''}`:_dvPc+_dvRaw}${_cn}</div>
       <div class="prop-staff"><span class="pc-pill editable" style="${pcPillStyle(prop.pc)}" onclick="openInlineEdit(event,${prop.id},'pc','PC担当','pcSelect')" title="PC担当を変更">PC ${esc(prop.pc||'--')}</span><span>営業 <b class="editable" onclick="openInlineEdit(event,${prop.id},'sales','営業担当','salesSelect')" title="営業担当を変更">${esc(prop.sales||'--')}</b></span>${propAlertBadges(prop,'hw')}${propAlertBadges(prop,'fc')}<span class="prop-note">${noteHtml}</span></div>
@@ -2131,28 +2230,30 @@ function propWarnings(p){
 }
 
 /* ===== 絞り込み（PC担当・工場・名前検索）===== */
-const _flt={pc:'',factory:'',deliv:'',q:''};
-function filterActive(){return !!(_flt.pc||_flt.factory||_flt.deliv||_flt.q)}
+const _flt={pc:'',sales:'',factory:'',deliv:'',q:''};
+function filterActive(){return !!(_flt.pc||_flt.sales||_flt.factory||_flt.deliv||_flt.q)}
 function matchFilter(p){
   if(_flt.pc&&(p.pc||'')!==_flt.pc)return false;
+  if(_flt.sales&&(_flt.sales==='__unset__'?!!p.sales:p.sales!==_flt.sales))return false;
   if(_flt.factory&&(_flt.factory==='__unset__'?!!p.pcFactory:p.pcFactory!==_flt.factory))return false;
   if(_flt.deliv){const cs=carriersOf(p);if(_flt.deliv==='__out__'?!cs.length:!cs.includes(_flt.deliv))return false;}
   if(_flt.q){
     const q=_flt.q.toLowerCase();
-    const hay=[p.name,p.makerName,p.makerStaff,p.note,p.address].map(x=>String(x||'').toLowerCase()).join(' ');
+    const hay=[p.no,p.name,p.makerName,p.makerStaff,p.note,p.address].map(x=>String(x||'').toLowerCase()).join(' ');
     if(!hay.includes(q))return false;
   }
   return true;
 }
 function setFilter(){
   _flt.pc=document.getElementById('flt_pc').value;
+  _flt.sales=document.getElementById('flt_sales').value;
   _flt.factory=document.getElementById('flt_factory').value;
   _flt.deliv=document.getElementById('flt_deliv').value;
   _flt.q=document.getElementById('flt_q').value.trim();
   renderTable();
 }
 function clearFilter(){
-  ['flt_pc','flt_factory','flt_deliv','flt_q'].forEach(id=>document.getElementById(id).value='');
+  ['flt_pc','flt_sales','flt_factory','flt_deliv','flt_q'].forEach(id=>document.getElementById(id).value='');
   setFilter();
 }
 function refreshFilterOptions(){
@@ -2166,6 +2267,8 @@ function refreshFilterOptions(){
     sel.dataset.v=sel.value;
   };
   fill('flt_pc','PC担当：全員',state.pcStaff||[]);
+  /* 担当者マスタの順。マスタから外した人も、物件に残っていれば選べる */
+  fill('flt_sales','営業：全員',[...new Set([...(state.salesStaff||[]),...state.properties.map(p=>p.sales)].filter(Boolean))],'<option value="__unset__">営業：未設定</option>');
   fill('flt_factory','工場：すべて',state.pcFactories||[],'<option value="__unset__">工場：未設定</option>');
   fill('flt_deliv','配送：すべて',(state.carriers||[]).map(c=>c.name).filter(Boolean),'');
   {const sel=document.getElementById('flt_deliv');if(sel){const cur=_flt.deliv;sel.insertAdjacentHTML('beforeend','<option value="__out__">配送：外注のみ</option>');sel.value=cur;if(sel.value!==cur)sel.value='';sel.dataset.v=sel.value;}}
@@ -2187,6 +2290,7 @@ function openEditModal(id){
   document.getElementById('addModalTitle').textContent='物件を編集';
   document.getElementById('addModalSave').textContent='保存';
   document.getElementById('f_name').value=p.name||'';
+  document.getElementById('f_no').value=p.no||'';renderNoHint();
   if(p.makerName&&state.makers.some(m=>m.name===p.makerName)){
     document.getElementById('f_maker').value=p.makerName;
     onMakerChange();
@@ -2195,7 +2299,7 @@ function openEditModal(id){
   }
   _setSel('f_makerStaff',p.makerStaff||'');
   document.getElementById('f_tsubo').value=p.tsubo||'';
-  _setSel('f_floors',p.floors||'');
+  _setSel('f_floors',normFloors(p.floors));
   const pcs=(p.pcdates&&p.pcdates.length?p.pcdates:(p.pcdate?[p.pcdate]:[])).filter(Boolean);
   pcs.forEach((d,i)=>{
     if(i>0)addPcdateField();
@@ -2209,6 +2313,7 @@ function openEditModal(id){
   _setSel('f_pcFactory',p.pcFactory||'');
   document.getElementById('f_note').value=p.note||'';
   document.getElementById('f_address').value=p.address||'';
+  renderNoHint();
 }
 /* 未加工着日の入力欄 */
 function addRawdateField(v){
@@ -2229,9 +2334,20 @@ function readDelivForm(p){
   applyDelivVal(p,'raw',document.getElementById('f_rawDeliv').value||'own');
   p.rawdates=Array.from(new Set(Array.from(document.querySelectorAll('.f_rawdate_item')).map(i=>normDate(i.value)).filter(Boolean))).sort();
 }
+/* 登録・編集画面で新しく入れた・変えた日付（前からの日付は止めない） */
+function _formOffDates(p){
+  const old=p?pcDatesOf(p).map(normDate):[],v=id=>normDate(document.getElementById(id).value);
+  const list=Array.from(document.querySelectorAll('.f_pcdate_item')).map(i=>normDate(i.value)).filter(d=>d&&!old.includes(d)).map(d=>['PC着日',d]);
+  [['f_dodai','dodai','土台敷き'],['f_joto','joto','上棟']].forEach(([id,k,l])=>{const d=v(id);if(d&&d!==normDate(p?p[k]:''))list.push([l,d]);});
+  return list;
+}
 function saveEditedProperty(name){
   const p=state.properties.find(x=>x.id===_editPropId);
   if(!p){closeModal('addModal');_editPropId=null;return;}
+  if(blockOffDays(_formOffDates(p)))return;
+  const _no=checkPropNo(document.getElementById('f_no').value,p.id);
+  if(_no===null)return;
+  p.name=name;setPropNo(p,_no);
   const old={pcdates:(p.pcdates&&p.pcdates.length?p.pcdates:(p.pcdate?[p.pcdate]:[])).filter(Boolean),dodai:p.dodai||'',joto:p.joto||''};
   const makerSel=document.getElementById('f_maker').value;
   const makerFree=document.getElementById('f_makerFree').value.trim();
@@ -2270,30 +2386,61 @@ function saveEditedProperty(name){
 }
 
 /* ===== 工場別一覧：前回コピー時からの新規/変更を自動判定 ===== */
-let _factoryShown=[];
+let _factoryShown=[],_factoryGroups=[];
 /* Firebaseのキーに使えない文字（. など）を避けたキー */
 function _fsKey(id){return 'p'+String(id).replace(/[^0-9A-Za-z_-]/g,'_')}
 function factorySig(p){
   const pcs=(p.pcdates&&p.pcdates.length?p.pcdates:(p.pcdate?[p.pcdate]:[])).filter(Boolean).sort();
   return pcs.join(',')+'|'+(p.dodai||'')+'|'+(p.joto||'');
 }
+/* 工場ごとの送った記録：state.factorySentBy[工場キー][物件キー]={s:日程,d:最後のPC着日,n:物件名,m:工務店}
+   工場ごとに持つので、物件の工場を変えると、新しい工場には「新規」、元の工場には「取消」が出る */
+const _NO_DATE='9999-12-31'; /* PC着日未定で送った物件（次に送るまで取消の対象にする） */
+function _facKey(f){return _csKey(f||'__unset__');}
+function _factoryRec(p){const s=factorySig(p);return {s,d:s.split('|')[0].split(',').pop()||_NO_DATE,n:p.name||'',m:p.makerName||''};}
+/* 以前の記録（工場の区別なし）を、今の工場の記録として引き継ぐ（最初の1回だけ） */
+function migrateFactorySent(){
+  if(IS_VIEW_MODE||state.factorySentBy||!state.factorySentAt)return;
+  const old=state.factorySent||{},by={m:1};
+  state.properties.forEach(p=>{
+    const s=old[_fsKey(p.id)]!==undefined?old[_fsKey(p.id)]:old[p.id];
+    if(typeof s!=='string')return;
+    const k=_facKey(p.pcFactory);
+    (by[k]=by[k]||{})[_fsKey(p.id)]=Object.assign(_factoryRec(p),{s,d:s.split('|')[0].split(',').pop()||_NO_DATE});
+  });
+  state.factorySentBy=by;
+  _quietUndo=true;scheduleAutoSave();_quietUndo=false;
+}
 function factoryStatus(p){
   if(p.pcStatus==='なし')return{s:'',auto:false};
   if(p.pcStatus)return{s:p.pcStatus,auto:false};
   if(!state.factorySentAt)return{s:'',auto:false};
-  const fs=state.factorySent||{};
-  const prev=fs[_fsKey(p.id)]!==undefined?fs[_fsKey(p.id)]:fs[p.id];
-  if(prev===undefined)return{s:'新規',auto:true};
-  return{s:prev!==factorySig(p)?'変更':'',auto:true};
+  const prev=((state.factorySentBy||{})[_facKey(p.pcFactory)]||{})[_fsKey(p.id)];
+  if(!prev)return{s:'新規',auto:true};
+  return{s:prev.s!==factorySig(p)?'変更':'',auto:true};
+}
+/* 前回この工場に送った後で、削除した・別の工場に変えた物件（次に送るまで「取消」として出す） */
+function factoryCancels(f){
+  const rec=(state.factorySentBy||{})[_facKey(f)]||{},t=isoDate(TODAY);
+  return Object.keys(rec).filter(k=>{
+    const x=rec[k];if(!x||!x.d||x.d<t)return false;
+    const p=state.properties.find(y=>_fsKey(y.id)===k);
+    return !p||(p.pcFactory||'')!==f;
+  }).map(k=>rec[k]).sort((a,b)=>a.d.localeCompare(b.d));
 }
 function markFactorySent(){
   if(IS_VIEW_MODE)return;
-  if(!state.factorySent)state.factorySent={};
-  _factoryShown.forEach(id=>{
-    const p=state.properties.find(x=>x.id===id);if(!p)return;
-    delete state.factorySent[id];
-    state.factorySent[_fsKey(id)]=factorySig(p);
-    if(p.pcStatus)p.pcStatus='';
+  const by=state.factorySentBy=state.factorySentBy||{m:1};
+  _factoryGroups.forEach(g=>{
+    const k=_facKey(g.fac),old=by[k]||{},rec={};
+    /* 一覧に出ていない（PC着日が過ぎた）物件の記録は、同じ工場のあいだ残す */
+    state.properties.forEach(p=>{const pk=_fsKey(p.id);if((p.pcFactory||'')===g.fac&&old[pk])rec[pk]=old[pk];});
+    g.props.forEach(q=>{
+      const p=state.properties.find(x=>x.id===q.id);if(!p)return;
+      rec[_fsKey(p.id)]=_factoryRec(p);
+      if(p.pcStatus)p.pcStatus='';
+    });
+    by[k]=rec;
   });
   state.factorySentAt=Date.now();
   _quietUndo=true;scheduleAutoSave();_quietUndo=false;
@@ -2329,7 +2476,9 @@ function renderMobileList(){
       const t=state.rentalTexts[`${ri}_${ds}`];
       if(t)items.push(`<div class="ml-item"><span class="cell-text">${esc(t)}</span><span class="ml-sub">レンタカー・その他</span></div>`);
     }
+    const trips=[];
     state.properties.forEach(p=>{
+      tripsOf(p).filter(t=>t.date===ds).forEach(t=>trips.push({p,t}));
       const evs=getEventsOnDate(p,ds,'koudo');
       const labels=evs.map(e=>e.label);
       const _cs=carriersOf(p);
@@ -2340,6 +2489,11 @@ function renderMobileList(){
         if(!t||(rk==='koudo'&&isDup(t,labels)))return;
         items.push(`<div class="ml-item"><span class="cell-text">${esc(t)}</span><span><span class="ml-name">${esc(p.name)}</span><br><span class="ml-sub">${rk==='koudo'?'工程':rk.toUpperCase()}　${sub}</span></span></div>`);
       });
+    });
+    /* 配送詳細の便：時間の早い順 */
+    trips.sort((a,b)=>_tkey(a.t.time).localeCompare(_tkey(b.t.time))).forEach(({p,t})=>{
+      const own=!t.carrier,s2=[tripMaterialText(t),t.vehicle,t.dropAt,t.useCrane?'レッカー有':''].filter(Boolean).join('・');
+      items.push(`<div class="ml-item"><span class="trip-mk ml-trip ${own?'tm-own':'tm-out'}"><b>${esc(_tdisp(t.time)||'時間未定')}</b><i>${esc(carrierShort(t.carrier))}</i></span><span><span class="ml-name">${esc(p.name)}　${_circ(t.n)}便</span><br><span class="ml-sub">${esc(own?'自社便':t.carrier)}　${esc(s2)}</span></span></div>`);
     });
     if(!items.length)continue;
     any=true;
@@ -2392,6 +2546,8 @@ function getEventsOnDate(prop,ds,rowKey){
 
 /* ===== インライン編集 ===== */
 let _editCtx={propId:null,field:null};
+/* バッジの日付変更で出した「削除」ボタンを片付ける（残すと、別の物件の編集中に前の物件の日付を消してしまう） */
+function _removeBadgeDelBtn(){const b=document.querySelector('#editPopup .badge-del-btn');if(b)b.remove();}
 
 function openInlineEdit(e,propId,field,label,type){
   e.stopPropagation();
@@ -2399,14 +2555,16 @@ function openInlineEdit(e,propId,field,label,type){
   _editCtx={propId,field};
 
   const popup=document.getElementById('editPopup');
+  _removeBadgeDelBtn();
   document.getElementById('editLabel').textContent=label;
   document.getElementById('editInput').style.display='none';
   document.getElementById('editDate').style.display='none';
   document.getElementById('editSelect').style.display='none';
 
-  if(type==='text'){
+  if(type==='text'||type==='propNo'){
     const inp=document.getElementById('editInput');
-    inp.value=prop[field]||'';inp.style.display='block';
+    inp.value=prop[field]||(type==='propNo'?suggestPropNo(prop.id,_noYear(_firstPc(prop))):'');inp.style.display='block';
+    if(type==='propNo')document.getElementById('editLabel').textContent=label+(prop[field]?'':'（空き番を入れています）');
     setTimeout(()=>inp.focus(),50);
     inp.onkeydown=ev=>{if(ev.key==='Enter')closeInlineEdit(true)};
   } else if(type==='date'){
@@ -2432,8 +2590,9 @@ function openInlineEdit(e,propId,field,label,type){
     sel.style.display='block';
   } else if(type==='floorsSelect'){
     const sel=document.getElementById('editSelect');
-    const opts=['2階建て','3階建て','平屋','平屋/2階建て'];
-    sel.innerHTML=opts.map(o=>`<option value="${o}"${prop[field]===o?' selected':''}>${o}</option>`).join('');
+    const cur=normFloors(prop[field]),opts=['','平屋','2階建て','3階建て','平屋/2階建て'];
+    if(!opts.includes(cur))opts.push(cur);
+    sel.innerHTML=opts.map(o=>`<option value="${esc(o)}"${cur===o?' selected':''}>${esc(o)||'--'}</option>`).join('');
     sel.style.display='block';
   } else if(type==='pcFactorySelect'){
     const sel=document.getElementById('editSelect');
@@ -2476,8 +2635,15 @@ function closeInlineEdit(save){
       if(inp.style.display!=='none')val=inp.value.trim();
       else if(dt.style.display!=='none')val=normDate(dt.value);
       else if(sel.style.display!=='none')val=sel.value;
-      const oldVal=prop[_editCtx.field];
-      if(_editCtx.field==='_pcDeliv'||_editCtx.field==='_rawDeliv'){
+      /* PC着のバッジから開いたときは、そのバッジの日付（分納の2回目など）を直す */
+      const oldVal=_editCtx.pcOld||prop[_editCtx.field];
+      const _offLbl={pcdate:'PC着日',dodai:'土台敷き',joto:'上棟'}[_editCtx.field];
+      if(_offLbl&&val&&val!==normDate(oldVal)&&blockOffDays([[_offLbl,val]]))return; /* ポップアップは開いたまま */
+      if(_editCtx.field==='no'){
+        const r=checkPropNo(val,prop.id);
+        if(r===null)return; /* 入力に誤り → ポップアップは開いたまま */
+        setPropNo(prop,r);scheduleAutoSave();
+      } else if(_editCtx.field==='_pcDeliv'||_editCtx.field==='_rawDeliv'){
         applyDelivVal(prop,_editCtx.field==='_pcDeliv'?'pc':'raw',val||'own');
         scheduleAutoSave();
       } else if(_editCtx.field==='rawdate'){
@@ -2510,7 +2676,7 @@ function closeInlineEdit(save){
             :(prop.pcdate?[prop.pcdate]:[])
           ).filter(Boolean);
           /* oldValと一致するインデックスを探して置換、なければ[0]を置換 */
-          const _oldIdx=_pcs.indexOf(oldVal);
+          const _oldIdx=_pcs.findIndex(x=>normDate(x)===normDate(oldVal));
           const _targetIdx=_oldIdx>=0?_oldIdx:0;
           if(val){
             if(_pcs.length===0) _pcs.push(val);
@@ -2519,7 +2685,7 @@ function closeInlineEdit(save){
             /* 値を空にした場合はその日付を削除 */
             if(_targetIdx<_pcs.length) _pcs.splice(_targetIdx,1);
           }
-          prop.pcdates=_pcs.filter(Boolean).sort();
+          prop.pcdates=[...new Set(_pcs.filter(Boolean))].sort();
           prop.pcdate=prop.pcdates[0]||'';
           /* cellTextのPC着ラベルを全削除して再設定 */
           Object.keys(state.cellTexts).forEach(k=>{
@@ -2538,6 +2704,7 @@ function closeInlineEdit(save){
   }
   document.getElementById('editPopup').style.display='none';
   document.getElementById('editOverlay').style.display='none';
+  _removeBadgeDelBtn();
   _editCtx={propId:null,field:null};
   renderTable();
 }
@@ -2570,6 +2737,12 @@ function onDrop(e){
     _drag=null;
     document.querySelectorAll('.dragging').forEach(el=>el.classList.remove('dragging'));
     renderTable();scheduleAutoSave();
+    return;
+  }
+  const _offLbl={pc:'PC着日',dodai:'土台敷き',joto:'上棟'}[ev.type];
+  if(_offLbl&&ev.date!==newDate&&blockOffDays([[_offLbl,newDate]])){
+    _drag=null;
+    document.querySelectorAll('.dragging').forEach(el=>el.classList.remove('dragging'));
     return;
   }
   /* PC着はpcdates配列の該当インデックスを更新 */
@@ -2650,19 +2823,17 @@ function onBadgeDblClick(e,ev){
   document.getElementById('editInput').style.display='none';
   document.getElementById('editSelect').style.display='none';
   const dt=document.getElementById('editDate');
-  dt.value=ev.type==='raw'?(ev.date||''):(prop[fld]||'');
+  dt.value=(ev.type==='raw'||ev.type==='pc')?(ev.date||''):(prop[fld]||'');
   dt.style.display='block';
 
   /* 削除ボタンを一時追加 */
   const footer=popup.querySelector('.popup-footer');
-  let delBtn=footer.querySelector('.badge-del-btn');
-  if(!delBtn){
-    delBtn=document.createElement('button');
-    delBtn.className='btn btn-red badge-del-btn';
-    delBtn.style.cssText='padding:3px 10px;margin-right:auto';
-    delBtn.textContent='削除';
-    footer.insertBefore(delBtn,footer.firstChild);
-  }
+  _removeBadgeDelBtn();
+  const delBtn=document.createElement('button');
+  delBtn.className='btn btn-red badge-del-btn';
+  delBtn.style.cssText='padding:3px 10px;margin-right:auto';
+  delBtn.textContent='削除';
+  footer.insertBefore(delBtn,footer.firstChild);
   delBtn.onclick=function(){
     if(ev.type==='pc'){
       const _pcs=(prop.pcdates&&prop.pcdates.length?[...prop.pcdates]:(prop.pcdate?[prop.pcdate]:[])).filter(Boolean);
@@ -2686,11 +2857,12 @@ function onBadgeDblClick(e,ev){
     }
     document.getElementById('editPopup').style.display='none';
     document.getElementById('editOverlay').style.display='none';
+    _removeBadgeDelBtn();
     renderTable();scheduleAutoSave();
   };
 
   /* 保存時の処理を上書き */
-  _editCtx={propId:ev.propId,field:fld,rawIdx:ev.rawIdx};
+  _editCtx={propId:ev.propId,field:fld,rawIdx:ev.rawIdx,pcOld:ev.type==='pc'?ev.date:undefined};
 
   const rect=e.target.getBoundingClientRect();
   const winW=window.innerWidth,winH=window.innerHeight;
@@ -2735,10 +2907,17 @@ function onCellClick(e,cellKey){
   inp.focus();
   inp.select();
 
+  let _done=false; /* Enterのあとのblurで2回動かないように */
   function commit(){
+    if(_done)return;_done=true;
     const val=inp.value.trim();
     /* 完全一致キーワードはcellTextsに保存しない（バッジで表示） */
     const _isKeyword=(v)=>v==='土台敷き'||v==='上棟'||v==='PC着'||/^PC着\d+$/.test(v);
+    if(_isKeyword(val)&&val!==currentVal){
+      const _ds=cellKey.split('_')[1],_p=state.properties.find(x=>x.id===parseInt(cellKey));
+      const _now=!_p?[]:val==='土台敷き'?[_p.dodai]:val==='上棟'?[_p.joto]:pcDatesOf(_p);
+      if(!_now.map(normDate).includes(_ds)&&blockOffDays([[val,_ds]])){wrap.remove();return;}
+    }
     if(val===''||_isKeyword(val)) delete state.cellTexts[cellKey];
     else state.cellTexts[cellKey]=val;
     wrap.remove();
@@ -2773,6 +2952,7 @@ function onCellClick(e,cellKey){
     renderTable();
   }
   function cancel(){
+    _done=true;
     wrap.remove();
   }
   inp.addEventListener('keydown',function(ev){
@@ -2826,9 +3006,90 @@ function sortByPcDate(){
   saveData();
 }
 
+/* ===== 物件番号 =====
+   形式は「年の下2桁-4桁」（2026年なら 26-0001 から）。
+   state.propNos に付けた番号を控える（予定表から消した物件の番号も残すので、同じ番号を二度出さない）。
+   次に出す番号：その年の空けた番号（中止など）があれば一番小さいもの、なければ控えた番号の一番大きいもの+1。
+   手で番号を入れたら、それより後の番号から続ける（例：27-0003を入れたら次は27-0004）。 */
+/* 番号の年：PC着日（一番早い日）の年。着日が無ければ今日の年 */
+function _noYear(d){const y=/^\d{4}-/.test(d||'')?+d.slice(0,4):TODAY.getFullYear();return String(y%100).padStart(2,'0');}
+/* 新規・編集画面のPC着日から年を決める */
+function _formNoYear(){return _noYear(Array.from(document.querySelectorAll('.f_pcdate_item')).map(i=>normDate(i.value)).filter(Boolean).sort()[0]);}
+let _autoNo=''; /* 画面に自動で入れた番号（PC着日を変えたら入れ直す） */
+function onFormPcDateChange(){
+  const el=document.getElementById('f_no');if(!el)return;
+  const sug=suggestPropNo(_editPropId,_formNoYear());
+  if(_autoNo&&el.value===_autoNo&&sug!==_autoNo){el.value=sug;_autoNo=sug;}
+  renderNoHint();
+}
+function normPropNo(v){
+  v=String(v||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\s/g,'');
+  if(!v)return '';
+  const m=v.match(/^(\d{2})[-ー－‐−―]?(\d{1,4})$/);
+  if(!m||+m[2]===0)return null;
+  return m[1]+'-'+m[2].padStart(4,'0');
+}
+/* その年に使った番号（台帳・予定表の物件・PC集計表のExcelと登録行）と、空いている番号 */
+let _sumNoLoaded=false;
+function propNoGaps(exceptId,yy){
+  yy=yy||_noYear();const led=state.propNos||{},used=new Set();
+  Object.keys(led).forEach(k=>{if(led[k]&&!led[k].free)used.add(k);});
+  state.properties.forEach(p=>{if(p.no&&p.id!==exceptId)used.add(p.no);});
+  if(_sum){
+    Object.values(_sum.excel||{}).forEach(rs=>(rs||[]).forEach(r=>{const n=r&&normPropNo(r.no);if(n)used.add(n);}));
+    Object.entries(_sum.reg||{}).forEach(([id,r])=>{const n=r&&normPropNo(r.no);if(n&&String(id)!==String(exceptId))used.add(n);});
+  }
+  let max=0;used.forEach(k=>{if(k.startsWith(yy+'-'))max=Math.max(max,+k.slice(3)||0);});
+  const gaps=[];
+  /* 番号の抜け：集計表（Excel）も読めたときだけ数える。読めないときは中止で空けた番号だけ */
+  for(let i=1;i<=max;i++){const k=yy+'-'+String(i).padStart(4,'0');if(!used.has(k)&&(_sum||(led[k]&&led[k].free)))gaps.push(k);}
+  return {gaps,next:yy+'-'+String(max+1).padStart(4,'0')};
+}
+/* 次に出す番号：空いている番号の一番小さいもの、なければ使った番号の最大+1 */
+function suggestPropNo(exceptId,yy){
+  if(!_sum&&!_sumNoLoaded&&typeof _loadSum==='function'&&ME){_sumNoLoaded=true;_loadSum().then(()=>{renderNoHint();renderTable();},()=>{});}
+  const g=propNoGaps(exceptId,yy);
+  return g.gaps[0]||g.next;
+}
+/* 入力した番号を確かめる。正しければ整えた番号（空欄は''）、だめならnull */
+function checkPropNo(v,propId){
+  const no=normPropNo(v);
+  if(no===null){alert('物件番号は「26-0001」の形で入力してください');return null;}
+  if(!no)return '';
+  const dup=state.properties.find(p=>p.no===no&&p.id!==propId);
+  if(dup){alert('物件番号 '+no+' は「'+(dup.name||'名称なし')+'」で使っています。別の番号にしてください。');return null;}
+  const e=(state.propNos||{})[no];
+  if(e&&!e.free&&e.id!==propId&&!confirm('物件番号 '+no+' は以前「'+(e.name||'')+'」で使った番号です。この物件に付けますか？'))return null;
+  return no;
+}
+/* 物件に番号を付ける・変える・外す。変える前の番号は空き番に戻す（手で直した＝その番号は使わなかった） */
+function setPropNo(p,no){
+  state.propNos=state.propNos||{};
+  const old=p.no||'';
+  if(old&&old!==no){const e=state.propNos[old];if(!e||e.id===p.id)releasePropNo(old);}
+  if(no){p.no=no;state.propNos[no]={id:p.id,name:p.name||''};}
+  else delete p.no;
+  setTimeout(()=>{try{registerSummary();}catch(e){}},0); /* 集計表に登録済みの行の番号も直す */
+}
+function releasePropNo(no){if(no){state.propNos=state.propNos||{};state.propNos[no]={free:1};}}
+/* 新規・編集画面の「空き番」の案内 */
+function renderNoHint(){
+  const el=document.getElementById('f_noHint');if(!el)return;
+  const cur=normPropNo(document.getElementById('f_no').value);
+  const yy=_formNoYear(),sug=suggestPropNo(_editPropId,yy);
+  const ep=_editPropId!==null?state.properties.find(x=>x.id===_editPropId):null;
+  if(ep&&ep.no&&cur===ep.no){el.innerHTML='';return;}
+  const gaps=propNoGaps(_editPropId,yy).gaps.filter(k=>k!==sug&&k!==cur);
+  el.innerHTML=(cur===sug?'空き番です':`空き番：<b>${esc(sug)}</b><button type="button" class="btn btn-gray" onclick="document.getElementById('f_no').value='${esc(sug)}';renderNoHint()">入れる</button>`)
+    +(gaps.length?`<div>ほかの空き番：${gaps.slice(0,8).map(esc).join('、')}${gaps.length>8?` ほか${gaps.length-8}件`:''}</div>`:'');
+}
+
 /* ===== 物件削除 ===== */
 function deleteProp(id){
-  if(!confirm('この物件を削除しますか？'))return;
+  const _p=state.properties.find(p=>p.id===id);
+  if(!confirm('この物件を削除しますか？'+(_p&&_p.no?'\n（物件番号 '+_p.no+'）':'')))return;
+  /* 中止・登録の間違いなら番号を空けて、次の物件に回す。終わった物件なら使用済みのまま残す */
+  if(_p&&_p.no&&confirm('物件番号 '+_p.no+' を空き番に戻しますか？\n\nOK：中止・登録の間違い（次に登録する物件にこの番号を回します）\nキャンセル：完了した物件（番号は使用済みのまま残します）'))releasePropNo(_p.no);
   state.properties=state.properties.filter(p=>p.id!==id);
   /* この物件のセル入力・工場連絡の記録も削除 */
   Object.keys(state.cellTexts).forEach(k=>{if(k.startsWith(id+'_'))delete state.cellTexts[k];});
@@ -2850,6 +3111,7 @@ function openAddModal(){
   const wrap=document.getElementById('f_pcdates_wrap');
   wrap.innerHTML='<input type="date" class="f_pcdate_item" style="margin-bottom:3px;width:100%;border:1px solid #ccc;border-radius:4px;padding:5px 8px;font-size:12px;font-family:inherit">';
   document.getElementById('f_floors').value='';
+  document.getElementById('f_no').value=_autoNo=suggestPropNo(null,_formNoYear());renderNoHint();
   populateMakerSelect();populateSalesSelect();populatePcSelect();populateFactorySelect();
   document.getElementById('addModal').style.display='flex';
 }
@@ -2883,6 +3145,9 @@ function saveProperty(){
   const name=document.getElementById('f_name').value.trim();
   if(!name){alert('物件名を入力してください');return}
   if(_editPropId!==null){saveEditedProperty(name);return;}
+  if(blockOffDays(_formOffDates(null)))return;
+  const _no=checkPropNo(document.getElementById('f_no').value,null);
+  if(_no===null)return;
   const _makerSel=document.getElementById('f_maker').value;
   const _makerFree=document.getElementById('f_makerFree').value.trim();
   const _makerName=_makerSel||_makerFree;
@@ -2904,6 +3169,7 @@ function saveProperty(){
   /* 新規登録時：日付が入力されていればcellTextにも反映 */
   const _np=state.properties[state.properties.length-1];
   _np.address=document.getElementById('f_address').value.trim();
+  setPropNo(_np,_no);
   /* PC着複数対応 */
   const _pcsInit=(_np.pcdates&&_np.pcdates.length?_np.pcdates:[]).filter(Boolean);
   const _pcTotInit=_pcsInit.length;
@@ -3186,6 +3452,21 @@ function toggleFactoryHolShow(f,on){
 }
 
 /* ===== 長期休暇判定 ===== */
+/* ===== 休みの日には変えられない（PC着・土台敷き・上棟）=====
+   日曜・祝日・長期休暇（設定 → 長期休暇）なら、その理由を返す。土曜は止めない */
+function offDayReason(ds){
+  const d=toDate(ds);if(!d)return '';
+  if(isLongHoliday(d)){const h=(state.holidays||[]).find(x=>x.start&&x.end&&isoDate(d)>=x.start&&isoDate(d)<=x.end);return '長期休暇'+(h&&h.name?'（'+h.name+'）':'');}
+  if(isHoliday(d))return '祝日（'+holidayName(d)+'）';
+  return d.getDay()===0?'日曜':'';
+}
+/* list：[[項目名,新しい日付],…]。休みの日があれば警告を出して true（呼び出し側は変更をやめる） */
+function blockOffDays(list){
+  const ng=list.filter(([,ds])=>ds).map(([l,ds])=>[l,ds,offDayReason(ds)]).filter(x=>x[2]);
+  if(!ng.length)return false;
+  alert('休みの日には変更できません。\n\n'+ng.map(([l,ds,w])=>`・${l}　${_mdw(ds)}：${w}`).join('\n')+'\n\n別の日を選んでください。');
+  return true;
+}
 function isLongHoliday(d){
   const ds=isoDate(d);
   return (state.holidays||[]).some(h=>h.start&&h.end&&ds>=h.start&&ds<=h.end);
@@ -3249,6 +3530,12 @@ function saveAutoDeleteWeeks(){
   scheduleAutoSave();
 }
 
+/* 今日以降の予定が残っているか（土台敷き・上棟・未加工着・便・セルの書き込み） */
+function _hasFuturePlan(p){
+  const t=isoDate(TODAY);
+  if([p.dodai,p.joto,...rawDatesOf(p),...tripsOf(p).map(x=>x.date)].some(d=>d&&normDate(d)>=t))return true;
+  return Object.keys(state.cellTexts).some(k=>k.startsWith(p.id+'_')&&k.split('_')[1]>=t);
+}
 function checkAutoDelete(){
   if(IS_VIEW_MODE)return;
   const weeks=state.autoDeleteWeeks||3;
@@ -3260,11 +3547,11 @@ function checkAutoDelete(){
     const pcs=(p.pcdates&&p.pcdates.length?p.pcdates:(p.pcdate?[p.pcdate]:[])).filter(Boolean).sort();
     if(pcs.length===0)return false; /* PC着未設定は削除しない */
     const latest=pcs[pcs.length-1];
-    return latest<=cutoffStr;
+    return latest<=cutoffStr&&!_hasFuturePlan(p);
   });
   if(toDelete.length===0)return;
   const names=toDelete.map(p=>p.name||'（名称未設定）').join('、');
-  if(confirm(`以下の${toDelete.length}件はPC着日から${weeks}週間以上経過しています。\n\n${names}\n\n削除しますか？`)){
+  if(confirm(`以下の${toDelete.length}件はPC着日から${weeks}週間以上経過しています（これからの予定がある物件は除いています）。\n\n${names}\n\n削除しますか？`)){
     const delIds=new Set(toDelete.map(p=>p.id));
     state.properties=state.properties.filter(p=>!delIds.has(p.id));
     /* 削除した物件のcellTextsも削除 */
@@ -3273,6 +3560,7 @@ function checkAutoDelete(){
         if(k.startsWith(id+'_'))delete state.cellTexts[k];
       });
       if(state.factorySent){delete state.factorySent[id];delete state.factorySent[_fsKey(id)];}
+      try{_matRef(id).remove().catch(()=>{});}catch(e){} /* 材料明細（別の場所）も消す */
     });
     renderTable();
     scheduleAutoSave();
@@ -3325,17 +3613,19 @@ function renderFactoryModal(){
   if(filter===''||filter==='__unset__'){
     state.pcFactories.forEach(f=>{
       const props=state.properties.filter(p=>p.pcFactory===f&&isRelevant(p));
-      groups.push({name:f,props});
+      groups.push({name:f,fac:f,props});
     });
     const unset=state.properties.filter(p=>!p.pcFactory&&isRelevant(p));
-    if(filter===''&&unset.length) groups.push({name:'工場未設定',props:unset,isUnset:true});
-    if(filter==='__unset__') groups=[{name:'工場未設定',props:unset,isUnset:true}];
+    if(filter===''&&unset.length) groups.push({name:'工場未設定',fac:'',props:unset,isUnset:true});
+    if(filter==='__unset__') groups=[{name:'工場未設定',fac:'',props:unset,isUnset:true}];
   } else {
     const props=state.properties.filter(p=>p.pcFactory===filter&&isRelevant(p));
-    groups=[{name:filter,props}];
+    groups=[{name:filter,fac:filter,props}];
   }
+  _factoryGroups=groups;
   _factoryShown=[].concat(...groups.map(g=>g.props.map(p=>p.id)));
   area.innerHTML=groups.map(g=>buildFactoryTable(g)).join('');
+  renderMailTplBar('factory');
 }
 
 function buildFactoryTable(g){
@@ -3358,7 +3648,8 @@ function buildFactoryTable(g){
         <th style="text-align:center;padding:3px 6px;border:0.5px solid #ddd;width:62px;white-space:nowrap">上棟日</th>
         <th style="text-align:left;padding:3px 6px;border:0.5px solid #ddd">備考</th>
       </tr></thead><tbody>`;
-  if(g.props.length===0){
+  const cancels=g.isUnset?[]:factoryCancels(g.fac);
+  if(g.props.length===0&&!cancels.length){
     html+='<tr><td colspan="8" style="padding:10px;text-align:center;color:#aaa">物件がありません</td></tr>';
   } else {
     g.props.forEach(p=>{
@@ -3376,7 +3667,7 @@ function buildFactoryTable(g){
         <td style="padding:3px 6px;border:0.5px solid #ddd">
           <div style="font-weight:700;font-size:14px;color:#222">${esc(p.name||'')} </div>
           <div style="font-size:11px;color:#666">${esc(p.makerName||'')}${p.makerStaff?' ('+esc(p.makerStaff)+')':''}</div>
-          <div style="font-size:10px;color:#999;margin-top:1px">${esc(p.tsubo)||'--'}坪/${esc(p.floors)||'--'}階</div>
+          <div style="font-size:10px;color:#999;margin-top:1px">${esc(fmtTsubo(p.tsubo)||'--')} / ${esc(p.floors||'--')}</div>
         </td>
         <td style="padding:3px 6px;border:0.5px solid #ddd;white-space:nowrap"><span style="font-size:11px;padding:2px 7px;border-radius:4px;${pcBg}">${esc(p.pc||'--')}</span></td>
         <td style="padding:3px 6px;border:0.5px solid #ddd;text-align:center">${pcStr}</td>
@@ -3387,6 +3678,12 @@ function buildFactoryTable(g){
       </tr>`;
     });
   }
+  cancels.forEach(c=>{
+    const ds=c.s.split('|')[0].split(',').filter(Boolean);
+    html+=`<tr><td style="padding:4px 6px;border:0.5px solid #ddd;text-align:center">${_stBadge('取消')}</td>
+      <td style="padding:3px 6px;border:0.5px solid #ddd"><div style="font-weight:700;font-size:14px;color:#999;text-decoration:line-through">${esc(c.n||'')}</div><div style="font-size:11px;color:#999">${esc(c.m||'')}</div></td>
+      <td colspan="6" style="padding:3px 6px;border:0.5px solid #ddd;color:#999">この物件の搬入予定は取り消しになりました（前回のご連絡：${ds.length?'PC着 '+ds.map(fmtShort).join('・'):'PC着日 未定'}）</td></tr>`;
+  });
   html+='</tbody></table></div>';
   return html;
 }
@@ -3427,8 +3724,11 @@ function copyFactoryHTML(){
   clone.querySelectorAll('td,th').forEach(el=>{
     el.style.padding='3px 6px';
   });
-  const html='<meta charset="UTF-8">'+clone.innerHTML;
-  const text=Array.from(clone.querySelectorAll('tr')).map(tr=>Array.from(tr.children).map(td=>td.textContent.replace(/\s+/g,' ').trim()).join('\t')).join('\n');
+  const m=mailParts('factory',currentMailTpl('factory'));
+  const html='<meta charset="UTF-8">'+(m.top||m.bottom?`<div style="${_MAIL_WRAP}">${m.top}${clone.innerHTML}${m.bottom}</div>`:clone.innerHTML);
+  const plain=h=>{const d=document.createElement('div');d.innerHTML=h.replace(/<br>/g,'\n').replace(/<\/p>\s*/g,'\n\n');return d.textContent.trim();};
+  const table=Array.from(clone.querySelectorAll('tr')).map(tr=>Array.from(tr.children).map(td=>td.textContent.replace(/\s+/g,' ').trim()).join('\t')).join('\n');
+  const text=[plain(m.top),table,plain(m.bottom)].filter(Boolean).join('\n\n');
   const done=()=>{
     msg.style.display='inline';
     setTimeout(()=>msg.style.display='none',2500);
@@ -3445,13 +3745,14 @@ function copyFactoryHTML(){
   if(navigator.clipboard&&window.ClipboardItem){
     navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})])
       .then(done)
-      .catch(()=>{if(fallbackCopy(area,msg))markFactorySent();});
+      .catch(()=>{if(fallbackCopy(html,msg))markFactorySent();});
   } else {
-    if(fallbackCopy(area,msg))markFactorySent();
+    if(fallbackCopy(html,msg))markFactorySent();
   }
 }
-function fallbackCopy(area,msg){
+function fallbackCopy(html,msg){
   /* フォールバック: 選択してexecCommand */
+  const area=document.createElement('div');area.innerHTML=html;document.body.appendChild(area);
   const sel=window.getSelection();
   const range=document.createRange();
   range.selectNodeContents(area);
@@ -3463,9 +3764,9 @@ function fallbackCopy(area,msg){
     setTimeout(()=>msg.style.display='none',2500);
   }catch(e){
     showToast('コピーに失敗しました。手動でコピーしてください。');
-    sel.removeAllRanges();return false;
+    sel.removeAllRanges();area.remove();return false;
   }
-  sel.removeAllRanges();
+  sel.removeAllRanges();area.remove();
   return true;
 }
 
@@ -3479,14 +3780,42 @@ function printFactory(){
 }
 /* 一覧の印刷：予定表の印刷と同じく、この画面で window.print() を呼ぶ（プレビューも同じものが出る）
    印刷のあいだだけ、渡した内容以外を隠し、用紙をA4縦にする */
-/* 印刷プレビューの作成中に「作成中」とバーを出す（ブラウザが固まる間もバーは動く）。印刷画面を閉じたら消す */
+/* 印刷の準備中に「準備しています」とバーを出す（ブラウザが固まる間もバーは動く）。印刷画面が閉じたら消す。
+   GR Mail の中では window.print() が置き換えられていてすぐ戻り、PDF を作ったあと別アプリの印刷画面が開くまで数秒かかる。
+   そのときは、印刷画面が前に出る（この画面がフォーカスを失う）まで出しておく */
+let _pwEnd=null;
 function withPrintWait(fn){
+  if(_pwEnd)_pwEnd();
+  const external=!/\[native code\]/.test(Function.prototype.toString.call(window.print));
   let w=document.getElementById('printWait');
-  if(!w){w=document.createElement('div');w.id='printWait';w.className='print-wait no-print';w.innerHTML='<div>印刷プレビューを作成しています…<div class="pw-bar"><i></i></div><small>件数が多いと少し時間がかかります</small></div>';document.body.appendChild(w);}
+  if(!w){
+    w=document.createElement('div');w.id='printWait';w.className='print-wait no-print';w.setAttribute('role','status');
+    w.innerHTML='<div><span id="printWaitMsg"></span><div class="pw-bar"><i></i></div><small id="printWaitSub"></small></div>';
+    w.addEventListener('click',()=>{if(_pwEnd)_pwEnd();});
+    document.body.appendChild(w);
+  }
+  const say=(m,sub)=>{document.getElementById('printWaitMsg').textContent=m;document.getElementById('printWaitSub').textContent=sub;};
+  say('印刷の準備をしています…','件数が多いと少し時間がかかります');
   w.style.display='flex';
-  const hide=()=>{w.style.display='none';window.removeEventListener('afterprint',hide);};
-  window.addEventListener('afterprint',hide);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{try{fn();}catch(e){hide();throw e;}setTimeout(hide,1500);},30)));
+  let timer=null;
+  const later=ms=>{clearTimeout(timer);timer=setTimeout(end,ms);};
+  const onAfter=()=>{
+    if(!external){end();return;}
+    say('印刷の画面を開いています…','そのままお待ちください（クリックで閉じます）');
+    later(15000); /* 印刷画面が開いたことに気づけなかったときの保険 */
+  };
+  const onBlur=()=>later(500);
+  function end(){
+    clearTimeout(timer);w.style.display='none';_pwEnd=null;
+    window.removeEventListener('afterprint',onAfter);window.removeEventListener('blur',onBlur);
+  }
+  _pwEnd=end;
+  window.addEventListener('afterprint',onAfter);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{
+    if(external)window.addEventListener('blur',onBlur);
+    try{fn();}catch(e){end();throw e;}
+    if(_pwEnd===end)later(external?60000:1500);
+  },30)));
 }
 function printHTML(html){
   const doc=new DOMParser().parseFromString(html,'text/html');
@@ -3511,11 +3840,12 @@ function renderCarrierList(){
   const list=state.carriers||[];
   el.innerHTML=list.length?list.map((c,i)=>{
     const used=state.properties.filter(p=>carriersOf(p).includes(c.name)).length;
-    return `<div style="display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1.5fr) minmax(0,.8fr) auto;gap:4px;align-items:center;margin-bottom:4px">
+    return `<div style="display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1.3fr) minmax(0,.8fr) minmax(0,.8fr) auto;gap:4px;align-items:center;margin-bottom:4px">
       <input class="small-input" value="${esc(c.name)}" onchange="updateCarrier(${i},'name',this.value)" title="業者名">
       <input class="small-input" value="${esc(c.short||'')}" maxlength="2" placeholder="${esc(carrierShort(c.name))}" onchange="updateCarrier(${i},'short',this.value)" title="予定表のセルに出す略称（1文字。空欄なら業者名の1文字目）" style="text-align:center">
       <input class="small-input" type="email" value="${esc(c.email)}" placeholder="メールアドレス" onchange="updateCarrier(${i},'email',this.value)">
       <input class="small-input" value="${esc(c.contact)}" placeholder="担当者" onchange="updateCarrier(${i},'contact',this.value)">
+      <input class="small-input" type="tel" value="${esc(c.tel||'')}" placeholder="電話番号" onchange="updateCarrier(${i},'tel',this.value)" title="電話番号（社内用）">
       <button class="btn btn-red" style="padding:1px 7px;font-size:10px" onclick="removeCarrier(${i})" title="${used?used+'件の物件で使っています':''}">削除</button>
     </div>`;}).join(''):'<div style="font-size:11px;color:#aaa">登録なし</div>';
   const sg=document.getElementById('carrierSign');if(sg&&document.activeElement!==sg)sg.value=state.carrierSign||'';
@@ -3525,8 +3855,8 @@ function addCarrier(){
   if(!name){showToast('業者名を入力してください');return;}
   if(!state.carriers)state.carriers=[];
   if(state.carriers.some(c=>c.name===name)){showToast('同じ名前の業者があります');return;}
-  state.carriers.push({name,email:document.getElementById('newCarrierEmail').value.trim(),contact:document.getElementById('newCarrierContact').value.trim()});
-  ['newCarrierName','newCarrierEmail','newCarrierContact'].forEach(id=>document.getElementById(id).value='');
+  state.carriers.push({name,email:document.getElementById('newCarrierEmail').value.trim(),contact:document.getElementById('newCarrierContact').value.trim(),tel:document.getElementById('newCarrierTel').value.trim()});
+  ['newCarrierName','newCarrierEmail','newCarrierContact','newCarrierTel'].forEach(id=>document.getElementById(id).value='');
   renderCarrierList();renderTable();scheduleAutoSave();
 }
 function updateCarrier(i,field,val){
@@ -3541,6 +3871,7 @@ function updateCarrier(i,field,val){
     const ok=_csKey(old),nk=_csKey(val);
     if(state.carrierSent&&state.carrierSent[ok]){state.carrierSent[nk]=state.carrierSent[ok];delete state.carrierSent[ok];}
     if(state.carrierSentAt&&state.carrierSentAt[ok]){state.carrierSentAt[nk]=state.carrierSentAt[ok];delete state.carrierSentAt[ok];}
+    if(state.mailTplSel&&state.mailTplSel[ok]){state.mailTplSel[nk]=state.mailTplSel[ok];delete state.mailTplSel[ok];}
   }
   c[field]=val;
   renderCarrierList();renderTable();scheduleAutoSave();
@@ -3693,19 +4024,126 @@ function buildCarrierTable(rows,forMail){
   });
   return h+'</tbody></table>';
 }
+/* 日付の並びを「1月・2月」にする */
+function _monthsText(dates){
+  return [...new Set(dates.map(toDate).filter(Boolean).sort((a,b)=>a-b).map(d=>(d.getMonth()+1)+'月'))].join('・');
+}
 function carrierSubject(c,rows){
   const live=rows.filter(r=>!r.cancel);
-  const ms=[...new Set(live.flatMap(r=>r.cj.jobs.map(j=>toDate(j.date))).filter(Boolean).sort((a,b)=>a-b).map(d=>(d.getMonth()+1)+'月'))];
-  return `【搬入予定】${c.name}様 ${ms.length?ms.join('・')+'分 ':''}${live.length}件（${TODAY.getMonth()+1}/${TODAY.getDate()}更新）`;
+  const ms=_monthsText(live.flatMap(r=>r.cj.jobs.map(j=>j.date)));
+  return `【搬入予定】${c.name}様 ${ms?ms+'分 ':''}${live.length}件（${TODAY.getMonth()+1}/${TODAY.getDate()}更新）`;
+}
+/* ===== メールの文面（外注運送・PC工場） =====
+   state.mailTpls   : {文面ID:{k:'carrier'|'factory',name,head,foot}}。「標準」は登録がなくても使え、書き換えたときだけ保存する
+   state.mailTplSel : {宛先キー:文面ID}。宛先ごとに最後に選んだ文面（'none'=表だけ） */
+const MAIL_TPL_STD={
+  carrier:{name:'標準',head:'{宛名}\n\nいつもお世話になっております。\n下記の現場の搬入をお願いいたします。「新規」「変更」「取消」の印がある物件は、前回のご連絡から追加・変更・取り消しになったものです。',foot:'ご不明な点がございましたらご連絡ください。\nよろしくお願いいたします。'},
+  factory:{name:'標準',head:'{宛名}\n\nいつもお世話になっております。\n下記の物件の搬入予定をお送りいたします。「新規」「変更」「取消」の印がある物件は、前回のご連絡から追加・変更・取り消しになったものです。',foot:'ご不明な点がございましたらご連絡ください。\nよろしくお願いいたします。'}
+};
+const MAIL_TPL_WORDS=['宛名','会社名','件数','月'];
+function mailTplList(kind){
+  const m=state.mailTpls||{},std='std_'+kind;
+  return [{id:std,...MAIL_TPL_STD[kind],...(m[std]||{})},
+    ...Object.keys(m).filter(id=>id!==std&&m[id]&&m[id].k===kind).sort().map(id=>({id,...m[id]}))];
+}
+function _mailTplKey(kind){return kind==='carrier'?_csKey(_carrier().name):'f_'+_csKey(document.getElementById('factoryFilter').value).slice(2);}
+/* 今の宛先で使う文面（null=表だけ） */
+function currentMailTpl(kind){
+  const id=(state.mailTplSel||{})[_mailTplKey(kind)];
+  if(id==='none')return null;
+  const l=mailTplList(kind);
+  return l.find(t=>t.id===id)||l[0];
+}
+/* {宛名} などに入れる中身 */
+function mailTplVars(kind){
+  if(kind==='carrier'){
+    const c=_carrier(),live=(_carrierShown&&_carrierShown.name===c.name?_carrierShown.rows:carrierRows(c.name)).filter(r=>!r.cancel);
+    return {宛名:c.name+'　'+(c.contact||'ご担当者様'),会社名:c.name,件数:String(live.length),月:_monthsText(live.flatMap(r=>r.cj.jobs.map(j=>j.date)))};
+  }
+  const f=document.getElementById('factoryFilter').value,name=f==='__unset__'?'':f,ids=new Set(_factoryShown||[]);
+  const ps=state.properties.filter(p=>ids.has(p.id));
+  return {宛名:(name?name+'　':'')+'ご担当者様',会社名:name,件数:String(ps.length),月:_monthsText(ps.flatMap(p=>pcDatesOf(p)))};
+}
+/* 文面をHTMLにする（空行で段落を分ける。全角の｛ ｝でも置き換える） */
+function mailTextHTML(text,vars,margin){
+  const t=String(text||'').replace(/\r/g,'').replace(/[{｛]\s*([^{}｛｝\n]+?)\s*[}｝]/g,(m,k)=>Object.prototype.hasOwnProperty.call(vars,k)?vars[k]:m).trim();
+  return t?t.split('\n\n').map(x=>`<p style="margin:${margin}">${esc(x).replace(/\n/g,'<br>')}</p>`).join('\n'):'';
+}
+function mailParts(kind,tpl){
+  if(!tpl)return {top:'',bottom:''};
+  const v=mailTplVars(kind);
+  return {top:mailTextHTML(tpl.head,v,'0 0 10px'),bottom:mailTextHTML(tpl.foot,v,'10px 0 0')+mailTextHTML(state.carrierSign,{},'12px 0 0')};
+}
+const _MAIL_WRAP=`font-family:Meiryo,'Yu Gothic UI',sans-serif;font-size:13px;color:#222`;
+/* 一覧画面の文面の選択欄と、表の前後の文 */
+function renderMailTplBar(kind){
+  const cur=currentMailTpl(kind),m=mailParts(kind,cur);
+  const sel=document.getElementById(kind+'Tpl');
+  sel.innerHTML=mailTplList(kind).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')+'<option value="none">文面なし（表だけ）</option>';
+  sel.value=cur?cur.id:'none';
+  document.getElementById(kind+'TplEdit').disabled=!cur;
+  document.getElementById(kind+'MailTop').innerHTML=m.top;
+  document.getElementById(kind+'MailBottom').innerHTML=m.bottom;
+}
+function _saveQuiet(){_quietUndo=true;scheduleAutoSave();_quietUndo=false;}
+function selectMailTpl(kind,id){
+  if(!state.mailTplSel)state.mailTplSel={};
+  state.mailTplSel[_mailTplKey(kind)]=id;
+  _saveQuiet();renderMailTplBar(kind);
+}
+let _mt=null,_mtFocus=null;
+function openMailTpl(kind,isNew){
+  const cur=currentMailTpl(kind);
+  if(!isNew&&!cur)return;
+  const base=cur||mailTplList(kind)[0];
+  _mt={kind,id:isNew?null:cur.id};
+  document.getElementById('mt_title').textContent=(kind==='carrier'?'外注運送':'PC工場')+'のメールの文面'+(isNew?'：新しく登録':'を編集');
+  document.getElementById('mt_name').value=isNew?'':base.name;
+  document.getElementById('mt_head').value=base.head||'';
+  document.getElementById('mt_foot').value=base.foot||'';
+  document.getElementById('mt_words').innerHTML=MAIL_TPL_WORDS.map(w=>`<button type="button" class="btn" onclick="insertMailWord('${w}')">{${w}}</button>`).join('');
+  const del=document.getElementById('mt_del'),std=_mt.id==='std_'+kind;
+  del.style.display=isNew||(std&&!(state.mailTpls||{})[_mt.id])?'none':'';
+  del.textContent=std?'最初の文面に戻す':'この文面を削除';
+  _mtFocus=document.getElementById('mt_head');
+  renderMailTplPreview();
+  document.getElementById('mailTplModal').style.display='flex';
+  document.getElementById(isNew?'mt_name':'mt_head').focus();
+}
+function insertMailWord(w){
+  const el=_mtFocus||document.getElementById('mt_head');
+  el.setRangeText('{'+w+'}',el.selectionStart,el.selectionEnd,'end');
+  el.focus();renderMailTplPreview();
+}
+function renderMailTplPreview(){
+  const m=mailParts(_mt.kind,{head:document.getElementById('mt_head').value,foot:document.getElementById('mt_foot').value});
+  document.getElementById('mt_preview').innerHTML=m.top+'<div style="background:#f4f6f8;color:#888;text-align:center;padding:8px;border:1px solid #ddd">一覧表</div>'+m.bottom;
+}
+function saveMailTpl(){
+  const name=document.getElementById('mt_name').value.trim();
+  if(!name){showToast('文面の名前を入れてください');document.getElementById('mt_name').focus();return;}
+  const {kind}=_mt,id=_mt.id||'t'+Date.now();
+  if(mailTplList(kind).some(t=>t.id!==id&&t.name===name)){showToast('同じ名前の文面があります');return;}
+  if(!state.mailTpls)state.mailTpls={};
+  state.mailTpls[id]={k:kind,name,head:document.getElementById('mt_head').value,foot:document.getElementById('mt_foot').value};
+  closeModal('mailTplModal');
+  selectMailTpl(kind,id);
+  showToast('文面を保存しました');
+}
+function deleteMailTpl(){
+  const {kind,id}=_mt,std=id==='std_'+kind;
+  if(!confirm(std?'標準の文面を、最初の内容に戻しますか？':'この文面を削除しますか？\nこの文面を使っている宛先は「標準」に戻ります。'))return;
+  if(state.mailTpls)delete state.mailTpls[id];
+  Object.keys(state.mailTplSel||{}).forEach(k=>{if(state.mailTplSel[k]===id)delete state.mailTplSel[k];});
+  closeModal('mailTplModal');
+  _saveQuiet();renderMailTplBar(kind);
 }
 function carrierMailHTML(c,rows){
-  const sign=String(state.carrierSign||'').trim();
-  const nl=t=>esc(t).replace(/\n/g,'<br>');
-  return `<div style="font-family:Meiryo,'Yu Gothic UI',sans-serif;font-size:13px;color:#222">
-<p style="margin:0 0 10px">${esc(c.name)}${c.contact?'　'+esc(c.contact):'　ご担当者様'}</p>
-<p style="margin:0 0 10px">いつもお世話になっております。<br>下記の現場の搬入をお願いいたします。「新規」「変更」「取消」の印がある物件は、前回のご連絡から追加・変更・取り消しになったものです。</p>
+  const m=mailParts('carrier',currentMailTpl('carrier'));
+  return `<div style="${_MAIL_WRAP}">
+${m.top}
 ${buildCarrierTable(rows,true)}
-<p style="margin:10px 0 0">ご不明な点がございましたらご連絡ください。<br>よろしくお願いいたします。</p>${sign?`<p style="margin:12px 0 0">${nl(sign)}</p>`:''}</div>`;
+${m.bottom}</div>`;
 }
 function renderCarrierModal(){
   const c=_carrier();
@@ -3713,8 +4151,9 @@ function renderCarrierModal(){
   _carrierShown={name:c.name,rows};
   const at=state.carrierSentAt&&state.carrierSentAt[_csKey(c.name)];
   document.getElementById('carrierMailHead').innerHTML=
-    `宛先：<b>${esc(c.email||'未登録（設定 → 運送業者で入力）')}</b>${c.contact?'（'+esc(c.contact)+'）':''}<br>件名：<b>${esc(carrierSubject(c,rows))}</b><br><span style="color:#888">前回コピー：${at?new Date(at).toLocaleString('ja-JP'):'まだありません（最初のコピーまでは「新規」「変更」は付きません）'}</span>`;
+    `宛先：<b>${esc(c.email||'未登録（設定 → 運送業者で入力）')}</b>${c.contact?'（'+esc(c.contact)+'）':''}${c.tel?'　電話：<b>'+esc(c.tel)+'</b>':''}<br>件名：<b>${esc(carrierSubject(c,rows))}</b><br><span style="color:#888">前回コピー：${at?new Date(at).toLocaleString('ja-JP'):'まだありません（最初のコピーまでは「新規」「変更」は付きません）'}</span>`;
   document.getElementById('carrierTableArea').innerHTML=buildCarrierTable(rows,false);
+  renderMailTplBar('carrier');
 }
 /* コピーできたら、今回の内容を次回の新規/変更/取消の基準にする */
 function markCarrierSent(){
@@ -3922,6 +4361,8 @@ function carrierShort(name){
   const c=(state.carriers||[]).find(x=>x.name===name);
   return (c&&c.short)||String(name).replace(/^(株式会社|有限会社|\(株\)|\(有\)|㈱|㈲)/,'').charAt(0)||'?';
 }
+/* 運送業者の電話番号（社内用。業者に渡すメール・配車表には載せない） */
+function carrierTel(name){const c=name&&(state.carriers||[]).find(x=>x.name===name);return (c&&c.tel)||'';}
 function tripFloorText(t){
   if(t.material==='raw')return '未加工';
   const fs=FLOORS.filter(f=>(t.floors||[]).includes(f));
@@ -3969,6 +4410,7 @@ function tripPopHTML(p,t){
   const rows=[
     ['日時',`${dd?(dd.getMonth()+1)+'/'+dd.getDate()+'('+_DOWJ[dd.getDay()]+')':''} ${_tdisp(t.time)||'時間未定'} 現場着`],
     ['運送',own?'自社便':t.carrier+'（外注）'],
+    carrierTel(t.carrier)?['業者電話',carrierTel(t.carrier)]:null,
     ['車両',t.vehicle||'—'],
     ['荷物',tripMaterialText(t)],
     ['備考',t.dropAt||'—'],
@@ -4039,7 +4481,7 @@ function openDelivModal(id){
   const p=state.properties.find(x=>x.id===id);if(!p)return;
   _dvId=id;
   const d=delivDetail(p);
-  document.getElementById('dvTitle').textContent='配送詳細　'+(p.name||'');
+  document.getElementById('dvTitle').textContent='配送詳細　'+(p.no?p.no+'　':'')+(p.name||'');
   document.getElementById('dvSub').textContent=[(p.makerName||'')+(p.makerStaff?'（'+p.makerStaff+'）':''),[fmtTsubo(p.tsubo),p.floors].filter(Boolean).join(' / '),p.pcFactory].filter(Boolean).join('　');
   document.getElementById('dv_address').value=p.address||'';
   document.getElementById('dv_siteContact').value=d.siteContact||'';
@@ -4140,10 +4582,10 @@ function _kvRows(list){return list.filter(x=>x&&x[1]).map(([k,v,cls])=>`<tr><th>
 function printDelivSheet(p){
   if(!p)return;
   const d=delivDetail(p),ts=tripsOf(p),mf=materialFloors(p);
-  const trips=ts.length?ts.map(t=>`<tr><td class="c big">${_circ(t.n)}</td><td>${_jdate(t.date)}</td><td class="big">${esc(_tdisp(t.time)||'未定')}</td><td>${esc(tripMaterialText(t))}</td><td><span class="mk ${t.carrier?'out':'own'}">${esc(carrierShort(t.carrier))}</span> ${esc(t.carrier||'自社')}</td><td>${esc(t.vehicle||'')}</td><td>${esc(t.dropAt||'')}</td><td class="c">${t.useCrane?'使用':''}</td><td>${esc(_tdisp(t.loadTime))}</td></tr>`).join(''):'<tr><td colspan="9" style="color:#888">便が入力されていません</td></tr>';
+  const trips=ts.length?ts.map(t=>`<tr><td class="c big">${_circ(t.n)}</td><td>${_jdate(t.date)}</td><td class="big">${esc(_tdisp(t.time)||'未定')}</td><td>${esc(tripMaterialText(t))}</td><td><span class="mk ${t.carrier?'out':'own'}">${esc(carrierShort(t.carrier))}</span> ${esc(t.carrier||'自社')}${carrierTel(t.carrier)?`<div style="font-size:9pt;white-space:nowrap">TEL ${esc(carrierTel(t.carrier))}</div>`:''}</td><td>${esc(t.vehicle||'')}</td><td>${esc(t.dropAt||'')}</td><td class="c">${t.useCrane?'使用':''}</td><td>${esc(_tdisp(t.loadTime))}</td></tr>`).join(''):'<tr><td colspan="9" style="color:#888">便が入力されていません</td></tr>';
   printHTML(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>配送詳細 ${esc(p.name||'')}</title><style>${_A4CSS}</style></head><body>
   <div class="top"><h1>配送詳細</h1><small>出力日 ${_nowStamp()}　PC担当 ${esc(p.pc||'')}　営業 ${esc(p.sales||'')}</small></div>
-  <div style="display:flex;gap:14px;align-items:flex-start"><table class="kv" style="flex:1;width:auto">${_kvRows([['現場名',p.name||'','big'],['工務店',(p.makerName||'')+(p.makerStaff?'（'+p.makerStaff+'）':'')],['規模',[fmtTsubo(p.tsubo),p.floors].filter(Boolean).join(' / ')],['現場住所',p.address||''],['現場連絡先',d.siteContact||''],['PC工場',p.pcFactory||''],['PC着日',pcDatesOf(p).map(_jdate).join('、')]])}</table>
+  <div style="display:flex;gap:14px;align-items:flex-start"><table class="kv" style="flex:1;width:auto">${_kvRows([['物件番号',p.no||''],['現場名',p.name||'','big'],['工務店',(p.makerName||'')+(p.makerStaff?'（'+p.makerStaff+'）':'')],['規模',[fmtTsubo(p.tsubo),p.floors].filter(Boolean).join(' / ')],['現場住所',p.address||''],['現場連絡先',d.siteContact||''],['PC工場',p.pcFactory||''],['PC着日',pcDatesOf(p).map(_jdate).join('、')]])}</table>
   ${companyBlockHTML()}</div>
   <div class="sec">現場の条件</div>
   <table class="kv">${_kvRows([['レッカー',craneLong(d)||'未入力'],['進入車両',d.vehicleLimit||''],['経路・注意',d.route||'']])}</table>
@@ -4163,7 +4605,7 @@ function printCarrierOrder(p,carrier){
   printHTML(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>配車表 ${esc(carrier)} ${esc(p.name||'')}</title><style>${_A4CSS}</style></head><body>
   <div class="top"><div><div style="font-size:11pt">${esc(carrier)} 御中${c.contact?'　'+esc(c.contact)+' 様':''}</div><h1 style="margin-top:4px">配車表</h1></div><small>発行日 ${_nowStamp()}</small></div>
   <div style="display:flex;gap:14px;align-items:flex-start"><div style="flex:1"><p style="margin:0 0 8px">下記のとおり配送をお願いいたします。</p>
-  <table class="kv">${_kvRows([['現場名',p.name||'','big'],['現場住所',p.address||'','big'],['現場連絡先',[d.siteContact,p.makerName?'（'+p.makerName+'）':''].filter(Boolean).join(' ')],['積込場所',p.pcFactory||''],['弊社担当',(()=>{const o=ourStaff(p);return o.name?o.name+(o.tel?'　'+o.tel:''):'';})()]])}</table></div>${companyBlockHTML()}</div>
+  <table class="kv">${_kvRows([['物件番号',p.no||''],['現場名',p.name||'','big'],['現場住所',p.address||'','big'],['現場連絡先',[d.siteContact,p.makerName?'（'+p.makerName+'）':''].filter(Boolean).join(' ')],['積込場所',p.pcFactory||''],['弊社担当',(()=>{const o=ourStaff(p);return o.name?o.name+(o.tel?'　'+o.tel:''):'';})()]])}</table></div>${companyBlockHTML()}</div>
   <div class="sec">ご依頼の便</div>
   <table><tr><th>便</th><th>日付</th><th>現場着</th><th>積込</th><th>荷物</th><th>備考</th><th>車両</th><th>レッカー</th></tr>${rows}</table>
   <div class="sec">現場の条件・注意事項</div>
@@ -4306,8 +4748,12 @@ async function init(){
    summary/cfg/cutoff: この日より前はExcel、この日からは予定表の登録を使う
    users/{uid}/sum：なし（未設定）=閲覧、'edit'=Excel取り込み・期間の変更もできる、'none'=見られない */
 const SUM_PATH=IS_TEST?'summary_test':'summary';
-const SUM_SALES_ORDER=['社長','専務','高尾','勝原','篠原','川口','泉','朝間','野西'];
-let _sum=null,_sumMonth=0;
+const SUM_SALES_ORDER=['岩井社長','岩井専務','高尾','勝原','篠原','川口','泉(悟)','泉(大)','朝間','野西'];
+/* 集計表の営業・担当の名前をアカウントの表示名にそろえる（Excelや担当者マスタの古い書き方を読み替える） */
+const SUM_NAME_MAP={'社長':'岩井社長','専務':'岩井専務','泉':'泉(悟)'};
+function _sumName(n){n=String(n||'').trim();return SUM_NAME_MAP[n]||n;}
+function _sumNameRow(r){return Object.assign(r,{sales:_sumName(r.sales),cad:_sumName(r.cad||r.cad)});}
+let _sum=null,_sumMonth=0,_sumCmpY=0,_sumCtx=null;
 function _num(v){const n=parseFloat(String(v==null?'':v).replace(/[^\d.\-]/g,''));return isFinite(n)?n:0;}
 function _plain(n){return String(n||'').replace(/[（(][^）)]*[）)]/g,'').trim();}
 function _makerKey(n){return String(n||'').replace(/㈱/g,'(株)').replace(/㈲/g,'(有)').replace(/（/g,'(').replace(/）/g,')').replace(/\s+/g,'').trim();}
@@ -4315,21 +4761,42 @@ function _firstPc(p){return pcDatesOf(p).filter(Boolean).sort()[0]||'';}
 /* 予定表の物件 → 集計表の1行 */
 function _sumRowOf(p,d){
   const t=_num(p.tsubo),cad=_plain(p.pc);
-  return {d,name:p.name||'',maker:p.makerName||'',tsubo:t,cad,sales:p.sales||'',fac:p.pcFactory||'',
+  return {d,no:p.no||'',name:p.name||'',maker:p.makerName||'',tsubo:t,cad,sales:p.sales||'',fac:p.pcFactory||'',
     ev:cad==='安松'?'担当物件':'入力無し',yt:cad==='安松'?t:0,src:'app',at:Date.now(),by:editorName()};
+}
+/* 登録済みの行に反映する項目（登録した内容を p.sumRegSig に控えて、変わったときだけ書く） */
+function _sumFields(p,d){const {at,by,src,...o}=_sumRowOf(p,d);return o;}
+function _sumSig(p,d){return JSON.stringify(_sumFields(p,d));}
+/* 登録の後で坪数・営業・担当・工務店・物件番号などを直した → 登録した行も直す。直した件数を返す */
+function syncSummaryRows(force){
+  if(IS_VIEW_MODE||!_synced||!ME)return 0;
+  let n=0;
+  state.properties.forEach(p=>{
+    const d=_firstPc(p);
+    if(!p.sumReg||p.sumReg!==d)return;
+    const sig=_sumSig(p,d);
+    if(!force&&p.sumRegSig===sig)return;
+    const v=_sumFields(p,d);
+    db.ref(SUM_PATH+'/reg/'+p.id).update(v).then(()=>{},e=>console.warn('集計表の行の更新に失敗',e));
+    if(_sum&&_sum.reg&&_sum.reg[p.id])Object.assign(_sum.reg[p.id],v);
+    if(p.sumRegSig!==sig){p.sumRegSig=sig;n++;}
+    delete p.sumRegNo;
+  });
+  return n;
 }
 /* PC着日の翌日になった物件を登録（誰の画面からでも登録する。登録済みは p.sumReg に着日を控える） */
 function registerSummary(){
   if(IS_VIEW_MODE||!_synced||!ME)return;
-  const today=isoDate(TODAY);let n=0;
+  const today=isoDate(TODAY);let n=syncSummaryRows();
   state.properties.forEach(p=>{
     const d=_firstPc(p);
     if(p.sumReg&&p.sumReg!==d&&(!d||d>=today)){ /* 登録の後で着日が先に延びた・消えた → 登録を取り消す */
-      db.ref(SUM_PATH+'/reg/'+p.id).remove().catch(()=>{});delete p.sumReg;n++;return;
+      db.ref(SUM_PATH+'/reg/'+p.id).remove().catch(()=>{});delete p.sumReg;delete p.sumRegSig;n++;return;
     }
-    if(!d||d>=today||p.sumReg===d)return;
+    if(p.sumReg&&p.sumReg===d)return; /* 登録の後の訂正は syncSummaryRows で反映 */
+    if(!d||d>=today)return;
     db.ref(SUM_PATH+'/reg/'+p.id).set(_sumRowOf(p,d)).then(()=>{},e=>console.warn('集計表の登録に失敗',e));
-    p.sumReg=d;n++;
+    p.sumReg=d;p.sumRegSig=_sumSig(p,d);delete p.sumRegNo;n++;
   });
   if(n)scheduleAutoSave();
 }
@@ -4373,7 +4840,9 @@ function _sumRows(Y){
   const regIds=new Set();
   Object.entries(_sum.reg).forEach(([id,r])=>{
     if(!r||!r.d||+r.d.slice(0,4)!==Y||r.d<cut)return;
-    regIds.add(id);rows.push(Object.assign({},r,{y:Y,m:+r.d.slice(5,7),id}));
+    regIds.add(id);
+    const p=state.properties.find(x=>String(x.id)===String(id)); /* 予定表に残っている物件は今の物件番号を出す */
+    rows.push(Object.assign({},r,{y:Y,m:+r.d.slice(5,7),id},p&&p.no?{no:p.no}:{}));
   });
   const today=isoDate(TODAY);
   state.properties.forEach(p=>{
@@ -4381,6 +4850,7 @@ function _sumRows(Y){
     if(!d||+d.slice(0,4)!==Y||d<cut||regIds.has(p.id))return;
     if(d>=today)rows.push(Object.assign(_sumRowOf(p,d),{y:Y,m:+d.slice(5,7),id:p.id,wait:true}));
   });
+  rows.forEach(_sumNameRow);
   return rows.sort((a,b)=>(a.m-b.m)||String(a.d).localeCompare(String(b.d)));
 }
 function openSummary(){
@@ -4396,6 +4866,144 @@ function openSummary(){
 }
 function _f(n,dg){return (n||0).toLocaleString('ja-JP',{minimumFractionDigits:dg,maximumFractionDigits:dg});}
 function _td(n,dg){return n?`<td class="n">${_f(n,dg||0)}</td>`:'<td class="n z">0</td>';}
+/* 工務店名をまとめる：summary/cfg/alias [{from,to}]（書き方違い・社名変更を同じ会社として数える） */
+function _aliasMap(){const m={};((_sum&&_sum.cfg.alias)||[]).forEach(a=>{if(a&&a.from&&a.to)m[_makerKey(a.from)]=_makerKey(a.to);});return m;}
+function _makerGroup(n){const k=_makerKey(n)||'（未入力）',m=_aliasMap();return m[k]||k;}
+function _makerLabel(k){const fr=((_sum&&_sum.cfg.alias)||[]).filter(a=>a&&_makerKey(a.to)===k).map(a=>_makerKey(a.from).replace(/\((株|有)\)/g,''));return fr.length?`${esc(k)}<div style="font-size:10.5px;color:var(--tx3)">（${esc(fr.join('・'))}含む）</div>`:esc(k);}
+function openSumAlias(){
+  const names=new Set();Object.values(_sum.excel).forEach(rs=>(rs||[]).forEach(r=>r&&r.maker&&names.add(_makerKey(r.maker))));
+  Object.values(_sum.reg).forEach(r=>r&&r.maker&&names.add(_makerKey(r.maker)));(state.makers||[]).forEach(m=>names.add(_makerKey(m.name)));
+  const ns=[...names].filter(Boolean).sort((a,b)=>a.localeCompare(b,'ja'));
+  const opt=v=>ns.map(n=>`<option${n===v?' selected':''}>${esc(n)}</option>`).join('');
+  const al=(_sum.cfg.alias||[]).filter(a=>a&&a.from);
+  const box=document.getElementById('sumAlias');
+  box.innerHTML=`<div style="font-weight:700;margin-bottom:6px">工務店名をまとめる</div>
+   <div style="font-size:11.5px;color:var(--tx3);margin-bottom:8px">左の名前の物件を、右の会社として数えます（明細の名前はそのまま）。</div>
+   ${al.map((a,i)=>`<div style="display:flex;gap:6px;align-items:center;margin-bottom:4px"><span>${esc(_makerKey(a.from))}</span>→<b>${esc(_makerKey(a.to))}</b><button class="btn btn-red" style="height:22px;font-size:11px;padding:0 8px;margin-left:auto" onclick="saveSumAlias(${i})">外す</button></div>`).join('')||'<div style="font-size:12px;color:#888;margin-bottom:6px">まだありません</div>'}
+   <div style="display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap"><select id="al_from" class="small-input" style="max-width:220px"><option value="">まとめる名前</option>${opt('')}</select>→<select id="al_to" class="small-input" style="max-width:220px"><option value="">まとめ先の会社</option>${opt('')}</select>
+   <button class="btn btn-blue" onclick="saveSumAlias()">追加</button><button class="btn btn-gray" onclick="document.getElementById('sumAlias').style.display='none'">閉じる</button></div>`;
+  box.style.display='block';
+}
+function saveSumAlias(del){
+  let al=(_sum.cfg.alias||[]).filter(a=>a&&a.from);
+  if(del!=null)al.splice(del,1);
+  else{const f=document.getElementById('al_from').value,t=document.getElementById('al_to').value;
+    if(!f||!t||f===t){alert('まとめる名前と、まとめ先の会社を選んでください');return;}
+    al=al.filter(a=>_makerKey(a.from)!==f);al.push({from:f,to:t});}
+  db.ref(SUM_PATH+'/cfg/alias').set(al).then(()=>{_sum.cfg.alias=al;openSumAlias();renderSummary();showToast('保存しました');},e=>alert('保存できませんでした：'+e.message));
+}
+/* 集計表の詳細（月・営業・プレカット担当・工務店を押すと開く） */
+const _SUM_BANDS=[[0,25,'〜25坪'],[25,30,'25〜30'],[30,35,'30〜35'],[35,40,'35〜40'],[40,1e9,'40坪〜']];
+function _sumBreak(rs,keyFn,lim){const o={};rs.forEach(r=>{const k=keyFn(r)||'（なし）';o[k]=(o[k]||0)+1;});return Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,lim||8);}
+function _sumBarsHTML(list,total){const mx=Math.max(1,...list.map(x=>x[1]));return `<table class="sum-tbl">${list.map(([k,v])=>`<tr><td style="max-width:170px;overflow:hidden;text-overflow:ellipsis" title="${esc(k)}">${esc(k)}</td><td class="n" style="width:34px">${v}</td><td style="width:120px"><span class="sum-bar" style="width:${Math.round(v/mx*80)}px"></span>${total?Math.round(v/total*100):0}%</td></tr>`).join('')||'<tr><td style="color:#888">なし</td></tr>'}</table>`;}
+function openSumDetail(kind,key){
+  const c=_sumCtx;if(!c)return;
+  const f={m:r=>r.m===key,sales:r=>r.sales===key,cad:r=>r.cad===key,maker:r=>_makerGroup(r.maker)===key}[kind];
+  const title={m:`${c.Y}年${key}月`,sales:`営業 ${key}`,cad:`プレカット担当 ${key}`,maker:key}[kind];
+  const rs=c.done.filter(f),inP=kind==='m'?()=>true:r=>r.m<=c.lastM;
+  const cur=rs.filter(inP),prv=c.prevDone.filter(f).filter(inP);
+  const T=a=>a.reduce((s,r)=>s+_num(r.tsubo),0);
+  const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+  const per=kind==='m'?`${key}月`:(c.lastM===12?'1年':`1〜${c.lastM}月`);
+  const kpi=(lab,v,u,sub)=>`<div class="sum-kpi"><small>${lab}</small><b>${v}</b><span>${u}</span><div class="sum-cmp">${sub}</div></div>`;
+  let html=`<div class="sum-kpis" style="grid-template-columns:repeat(3,1fr)">
+    ${kpi(`棟数（${per}）`,cur.length,'棟',c.hasPrev?`${c.CY}年 ${prv.length}棟　<span class="sum-pill">${pct(cur.length,prv.length)}</span>`:'')}
+    ${kpi(`坪数（${per}）`,_f(T(cur),2),'坪',c.hasPrev?`${c.CY}年 ${_f(T(prv),2)}坪　<span class="sum-pill">${pct(T(cur),T(prv))}</span>`:'')}
+    ${kpi('平均坪数',_f(cur.length?T(cur)/cur.length:0,2),'坪/棟',c.hasPrev&&prv.length?`${c.CY}年 ${_f(T(prv)/prv.length,2)}坪/棟`:'')}</div>`;
+  /* 月の推移（月以外）／月なら営業・担当の内訳 */
+  let blocks=[];
+  if(kind!=='m'){
+    const a=Array(12).fill(0),b=Array(12).fill(0);rs.forEach(r=>a[r.m-1]++);c.prevDone.filter(f).forEach(r=>b[r.m-1]++);
+    const nowM=TODAY.getFullYear()===c.Y?TODAY.getMonth()+1:0;
+    blocks.push(`<div class="sum-card" style="grid-column:1/-1"><div class="sum-ch-h"><b>月ごとの棟数</b><span class="sum-lg"><i style="background:#f47230"></i>${c.CY}年<i style="background:#257de0"></i>${c.Y}年</span></div>${_sumMonthChart(b,a,c.Y,nowM,c.CY)}</div>`);
+  }
+  if(kind==='maker'){
+    const ys=_sumYears().filter(y=>y<=TODAY.getFullYear()).sort((a,b)=>a-b).map(y=>[y,_sumRows(y).filter(r=>!r.wait&&_makerGroup(r.maker)===key).length]);
+    const i0=ys.findIndex(x=>x[1]>0);
+    blocks.push(`<div class="sum-card" style="grid-column:1/-1"><div class="sum-ch-h"><b>年別の棟数</b><span style="font-size:11px;color:var(--tx3)">${TODAY.getFullYear()}年は集計中</span></div>${_sumYearChart(i0<0?[]:ys.slice(i0),c.Y)}</div>`);
+  }
+  if(kind!=='sales')blocks.push(`<div class="sum-card"><b style="font-size:13px">営業別</b>${_sumBarsHTML(_sumBreak(rs,r=>r.sales),rs.length)}</div>`);
+  if(kind!=='cad')blocks.push(`<div class="sum-card"><b style="font-size:13px">プレカット担当別</b>${_sumBarsHTML(_sumBreak(rs,r=>r.cad),rs.length)}</div>`);
+  if(kind!=='maker')blocks.push(`<div class="sum-card"><b style="font-size:13px">工務店別</b>${_sumBarsHTML(_sumBreak(rs,r=>_makerGroup(r.maker)),rs.length)}</div>`);
+  blocks.push(`<div class="sum-card"><b style="font-size:13px">坪数の分布</b>${_sumBarsHTML(_SUM_BANDS.map(([lo,hi,l])=>[l,rs.filter(r=>_num(r.tsubo)>=lo&&_num(r.tsubo)<hi).length]),rs.length)}</div>`);
+  html+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0">${blocks.join('')}</div>`;
+  html+=`<div style="font-weight:800;margin:4px 0 6px">物件　<small style="font-weight:400;color:var(--tx3)">${rs.length}件</small></div>
+  <div class="sum-scroll" style="max-height:340px;overflow-y:auto"><table class="sum-tbl"><thead style="position:sticky;top:0"><tr><th>着日</th><th>物件番号</th><th>邸名</th><th>工務店</th><th>坪数</th><th>営業</th><th>担当</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${_jdate(r.d)}</td><td>${esc(r.no||'')}</td><td>${esc(r.name||'')}</td><td>${esc(_makerKey(r.maker))}</td><td class="n">${_f(_num(r.tsubo),2)}</td><td>${esc(r.sales||'')}</td><td>${esc(r.cad||'')}</td></tr>`).join('')}</tbody></table></div>`;
+  const el=document.getElementById('sumDetail');
+  el.innerHTML=`<div class="sum-det-in"><div style="display:flex;align-items:center;gap:10px;margin:0 -18px 12px;padding:10px 18px;background:var(--hdr);border-bottom:1px solid var(--line)"><b style="font-size:16px">${esc(title)}</b><span style="font-size:12px;color:var(--tx3)">${c.Y}年・${c.CY}年と比較</span><span style="flex:1"></span>${kind==='m'?`<button class="btn" onclick="printSumReport(${c.Y},${key})">この月の報告を印刷</button>`:''}<button class="btn btn-gray" onclick="document.getElementById('sumDetail').style.display='none'">✕ 閉じる</button></div>${html}</div>`;
+  el.style.display='flex';
+}
+/* 月の報告（A4 1枚）：当月と年の累計を、比べる年の同じ時期と並べる */
+function printSumReport(Y,m){
+  if(!_sum)return;
+  if(!Y){const d=new Date(TODAY);d.setDate(1);d.setMonth(d.getMonth()-1);Y=d.getFullYear();m=d.getMonth()+1;}
+  const CY=(_sumCtx&&_sumCtx.Y===Y)?_sumCtx.CY:Y-1;
+  const A=_sumRows(Y).filter(r=>!r.wait),B=_sumRows(CY).filter(r=>!r.wait);
+  const T=a=>a.reduce((s,r)=>s+_num(r.tsubo),0),pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+  const am=A.filter(r=>r.m===m),bm=B.filter(r=>r.m===m),ac=A.filter(r=>r.m<=m),bc=B.filter(r=>r.m<=m);
+  const pace=bc.length?Math.round(B.length*ac.length/bc.length):0;
+  const kv=(lab,a,b)=>`<tr><th>${lab}</th><td class="n">${a.length}棟</td><td class="n">${_f(T(a),2)}坪</td><td class="n">${_f(a.length?T(a)/a.length:0,2)}</td><td class="n">${b.length}棟</td><td class="n">${_f(T(b),2)}坪</td><td class="n"><b>${pct(a.length,b.length)}</b></td><td class="n"><b>${pct(T(a),T(b))}</b></td></tr>`;
+  const brk=(fn)=>{const o={};am.forEach(r=>{const k=fn(r)||'（なし）';o[k]=o[k]||[0,0];o[k][0]++;});bm.forEach(r=>{const k=fn(r)||'（なし）';o[k]=o[k]||[0,0];o[k][1]++;});
+    return Object.entries(o).sort((x,y)=>y[1][0]-x[1][0]||y[1][1]-x[1][1]).slice(0,8).map(([k,[a,b]])=>`<tr><td class="nm">${esc(k)}</td><td class="n">${a}</td><td class="n" style="color:#555">${b}</td></tr>`).join('')||'<tr><td colspan="3">なし</td></tr>';};
+  const mA=Array(12).fill(0),mB=Array(12).fill(0);A.forEach(r=>mA[r.m-1]++);B.forEach(r=>mB[r.m-1]++);
+  const ch=_sumMonthChart(mB,mA,Y,m,CY);
+  const sub=(t,body)=>`<div style="flex:1;min-width:0"><div class="sec">${t}</div><table class="bk"><colgroup><col><col style="width:13mm"><col style="width:13mm"></colgroup><tr><th>名前</th><th>${Y}年</th><th>${CY}年</th></tr>${body}</table></div>`;
+  printHTML(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>PC集計 月の報告 ${Y}年${m}月</title><style>${_A4CSS}
+  td.n{text-align:right;white-space:nowrap}table.bk{table-layout:fixed;font-size:8.5pt}table.bk td.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chart svg{width:100%;height:52mm}svg{-webkit-print-color-adjust:exact;print-color-adjust:exact}table{font-size:9.5pt}</style></head><body>
+  <div class="top"><h1>PC集計　${Y}年${m}月の報告</h1><small>出力日 ${_nowStamp()}\n比べる年 ${CY}年</small></div>
+  <table><tr><th></th><th>棟数</th><th>坪数</th><th>坪/棟</th><th>${CY}年 棟数</th><th>${CY}年 坪数</th><th>棟数比</th><th>坪数比</th></tr>
+  ${kv(`${m}月`,am,bm)}${kv(`1〜${m}月の累計`,ac,bc)}</table>
+  <p style="margin:0 0 6px">${bc.length?`1〜${m}月は${CY}年の同じ時期の <b>${pct(ac.length,bc.length)}</b> のペースです。このペースが続くと、${Y}年は 約<b>${pace}棟</b>（${CY}年は ${B.length}棟）。`:''}</p>
+  <div class="sec">月別の棟数（${CY}年 橙・${Y}年 青）</div><div class="chart">${ch.replace('<svg ','<svg preserveAspectRatio="none" ')}</div>
+  <div style="display:flex;gap:10px">${sub(`営業別（${m}月・棟）`,brk(r=>r.sales))}${sub(`プレカット担当別（${m}月・棟）`,brk(r=>r.cad))}${sub(`工務店別（${m}月・棟）`,brk(r=>_makerGroup(r.maker)))}</div>
+  <div class="sec">${m}月の物件（${am.length}件）</div>
+  <table><tr><th>着日</th><th>物件番号</th><th>邸名</th><th>工務店</th><th>坪数</th><th>営業</th><th>担当</th></tr>${am.map(r=>`<tr><td>${_jdate(r.d)}</td><td>${esc(r.no||'')}</td><td>${esc(r.name||'')}</td><td>${esc(_makerKey(r.maker))}</td><td class="n">${_f(_num(r.tsubo),2)}</td><td>${esc(r.sales||'')}</td><td>${esc(r.cad||'')}</td></tr>`).join('')}</table>
+  </body></html>`);
+}
+/* Excelに書き出し：表示中の年の 月別・工務店・明細 */
+async function exportSumExcel(){
+  if(!_sum||!_sumCtx)return;
+  try{await _loadXLSX();}catch(e){alert(e.message);return;}
+  const {Y,CY,lastM,done,prevDone}=_sumCtx;
+  const cads=[...new Set(done.map(r=>r.cad).filter(Boolean))];
+  const sales=[...new Set(done.map(r=>r.sales).filter(Boolean))].sort((a,b)=>{const ia=SUM_SALES_ORDER.indexOf(a),ib=SUM_SALES_ORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib);});
+  const r2=v=>Math.round(v*100)/100;
+  const mon=[['月','棟数','坪数','坪/棟','安松入力','泉入力','安松%',...cads.map(c=>'担当 '+c),...sales.map(n=>'営業 '+n)]];
+  const line=(lab,rs)=>{const t=rs.reduce((s,r)=>s+_num(r.tsubo),0),y=rs.reduce((s,r)=>s+_num(r.yt),0);
+    return [lab,rs.length,r2(t),rs.length?r2(t/rs.length):0,r2(y),r2(t-y),t?r2(y/t*100):0,...cads.map(c=>rs.filter(r=>r.cad===c).length),...sales.map(n=>rs.filter(r=>r.sales===n).length)];};
+  for(let m=1;m<=12;m++)mon.push(line(m+'月',done.filter(r=>r.m===m)));
+  mon.push(line('合計',done));
+  const mk={};done.filter(r=>r.m<=lastM).forEach(r=>{const k=_makerGroup(r.maker);mk[k]=mk[k]||[0,0];mk[k][0]++;});
+  prevDone.filter(r=>r.m<=lastM).forEach(r=>{const k=_makerGroup(r.maker);mk[k]=mk[k]||[0,0];mk[k][1]++;});
+  const mkr=[['工務店',`${Y}年（1〜${lastM}月）`,`${CY}年（同じ期間）`,'増減'],...Object.entries(mk).sort((a,b)=>b[1][0]-a[1][0]).map(([k,[a,b]])=>[k,a,b,a-b])];
+  const det=[['月','着日','物件番号','邸名','工務店','坪数','安松評価','安松坪数','PC工場','営業','担当','出典'],...done.map(r=>[r.m,r.d,r.no||'',r.name||'',r.maker||'',_num(r.tsubo),r.ev||'',_num(r.yt),r.fac||'',r.sales||'',r.cad||'',r.src==='app'?'予定表':'Excel'])];
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(mon),'月別');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(mkr),'工務店');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(det),'明細');
+  XLSX.writeFile(wb,`PC集計表_${Y}年_${_nowStamp().replace(/\//g,'')}.xlsx`);
+}
+/* 列見出しの名前を2行に（岩井社長→岩井／社長、泉(悟)→泉／(悟)）して列を細くする */
+function _nm2(n){n=String(n||'');const m=n.match(/^(.+?)([（(].+[)）])$/);if(m)return esc(m[1])+'<br>'+esc(m[2]);if(/^岩井/.test(n)&&n.length>2)return '岩井<br>'+esc(n.slice(2));return esc(n);}
+function _sumBarPath(x,y,w,base){const r=Math.min(4,w/2,base-y);return `M${x.toFixed(1)},${base} V${(y+r).toFixed(1)} q0,-${r} ${r},-${r} h${(w-2*r).toFixed(1)} q${r},0 ${r},${r} V${base} Z`;}
+function _sumMonthChart(a,b,Y,nowM,CY){
+  const W=640,H=230,L=30,T=12,B=26,ph=H-T-B,pw=W-L-6,mx=Math.max(5,Math.ceil(Math.max(...a,...b)/5)*5);let g='';
+  for(let v=0;v<=mx;v+=mx/5){const y=T+ph-ph*v/mx;g+=`<line x1="${L}" x2="${W-6}" y1="${y}" y2="${y}" stroke="#ececee"/><text x="${L-5}" y="${y+4}" text-anchor="end" font-size="10" fill="#636366">${v}</text>`;}
+  const cw=pw/12,bw=(cw-10)/2;
+  for(let i=0;i<12;i++){const x0=L+i*cw+5;
+    [[a[i],'#f47230',CY],[b[i],'#257de0',Y]].forEach(([v,c,yr],j)=>{if(!v)return;const x=x0+j*(bw+2),y=T+ph-ph*v/mx;g+=`<path d="${_sumBarPath(x,y,bw,T+ph)}" fill="${c}"><title>${yr}年${i+1}月 ${v}棟</title></path>`;});
+    g+=`<text x="${L+i*cw+cw/2}" y="${H-8}" text-anchor="middle" font-size="10.5" fill="${i+1===nowM?'#c07000':'#636366'}">${i+1}月</text>`;}
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="月別の棟数">${g}<line x1="${L}" x2="${W-6}" y1="${T+ph}" y2="${T+ph}" stroke="#c6c6cc"/></svg>`;
+}
+function _sumYearChart(ys,Y){
+  if(!ys.length)return '<div style="color:#888;font-size:12px;padding:20px">データがありません</div>';
+  const W=460,H=230,L=34,T=18,B=26,ph=H-T-B,pw=W-L-6,mx=Math.max(10,Math.ceil(Math.max(...ys.map(x=>x[1]))/100)*100);let g='';
+  for(let v=0;v<=mx;v+=mx/(mx>=300?3:2)){const y=T+ph-ph*v/mx;g+=`<line x1="${L}" x2="${W-6}" y1="${y}" y2="${y}" stroke="#ececee"/><text x="${L-5}" y="${y+4}" text-anchor="end" font-size="10" fill="#636366">${Math.round(v)}</text>`;}
+  const cw=pw/ys.length,bw=Math.min(30,cw-8);
+  ys.forEach(([y_,v],i)=>{const x=L+i*cw+(cw-bw)/2,y=T+ph-ph*v/mx,c=y_===Y?'#257de0':'#9db9df';
+    g+=`<path d="${_sumBarPath(x,y,bw,T+ph)}" fill="${c}"><title>${y_}年 ${v}棟</title></path><text x="${x+bw/2}" y="${y-4}" text-anchor="middle" font-size="10" fill="#1d1d1f"${y_===Y?' font-weight="700"':''}>${v}</text><text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="10" fill="#636366">${String(y_).slice(2)}年</text>`;});
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="年別の棟数">${g}<line x1="${L}" x2="${W-6}" y1="${T+ph}" y2="${T+ph}" stroke="#c6c6cc"/></svg>`;
+}
 function renderSummary(){
   if(!_sum)return;
   const Y=+document.getElementById('sumYear').value||TODAY.getFullYear();
@@ -4405,44 +5013,74 @@ function renderSummary(){
   const ex=done.filter(r=>r.src==='excel').length,ap=done.length-ex;
   document.getElementById('sumNote').textContent=`Excel ${ex}件・予定表 ${ap}件　${_jdate(cut)}から予定表の登録を使います`;
   /* 列：CAD担当・営業 */
-  const cadNames=['安松','泉',...new Set(done.map(r=>_plain(r.cad)).filter(n=>n&&n!=='安松'&&n!=='泉'))];
-  const sales=[...new Set(done.map(r=>r.sales).filter(Boolean))];
+  const cadNames=['安松','泉(悟)',...new Set(done.map(r=>r.cad).filter(n=>n&&n!=='安松'&&n!=='泉(悟)'))];
+  const sales=[...new Set([...done.map(r=>r.sales),...(state.salesStaff||[]).map(_sumName)].filter(Boolean))];
   sales.sort((a,b)=>{const ia=SUM_SALES_ORDER.indexOf(a),ib=SUM_SALES_ORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b,'ja');});
-  const agg=rs=>{const o={n:rs.length,t:0,y:0,cad:{},sl:{}};rs.forEach(r=>{o.t+=_num(r.tsubo);o.y+=_num(r.yt);const c=_plain(r.cad);if(c)o.cad[c]=(o.cad[c]||0)+1;if(r.sales)o.sl[r.sales]=(o.sl[r.sales]||0)+1;});return o;};
+  const agg=rs=>{const o={n:rs.length,t:0,y:0,cad:{},sl:{}};rs.forEach(r=>{o.t+=_num(r.tsubo);o.y+=_num(r.yt);const c=r.cad;if(c)o.cad[c]=(o.cad[c]||0)+1;if(r.sales)o.sl[r.sales]=(o.sl[r.sales]||0)+1;});return o;};
   const tot=agg(done);
   const nowM=TODAY.getFullYear()===Y?TODAY.getMonth()+1:(Y<TODAY.getFullYear()?13:0);
   const row=(lab,o,cls,attr)=>`<tr class="${cls||''}"${attr||''}><td style="text-align:center;font-weight:700">${lab}</td>${_td(o.n)}${_td(o.t,2)}${_td(o.n?o.t/o.n:0,2)}${_td(o.y,2)}${_td(o.t-o.y,2)}
-    <td class="n" style="min-width:96px">${o.t?`<span class="sum-bar" style="width:${Math.round(o.y/o.t*50)}px"></span>${_f(o.y/o.t*100,1)}%`:'<span class="z">—</span>'}</td>
+    <td class="n" style="min-width:78px">${o.t?`<span class="sum-bar" style="width:${Math.round(o.y/o.t*36)}px"></span>${_f(o.y/o.t*100,1)}%`:'<span class="z">—</span>'}</td>
     ${cadNames.map(c=>_td(o.cad[c])).join('')}${sales.map(n=>_td(o.sl[n])).join('')}</tr>`;
   let months='';
   for(let m=1;m<=12;m++){
     const o=agg(done.filter(r=>r.m===m)),w=wait.filter(r=>r.m===m).length;
     const lab=m+'月'+(m===nowM?'<br><small style="font-weight:400;color:#c07000">集計中</small>':'')+(w?`<br><small style="font-weight:400;color:#888">着日待ち${w}</small>`:'');
-    months+=row(lab,o,'mrow'+(_sumMonth===m?' sel':''),` onclick="_sumMonth=_sumMonth===${m}?0:${m};renderSummary()" title="クリックでこの月の明細だけ表示"`);
+    months+=row(lab,o,'mrow'+(_sumMonth===m?' sel':''),` onclick="openSumDetail('m',${m})" title="クリックでこの月の詳細"`);
   }
-  /* 工務店 */
-  const mk={};done.forEach(r=>{const k=_makerKey(r.maker)||'（未入力）';mk[k]=(mk[k]||0)+1;});
-  const mks=Object.entries(mk).sort((a,b)=>b[1]-a[1]);const top=mks.slice(0,12),rest=mks.slice(12).reduce((s,x)=>s+x[1],0);
-  if(rest)top.push(['その他',rest]);
-  const mx=Math.max(1,...top.map(x=>x[1]));
-  const mkHTML=top.map(([n,c])=>`<tr><td style="max-width:170px;overflow:hidden;text-overflow:ellipsis" title="${esc(n)}">${esc(n)}</td><td class="n">${c}</td><td><span class="sum-bar" style="width:${Math.round(c/mx*90)}px"></span>${done.length?_f(c/done.length*100,1):0}%</td></tr>`).join('')||'<tr><td colspan="3" style="color:#888">なし</td></tr>';
+  /* 比べる期間：今年は集計が済んだ月まで（今月の前の月まで）、過去の年は1年分。前年の同じ月と比べる */
+  const lastM=nowM>=13||!nowM?12:Math.max(1,nowM-1);
+  const cmpYs=_sumYears().filter(y=>y<Y);
+  const CY=cmpYs.includes(_sumCmpY)?_sumCmpY:(cmpYs[0]||Y-1);
+  document.getElementById('sumCmp').innerHTML=cmpYs.map(y=>`<option value="${y}"${y===CY?' selected':''}>${y}年と比較</option>`).join('')||'<option>比べる年なし</option>';
+  const prevDone=_sumRows(CY).filter(r=>!r.wait);
+  const inP=r=>r.m<=lastM;
+  const cur=agg(done.filter(inP)),prv=agg(prevDone.filter(inP)),hasPrev=prevDone.length>0;
+  /* 工務店（今年の多い順に12社、前年の同じ期間と比べる） */
+  const mk={},mkp={};done.filter(inP).forEach(r=>{const k=_makerGroup(r.maker);mk[k]=(mk[k]||0)+1;});
+  prevDone.filter(inP).forEach(r=>{const k=_makerGroup(r.maker);mkp[k]=(mkp[k]||0)+1;});
+  const mks=Object.entries(mk).sort((a,b)=>b[1]-a[1]);const top=mks.slice(0,12);
+  const restN=mks.slice(12).reduce((s,x)=>s+x[1],0),restP=Object.entries(mkp).filter(([k])=>!top.some(t=>t[0]===k)).reduce((s,x)=>s+x[1],0);
+  if(restN||restP)top.push(['その他',restN,restP]);
+  const dlt=(a,b)=>{const d=a-b;return d>0?`▲ ${d}`:d<0?`▼ ${-d}`:'－';};
+  const mkHTML=top.map(([n,c,pp])=>{const p0=pp!=null?pp:(mkp[n]||0);return `<tr><td style="max-width:200px;white-space:normal"${n==='その他'?'':` class="sum-click" onclick="openSumDetail('maker','${esc(n)}')"`} title="${esc(n)}">${n==='その他'?'その他':_makerLabel(n)}</td><td class="n" style="color:var(--tx3)">${hasPrev?p0:'—'}</td><td class="n">${c}</td><td class="n" style="font-weight:700">${hasPrev?dlt(c,p0):''}</td></tr>`;}).join('')||'<tr><td colspan="4" style="color:#888">なし</td></tr>';
+  /* グラフ */
+  const mN=rs=>{const a=Array(12).fill(0);rs.forEach(r=>{if(r.m>=1&&r.m<=12)a[r.m-1]++;});return a;};
+  const chM=_sumMonthChart(mN(prevDone),mN(done),Y,nowM,CY);
+  const yrs=_sumYears().filter(y=>y<=TODAY.getFullYear()).sort((a,b)=>a-b).map(y=>[y,_sumRows(y).filter(r=>!r.wait).length]).filter(x=>x[1]);
+  const chY=_sumYearChart(yrs,Y);
+  /* これからの予定（予定表の着日待ち） */
+  const tm=TODAY.getMonth()+1,nm=tm%12+1,ny=tm===12?TODAY.getFullYear()+1:TODAY.getFullYear();
+  const waitAll=state.properties.map(p=>_firstPc(p)).filter(d=>d&&d>=isoDate(TODAY));
+  const wThis=waitAll.filter(d=>d.slice(0,7)===`${TODAY.getFullYear()}-${zp(tm)}`).length,wNext=waitAll.filter(d=>d.slice(0,7)===`${ny}-${zp(nm)}`).length;
+  const prevNext=_sumRows(ny===Y?CY:ny-1).filter(r=>!r.wait&&r.m===nm).length;
+  const prevYearN=prevDone.length,paceN=prv.n?Math.round(prevYearN*cur.n/prv.n):0;
+  const pill=t=>`<span class="sum-pill">${t}</span>`;
+  const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+  const per=lastM===12?'1年':`1〜${lastM}月`;
   /* 明細 */
+  _sumCtx={Y,CY,lastM,done,prevDone,hasPrev};
   const det=all.filter(r=>!_sumMonth||r.m===_sumMonth);
   const detHTML=det.map(r=>`<tr class="${r.wait?'wait':''}"><td class="n">${r.m}</td><td>${r.d?_jdate(r.d):''}</td><td>${esc(r.no||'')}</td><td>${esc(r.name||'')}</td><td>${esc(_makerKey(r.maker))}</td><td class="n">${_f(_num(r.tsubo),2)}</td><td>${esc(r.ev||'')}</td><td class="n">${_f(_num(r.yt),2)}</td><td>${esc(r.fac||'')}</td><td>${esc(r.sales||'')}</td><td>${esc(r.cad||'')}</td><td><span class="sum-src ${r.src==='app'?'app':''}">${r.src==='app'?'予定表':'Excel'}</span></td><td>${r.wait?'着日待ち':'確定'}</td></tr>`).join('')||'<tr><td colspan="13" style="color:#888">データがありません。右上の「Excelを取り込む」から集計表のExcelを読み込んでください。</td></tr>';
   document.getElementById('sumBody').innerHTML=`
+  ${hasPrev&&prv.n?`<div class="sum-pace"><b>ペース</b>　${per}は${CY}年の同じ時期の <b class="big">${pct(cur.n,prv.n)}</b>（棟数）・<b class="big">${pct(cur.t,prv.t)}</b>（坪数）${lastM<12?`　このペースが続くと、${Y}年は 約<b class="big">${paceN}棟</b>（${CY}年は ${prevYearN}棟）`:''}</div>`:''}
   <div class="sum-kpis">
-    <div class="sum-kpi"><small>棟数</small><b>${_f(tot.n)}</b><span>棟${wait.length?`（ほか着日待ち ${wait.length}棟）`:''}</span></div>
-    <div class="sum-kpi"><small>坪数</small><b>${_f(tot.t,2)}</b><span>坪　平均 ${_f(tot.n?tot.t/tot.n:0,2)}坪/棟</span></div>
-    <div class="sum-kpi"><small>安松入力</small><b>${tot.t?_f(tot.y/tot.t*100,1):'0'}%</b><span>${_f(tot.y,2)}坪</span></div>
-    <div class="sum-kpi"><small>CAD担当（棟）</small><b style="font-size:18px">${cadNames.map(c=>`${esc(c)} ${tot.cad[c]||0}`).join('　')}</b></div>
+    <div class="sum-kpi"><small>棟数（${per}）</small><b>${_f(cur.n)}</b><span>棟</span><div class="sum-cmp">${hasPrev?`${CY}年同期 ${_f(prv.n)}棟　${pill((cur.n>=prv.n?'▲ ':'▼ ')+Math.abs(cur.n-prv.n)+'棟')}`:'比べる年のデータなし'}</div></div>
+    <div class="sum-kpi"><small>坪数（${per}）</small><b>${_f(cur.t,2)}</b><span>坪</span><div class="sum-cmp">${hasPrev?`${CY}年同期 ${_f(prv.t,2)}坪　${pill(pct(cur.t,prv.t))}`:'比べる年のデータなし'}</div></div>
+    <div class="sum-kpi"><small>平均坪数（${per}）</small><b>${_f(cur.n?cur.t/cur.n:0,2)}</b><span>坪/棟</span><div class="sum-cmp">${hasPrev&&prv.n?`${CY}年 ${_f(prv.t/prv.n,2)}坪/棟　${pill(((cur.n?cur.t/cur.n:0)>=prv.t/prv.n?'▲ ':'▼ ')+_f(Math.abs((cur.n?cur.t/cur.n:0)-prv.t/prv.n),2)+'坪')}`:'比べる年のデータなし'}</div></div>
+    <div class="sum-kpi"><small>これからの予定（予定表の着日待ち）</small><b>${wThis} / ${wNext}</b><span>棟</span><div class="sum-cmp">${tm}月の残り ${wThis}棟・${nm}月 ${wNext}棟　<span style="color:var(--tx3)">${ny===Y?CY:ny-1}年の${nm}月 ${prevNext}棟</span></div></div>
   </div>
   <div class="sum-grid">
-    <div class="sum-scroll"><table class="sum-tbl">
-      <thead><tr><th rowspan="2">月</th><th colspan="3">全体</th><th colspan="3">CAD評価坪数（坪）</th><th colspan="${cadNames.length}">CAD担当（棟）</th>${sales.length?`<th colspan="${sales.length}">営業別（棟）</th>`:''}</tr>
-      <tr><th>棟数</th><th>坪数</th><th>坪/棟</th><th>安松入力</th><th>泉入力</th><th>安松%</th>${cadNames.map(c=>`<th>${esc(c)}</th>`).join('')}${sales.map(n=>`<th>${esc(n)}</th>`).join('')}</tr></thead>
+    <div class="sum-scroll"><table class="sum-tbl sum-mon">
+      <thead><tr><th rowspan="2">月</th><th colspan="3">全体</th><th colspan="3">CAD評価坪数（坪）</th><th colspan="${cadNames.length}">プレカット担当（棟）</th>${sales.length?`<th colspan="${sales.length}">営業別（棟）</th>`:''}</tr>
+      <tr><th>棟数</th><th>坪数</th><th>坪/棟</th><th>安松入力</th><th>泉入力</th><th>安松%</th>${cadNames.map(c=>`<th class="sum-click sum-k" onclick="openSumDetail('cad','${esc(c)}')" title="${esc(c)}さんの詳細">${_nm2(c)}</th>`).join('')}${sales.map(n=>`<th class="sum-click sum-k" onclick="openSumDetail('sales','${esc(n)}')" title="${esc(n)}さんの詳細">${_nm2(n)}</th>`).join('')}</tr></thead>
       <tbody>${months}</tbody><tfoot>${row('合計',tot)}</tfoot></table></div>
-    <div><table class="sum-tbl"><thead><tr><th>主要工務店</th><th>棟数</th><th>割合</th></tr></thead><tbody>${mkHTML}</tbody></table>
-      <div style="font-size:11px;color:var(--tx3);margin-top:8px;line-height:1.6">予定表の物件は、PC着日（複数あるときは最初の日）の翌日に自動で登録されます。登録の後で着日を変えると、新しい着日で登録し直します。月の行を押すと、その月の明細だけを表示します。</div></div>
+    <div><table class="sum-tbl"><thead><tr><th>主要工務店（${per}）</th><th>${CY}年</th><th>${Y}年</th><th>増減</th></tr></thead><tbody>${mkHTML}</tbody></table>
+      <div style="font-size:11px;color:var(--tx3);margin-top:8px;line-height:1.6">${Y}年の棟数が多い順に12社。左の年は同じ期間の棟数です。月・営業・担当・工務店の名前を押すと、詳細が開きます。</div></div>
+  </div>
+  <div class="sum-charts">
+    <div class="sum-card"><div class="sum-ch-h"><b>月別の棟数　${CY}年と比べる</b><span class="sum-lg"><i style="background:#f47230"></i>${CY}年<i style="background:#257de0"></i>${Y}年</span></div>${chM}</div>
+    <div class="sum-card"><div class="sum-ch-h"><b>年別の棟数</b><span style="font-size:11px;color:var(--tx3)">${TODAY.getFullYear()}年は集計中</span></div>${chY}</div>
   </div>
   <div style="font-weight:800;margin:16px 0 6px">明細${_sumMonth?`（${_sumMonth}月）`:''}　<small style="font-weight:400;color:var(--tx3)">${det.length}件</small></div>
   <div class="sum-scroll" style="max-height:460px;overflow-y:auto"><table class="sum-tbl"><thead style="position:sticky;top:0"><tr><th>月</th><th>着日</th><th>物件番号</th><th>邸名</th><th>工務店</th><th>坪数</th><th>安松評価</th><th>安松坪数</th><th>PC工場</th><th>営業</th><th>CAD</th><th>出典</th><th>状態</th></tr></thead><tbody>${detHTML}</tbody></table></div>`;
@@ -4546,7 +5184,9 @@ async function _loadMe(u){
   const ref=db.ref('users/'+u.uid);
   let v=(await ref.once('value')).val();
   if(!v){
-    const any=(await db.ref('users').limitToFirst(1).once('value')).exists();
+    /* 登録のない人は users の一覧を読めない（読めない＝もう誰かが登録されている） */
+    let any=true;
+    try{any=(await db.ref('users').limitToFirst(1).once('value')).exists();}catch(e){console.warn(e);}
     if(any)return null;
     v={name:(u.email||'').split('@')[0],email:u.email||'',role:'admin',at:Date.now()};
     await ref.set(v); /* 最初の1人は管理者 */
