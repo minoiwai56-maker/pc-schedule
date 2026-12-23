@@ -261,7 +261,7 @@ tr.r-sub>td{height:20px}
 .dv-tbl th{font-size:11px;color:var(--tx3);font-weight:600;text-align:left;padding:4px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
 .dv-tbl td{padding:4px 4px;border-bottom:1px solid var(--grid);vertical-align:middle}
 .dv-tbl input[type=text],.dv-tbl input[type=date],.dv-tbl input[type=time],.dv-tbl select{border:1px solid var(--inpl);border-radius:5px;padding:4px 5px;font:inherit;font-size:12px;background:var(--inp);color:var(--tx);width:100%}
-.dv-tbl .t-date{min-width:128px;width:128px}.dv-tbl .t-pcpick{width:auto;min-width:0;margin-left:3px;padding:4px 2px}.dv-tbl .t-time,.dv-tbl .t-load{min-width:86px}.dv-tbl .t-mat{min-width:108px}.dv-tbl .t-car{min-width:110px}.dv-tbl .t-veh{min-width:96px}.dv-tbl .t-drop{min-width:120px}
+.dv-tbl input.t-date{min-width:120px;width:120px}.dv-tbl select.t-pcpick{width:auto;min-width:0;margin-left:3px;padding:4px 2px}.dv-tbl .t-time,.dv-tbl .t-load{min-width:86px}.dv-tbl .t-mat{min-width:108px}.dv-tbl .t-car{min-width:110px}.dv-tbl .t-veh{min-width:96px}.dv-tbl .t-drop{min-width:120px}
 .dv-tbl .t-fl{white-space:nowrap}.dv-tbl .t-fl label{display:inline-flex;align-items:center;gap:2px;margin-right:6px;font-size:11.5px;cursor:pointer}
 .dv-tbl .dv-no{font-weight:800;font-size:14px;text-align:center;width:26px}
 .dv-del{padding:0 8px!important;height:24px!important}
@@ -481,6 +481,8 @@ body.test-mode .app-header{background:#fff4e0}
 .lg-filter{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
 .lg-filter select,.lg-filter input{font:inherit;font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:#fff;color:var(--tx)}
 .lg-filter input{width:150px}
+/* 絞り込みが増えたぶん、横幅の狭い画面でも凡例と1段に収める */
+@media screen and (min-width:768px) and (max-width:1700px){.legend{gap:8px}.lg-filter{gap:4px}.lg-filter select{max-width:104px;padding:3px 2px}.lg-filter input{width:124px}}
 .lg-filter.active select:not([data-v=""]),.lg-filter.active input:not(:placeholder-shown){border-color:var(--acc);background:#eef5ff}
 .flt-clear{border:0;background:transparent;color:var(--acc);font:inherit;font-size:11.5px;cursor:pointer;display:none}
 .lg-filter.active .flt-clear{display:inline}
@@ -508,6 +510,7 @@ body.test-mode .app-header{background:#fff4e0}
 .ml-dh .hol{font-size:11px;font-weight:500;color:var(--redtx)}
 .ml-item{display:flex;align-items:center;gap:8px;padding:5px 2px;font-size:13px;border-bottom:1px solid var(--grid)}
 .ml-item .cell-event,.ml-item .cell-text{margin:0;flex:none;font-size:11px;min-width:60px;cursor:default}
+.ml-item .ml-trip{margin:0;flex:none;font-size:11px;min-width:60px;justify-content:center;cursor:default}
 .ml-item .ml-name{font-weight:600}.ml-item .ml-sub{font-size:11px;color:var(--tx3)}
 .ml-empty{color:var(--tx3);font-size:13px;padding:20px 0;text-align:center}
 </style>
@@ -583,6 +586,7 @@ body.test-mode .app-header{background:#fff4e0}
   <span class="last-update" id="lastUpdate"></span>
   <span class="lg-filter" id="fltBox">
     <select id="flt_pc" data-v="" onchange="setFilter()" aria-label="PC担当で絞り込み"><option value="">PC担当：全員</option></select>
+    <select id="flt_sales" data-v="" onchange="setFilter()" aria-label="営業担当で絞り込み"><option value="">営業：全員</option></select>
     <select id="flt_factory" data-v="" onchange="setFilter()" aria-label="工場で絞り込み"><option value="">工場：すべて</option></select>
     <select id="flt_deliv" data-v="" onchange="setFilter()" aria-label="配送で絞り込み"><option value="">配送：すべて</option></select>
     <input id="flt_q" type="search" placeholder="物件名・工務店で検索" oninput="setFilter()" aria-label="物件名・工務店で検索">
@@ -642,8 +646,9 @@ body.test-mode .app-header{background:#fff4e0}
         <select id="f_floors">
           <option value="">-</option>
           <option value="平屋">平屋</option>
-          <option value="2階">2階</option>
-          <option value="3階">3階</option>
+          <option value="2階建て">2階建て</option>
+          <option value="3階建て">3階建て</option>
+          <option value="平屋/2階建て">平屋/2階建て</option>
         </select>
       </div>
     </div></div></section>
@@ -849,7 +854,7 @@ body.test-mode .app-header{background:#fff4e0}
         </select>
         <label style="font-size:12px">経過した物件を自動削除</label>
       </div>
-      <div style="font-size:10px;color:#888;margin-top:6px">アプリ起動時に自動チェックします。削除前に確認ダイアログが表示されます。</div>
+      <div style="font-size:10px;color:#888;margin-top:6px">アプリ起動時に自動チェックします。削除前に確認ダイアログが表示されます。上棟や便など、これからの予定がある物件は対象にしません。</div>
     </div>
     <div class="settings-section">
       <h3>バックアップ</h3>
@@ -1005,7 +1010,7 @@ body.test-mode .app-header{background:#fff4e0}
 
 <!-- 配送詳細 -->
 <div class="modal-overlay" id="delivModal" style="display:none">
-  <div class="modal" style="width:1120px">
+  <div class="modal" style="width:min(1300px,96vw);max-width:none">
     <div style="display:flex;align-items:center;gap:12px;margin:0 -20px 14px;padding:10px 20px;background:var(--hdr);border-bottom:1px solid var(--line);flex-wrap:wrap">
       <h2 id="dvTitle" style="margin:0;padding:0;background:none;border:0">配送詳細</h2>
       <span id="dvSub" style="font-size:12px;color:var(--tx3)"></span>
@@ -1101,7 +1106,7 @@ body.test-mode .app-header{background:#fff4e0}
 let HOLIDAYS={}; /* { 'YYYY-MM-DD': '祝日名' } */
 let _holidayFetched=false;
 
-/* 固定祝日フォールバック（2025〜2026年主要祝日） */
+/* 固定祝日フォールバック（2025〜2027年主要祝日） */
 const HOLIDAY_FALLBACK={
   '2025-01-01':'元日','2025-01-13':'成人の日','2025-02-11':'建国記念の日',
   '2025-02-23':'天皇誕生日','2025-02-24':'天皇誕生日 振替','2025-03-20':'春分の日',
@@ -1116,7 +1121,13 @@ const HOLIDAY_FALLBACK={
   '2026-05-06':'こどもの日 振替','2026-07-20':'海の日','2026-08-11':'山の日',
   '2026-09-21':'敬老の日','2026-09-22':'国民の休日','2026-09-23':'秋分の日',
   '2026-10-12':'スポーツの日','2026-11-03':'文化の日','2026-11-23':'勤労感謝の日',
+  '2027-01-01':'元日','2027-01-11':'成人の日','2027-02-11':'建国記念の日',
+  '2027-02-23':'天皇誕生日','2027-03-21':'春分の日','2027-03-22':'春分の日 振替','2027-04-29':'昭和の日',
+  '2027-05-03':'憲法記念日','2027-05-04':'みどりの日','2027-05-05':'こどもの日',
+  '2027-07-19':'海の日','2027-08-11':'山の日','2027-09-20':'敬老の日','2027-09-23':'秋分の日',
+  '2027-10-11':'スポーツの日','2027-11-03':'文化の日','2027-11-23':'勤労感謝の日',
 };
+HOLIDAYS=HOLIDAY_FALLBACK; /* 最新の祝日を取得するまでのあいだも、祝日の判定ができるように */
 
 async function fetchHolidays(){
   if(_holidayFetched)return;
@@ -1230,7 +1241,7 @@ function mergeData(b,l,r){
   new Set([...Object.keys(b),...Object.keys(l),...Object.keys(r)]).forEach(k=>{
     let v;
     if(k==='properties')v=_mergeProps(b[k],l[k],r[k]);
-    else if(k==='cellTexts'||k==='rentalTexts'||k==='factorySent'||k==='carrierSent'||k==='carrierSentAt'||k==='propNos'||k==='mailTpls'||k==='mailTplSel')v=_mergeMap(b[k],l[k],r[k]);
+    else if(k==='cellTexts'||k==='rentalTexts'||k==='factorySent'||k==='factorySentBy'||k==='carrierSent'||k==='carrierSentAt'||k==='propNos'||k==='mailTpls'||k==='mailTplSel')v=_mergeMap(b[k],l[k],r[k]);
     else v=_eq(l[k],b[k])?r[k]:l[k];
     if(v!==undefined)out[k]=v;
   });
@@ -1288,13 +1299,20 @@ function _saveFailed(msg){
   setSaveState('error');
   showAlert('保存できていません。この画面での変更はサーバーに届いていません（'+msg.slice(0,80)+'）');
 }
+/* 別経路（REST）で読む。ログインしている人だけ読めるので、ログインの証明（トークン）を付ける */
+async function _restGet(path){
+  const u=auth.currentUser;if(!u)throw new Error('未ログイン');
+  const r=await fetch(firebaseConfig.databaseURL+'/'+path.split('/').map(encodeURIComponent).join('/')+'.json?auth='+encodeURIComponent(await u.getIdToken()),{cache:'no-store'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return r.json();
+}
 /* 保存後、サーバーに本当に入ったかを別経路（REST）で確かめる */
 function _verifySaved(at){
-  const url=firebaseConfig.databaseURL+'/'+DB_PATH+'/meta/at.json?t='+Date.now();
-  fetch(url,{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status)))
-    .then(v=>{
-      if(typeof v!=='number'||v<at){_saveFailed('サーバーの内容が更新されていません');}
-    })
+  const read=()=>_restGet(DB_PATH+'/meta/at');
+  const ok=v=>typeof v==='number'&&(v>=at||(_remote&&_remote.meta&&_remote.meta.at===v)); /* 後から他の人が保存した（時計のずれ）なら正常 */
+  read().then(v=>ok(v)?null:new Promise(r=>setTimeout(r,3000)).then(read).then(v2=>{ /* 念のため少し待ってもう一度 */
+      if(!ok(v2))_saveFailed('サーバーの内容が更新されていません');
+    }))
     .catch(e=>console.warn('verify skipped',e)); /* 確認自体の通信失敗は警告しない */
 }
 
@@ -1410,6 +1428,7 @@ function _afterFirstSync(){
   setSaveState('ok');
   startupCheck();
   dailyBackup();
+  migrateFactorySent();
   setTimeout(registerSummary,200);
   setTimeout(checkAutoDelete,300);
 }
@@ -1425,8 +1444,7 @@ function startupCheck(){
   p.then(()=>{
     clearTimeout(to);
     /* 別経路（REST）で読み戻して確認。確認用の通信自体が失敗したときは警告しない */
-    fetch(firebaseConfig.databaseURL+'/'+(IS_TEST?'backups_test':'backups')+'/health/'+encodeURIComponent(key)+'/at.json?t='+v,{cache:'no-store'})
-      .then(r=>r.ok?r.json():null)
+    _restGet((IS_TEST?'backups_test':'backups')+'/health/'+key+'/at')
       .then(x=>{if(typeof x==='number'&&x<v)_saveFailed('起動時チェック：書き込んだ内容を読み戻せません');})
       .catch(e=>console.warn('startup verify skipped',e));
   },e=>{clearTimeout(to);_saveFailed('起動時チェック：サーバーに書き込めません（'+String(e&&e.message||e)+'）');});
@@ -1501,6 +1519,7 @@ function restoreBackup(key){
     Object.keys(_undoSnap()).forEach(k=>{if(!(k in data))delete state[k];});
     Object.assign(state,JSON.parse(JSON.stringify(data)));
     migratePcdate();
+    syncSummaryRows(true);
     renderTable();
     scheduleAutoSave();
     closeModal('settingsModal');
@@ -1538,6 +1557,7 @@ function undoLast(){
   Object.keys(cur).forEach(k=>{if(!(k in merged))delete state[k];});
   Object.assign(state,JSON.parse(JSON.stringify(merged)));
   migratePcdate();
+  syncSummaryRows(true); /* 集計表の行も元の内容に戻す */
   _undoBase=_undoSnap();
   renderTable();
   scheduleAutoSave();
@@ -1711,6 +1731,8 @@ function calcCellFs(text,maxPx){
 }
 
 /* 坪数を「##.##坪」形式に整形 */
+/* 階数の書き方をそろえる（以前の「2階」「3階」は「2階建て」「3階建て」として扱う） */
+function normFloors(v){v=String(v||'').trim();return /^[23]階$/.test(v)?v+'建て':v;}
 function fmtTsubo(v){
   if(!v)return'';
   const s=String(v).replace(/[坪\s]/g,'').replace(/[^\d.]/g,'');
@@ -1816,6 +1838,7 @@ function saveData(){
   if(IS_VIEW_MODE)return;
   clearTimeout(_ast);
   _localRev++;
+  syncSummaryRows();
   _recordUndo();
   /* LocalStorageにも保存（オフライン対応）*/
   const s={...state};delete s.dragData;
@@ -1837,6 +1860,7 @@ let _ast=null;
 function scheduleAutoSave(){
   if(IS_VIEW_MODE)return;
   _localRev++; /* 未保存の変更あり → 保存が終わるまで受信で上書きしない */
+  syncSummaryRows();
   _recordUndo();
   if(_saveState!=='error'&&_saveState!=='offline')setSaveState('pending');
   clearTimeout(_ast);_ast=setTimeout(saveData,300);
@@ -2206,10 +2230,11 @@ function propWarnings(p){
 }
 
 /* ===== 絞り込み（PC担当・工場・名前検索）===== */
-const _flt={pc:'',factory:'',deliv:'',q:''};
-function filterActive(){return !!(_flt.pc||_flt.factory||_flt.deliv||_flt.q)}
+const _flt={pc:'',sales:'',factory:'',deliv:'',q:''};
+function filterActive(){return !!(_flt.pc||_flt.sales||_flt.factory||_flt.deliv||_flt.q)}
 function matchFilter(p){
   if(_flt.pc&&(p.pc||'')!==_flt.pc)return false;
+  if(_flt.sales&&(_flt.sales==='__unset__'?!!p.sales:p.sales!==_flt.sales))return false;
   if(_flt.factory&&(_flt.factory==='__unset__'?!!p.pcFactory:p.pcFactory!==_flt.factory))return false;
   if(_flt.deliv){const cs=carriersOf(p);if(_flt.deliv==='__out__'?!cs.length:!cs.includes(_flt.deliv))return false;}
   if(_flt.q){
@@ -2221,13 +2246,14 @@ function matchFilter(p){
 }
 function setFilter(){
   _flt.pc=document.getElementById('flt_pc').value;
+  _flt.sales=document.getElementById('flt_sales').value;
   _flt.factory=document.getElementById('flt_factory').value;
   _flt.deliv=document.getElementById('flt_deliv').value;
   _flt.q=document.getElementById('flt_q').value.trim();
   renderTable();
 }
 function clearFilter(){
-  ['flt_pc','flt_factory','flt_deliv','flt_q'].forEach(id=>document.getElementById(id).value='');
+  ['flt_pc','flt_sales','flt_factory','flt_deliv','flt_q'].forEach(id=>document.getElementById(id).value='');
   setFilter();
 }
 function refreshFilterOptions(){
@@ -2241,6 +2267,8 @@ function refreshFilterOptions(){
     sel.dataset.v=sel.value;
   };
   fill('flt_pc','PC担当：全員',state.pcStaff||[]);
+  /* 担当者マスタの順。マスタから外した人も、物件に残っていれば選べる */
+  fill('flt_sales','営業：全員',[...new Set([...(state.salesStaff||[]),...state.properties.map(p=>p.sales)].filter(Boolean))],'<option value="__unset__">営業：未設定</option>');
   fill('flt_factory','工場：すべて',state.pcFactories||[],'<option value="__unset__">工場：未設定</option>');
   fill('flt_deliv','配送：すべて',(state.carriers||[]).map(c=>c.name).filter(Boolean),'');
   {const sel=document.getElementById('flt_deliv');if(sel){const cur=_flt.deliv;sel.insertAdjacentHTML('beforeend','<option value="__out__">配送：外注のみ</option>');sel.value=cur;if(sel.value!==cur)sel.value='';sel.dataset.v=sel.value;}}
@@ -2271,7 +2299,7 @@ function openEditModal(id){
   }
   _setSel('f_makerStaff',p.makerStaff||'');
   document.getElementById('f_tsubo').value=p.tsubo||'';
-  _setSel('f_floors',p.floors||'');
+  _setSel('f_floors',normFloors(p.floors));
   const pcs=(p.pcdates&&p.pcdates.length?p.pcdates:(p.pcdate?[p.pcdate]:[])).filter(Boolean);
   pcs.forEach((d,i)=>{
     if(i>0)addPcdateField();
@@ -2306,9 +2334,17 @@ function readDelivForm(p){
   applyDelivVal(p,'raw',document.getElementById('f_rawDeliv').value||'own');
   p.rawdates=Array.from(new Set(Array.from(document.querySelectorAll('.f_rawdate_item')).map(i=>normDate(i.value)).filter(Boolean))).sort();
 }
+/* 登録・編集画面で新しく入れた・変えた日付（前からの日付は止めない） */
+function _formOffDates(p){
+  const old=p?pcDatesOf(p).map(normDate):[],v=id=>normDate(document.getElementById(id).value);
+  const list=Array.from(document.querySelectorAll('.f_pcdate_item')).map(i=>normDate(i.value)).filter(d=>d&&!old.includes(d)).map(d=>['PC着日',d]);
+  [['f_dodai','dodai','土台敷き'],['f_joto','joto','上棟']].forEach(([id,k,l])=>{const d=v(id);if(d&&d!==normDate(p?p[k]:''))list.push([l,d]);});
+  return list;
+}
 function saveEditedProperty(name){
   const p=state.properties.find(x=>x.id===_editPropId);
   if(!p){closeModal('addModal');_editPropId=null;return;}
+  if(blockOffDays(_formOffDates(p)))return;
   const _no=checkPropNo(document.getElementById('f_no').value,p.id);
   if(_no===null)return;
   p.name=name;setPropNo(p,_no);
@@ -2350,30 +2386,61 @@ function saveEditedProperty(name){
 }
 
 /* ===== 工場別一覧：前回コピー時からの新規/変更を自動判定 ===== */
-let _factoryShown=[];
+let _factoryShown=[],_factoryGroups=[];
 /* Firebaseのキーに使えない文字（. など）を避けたキー */
 function _fsKey(id){return 'p'+String(id).replace(/[^0-9A-Za-z_-]/g,'_')}
 function factorySig(p){
   const pcs=(p.pcdates&&p.pcdates.length?p.pcdates:(p.pcdate?[p.pcdate]:[])).filter(Boolean).sort();
   return pcs.join(',')+'|'+(p.dodai||'')+'|'+(p.joto||'');
 }
+/* 工場ごとの送った記録：state.factorySentBy[工場キー][物件キー]={s:日程,d:最後のPC着日,n:物件名,m:工務店}
+   工場ごとに持つので、物件の工場を変えると、新しい工場には「新規」、元の工場には「取消」が出る */
+const _NO_DATE='9999-12-31'; /* PC着日未定で送った物件（次に送るまで取消の対象にする） */
+function _facKey(f){return _csKey(f||'__unset__');}
+function _factoryRec(p){const s=factorySig(p);return {s,d:s.split('|')[0].split(',').pop()||_NO_DATE,n:p.name||'',m:p.makerName||''};}
+/* 以前の記録（工場の区別なし）を、今の工場の記録として引き継ぐ（最初の1回だけ） */
+function migrateFactorySent(){
+  if(IS_VIEW_MODE||state.factorySentBy||!state.factorySentAt)return;
+  const old=state.factorySent||{},by={m:1};
+  state.properties.forEach(p=>{
+    const s=old[_fsKey(p.id)]!==undefined?old[_fsKey(p.id)]:old[p.id];
+    if(typeof s!=='string')return;
+    const k=_facKey(p.pcFactory);
+    (by[k]=by[k]||{})[_fsKey(p.id)]=Object.assign(_factoryRec(p),{s,d:s.split('|')[0].split(',').pop()||_NO_DATE});
+  });
+  state.factorySentBy=by;
+  _quietUndo=true;scheduleAutoSave();_quietUndo=false;
+}
 function factoryStatus(p){
   if(p.pcStatus==='なし')return{s:'',auto:false};
   if(p.pcStatus)return{s:p.pcStatus,auto:false};
   if(!state.factorySentAt)return{s:'',auto:false};
-  const fs=state.factorySent||{};
-  const prev=fs[_fsKey(p.id)]!==undefined?fs[_fsKey(p.id)]:fs[p.id];
-  if(prev===undefined)return{s:'新規',auto:true};
-  return{s:prev!==factorySig(p)?'変更':'',auto:true};
+  const prev=((state.factorySentBy||{})[_facKey(p.pcFactory)]||{})[_fsKey(p.id)];
+  if(!prev)return{s:'新規',auto:true};
+  return{s:prev.s!==factorySig(p)?'変更':'',auto:true};
+}
+/* 前回この工場に送った後で、削除した・別の工場に変えた物件（次に送るまで「取消」として出す） */
+function factoryCancels(f){
+  const rec=(state.factorySentBy||{})[_facKey(f)]||{},t=isoDate(TODAY);
+  return Object.keys(rec).filter(k=>{
+    const x=rec[k];if(!x||!x.d||x.d<t)return false;
+    const p=state.properties.find(y=>_fsKey(y.id)===k);
+    return !p||(p.pcFactory||'')!==f;
+  }).map(k=>rec[k]).sort((a,b)=>a.d.localeCompare(b.d));
 }
 function markFactorySent(){
   if(IS_VIEW_MODE)return;
-  if(!state.factorySent)state.factorySent={};
-  _factoryShown.forEach(id=>{
-    const p=state.properties.find(x=>x.id===id);if(!p)return;
-    delete state.factorySent[id];
-    state.factorySent[_fsKey(id)]=factorySig(p);
-    if(p.pcStatus)p.pcStatus='';
+  const by=state.factorySentBy=state.factorySentBy||{m:1};
+  _factoryGroups.forEach(g=>{
+    const k=_facKey(g.fac),old=by[k]||{},rec={};
+    /* 一覧に出ていない（PC着日が過ぎた）物件の記録は、同じ工場のあいだ残す */
+    state.properties.forEach(p=>{const pk=_fsKey(p.id);if((p.pcFactory||'')===g.fac&&old[pk])rec[pk]=old[pk];});
+    g.props.forEach(q=>{
+      const p=state.properties.find(x=>x.id===q.id);if(!p)return;
+      rec[_fsKey(p.id)]=_factoryRec(p);
+      if(p.pcStatus)p.pcStatus='';
+    });
+    by[k]=rec;
   });
   state.factorySentAt=Date.now();
   _quietUndo=true;scheduleAutoSave();_quietUndo=false;
@@ -2409,7 +2476,9 @@ function renderMobileList(){
       const t=state.rentalTexts[`${ri}_${ds}`];
       if(t)items.push(`<div class="ml-item"><span class="cell-text">${esc(t)}</span><span class="ml-sub">レンタカー・その他</span></div>`);
     }
+    const trips=[];
     state.properties.forEach(p=>{
+      tripsOf(p).filter(t=>t.date===ds).forEach(t=>trips.push({p,t}));
       const evs=getEventsOnDate(p,ds,'koudo');
       const labels=evs.map(e=>e.label);
       const _cs=carriersOf(p);
@@ -2420,6 +2489,11 @@ function renderMobileList(){
         if(!t||(rk==='koudo'&&isDup(t,labels)))return;
         items.push(`<div class="ml-item"><span class="cell-text">${esc(t)}</span><span><span class="ml-name">${esc(p.name)}</span><br><span class="ml-sub">${rk==='koudo'?'工程':rk.toUpperCase()}　${sub}</span></span></div>`);
       });
+    });
+    /* 配送詳細の便：時間の早い順 */
+    trips.sort((a,b)=>_tkey(a.t.time).localeCompare(_tkey(b.t.time))).forEach(({p,t})=>{
+      const own=!t.carrier,s2=[tripMaterialText(t),t.vehicle,t.dropAt,t.useCrane?'レッカー有':''].filter(Boolean).join('・');
+      items.push(`<div class="ml-item"><span class="trip-mk ml-trip ${own?'tm-own':'tm-out'}"><b>${esc(_tdisp(t.time)||'時間未定')}</b><i>${esc(carrierShort(t.carrier))}</i></span><span><span class="ml-name">${esc(p.name)}　${_circ(t.n)}便</span><br><span class="ml-sub">${esc(own?'自社便':t.carrier)}　${esc(s2)}</span></span></div>`);
     });
     if(!items.length)continue;
     any=true;
@@ -2472,6 +2546,8 @@ function getEventsOnDate(prop,ds,rowKey){
 
 /* ===== インライン編集 ===== */
 let _editCtx={propId:null,field:null};
+/* バッジの日付変更で出した「削除」ボタンを片付ける（残すと、別の物件の編集中に前の物件の日付を消してしまう） */
+function _removeBadgeDelBtn(){const b=document.querySelector('#editPopup .badge-del-btn');if(b)b.remove();}
 
 function openInlineEdit(e,propId,field,label,type){
   e.stopPropagation();
@@ -2479,6 +2555,7 @@ function openInlineEdit(e,propId,field,label,type){
   _editCtx={propId,field};
 
   const popup=document.getElementById('editPopup');
+  _removeBadgeDelBtn();
   document.getElementById('editLabel').textContent=label;
   document.getElementById('editInput').style.display='none';
   document.getElementById('editDate').style.display='none';
@@ -2513,8 +2590,9 @@ function openInlineEdit(e,propId,field,label,type){
     sel.style.display='block';
   } else if(type==='floorsSelect'){
     const sel=document.getElementById('editSelect');
-    const opts=['2階建て','3階建て','平屋','平屋/2階建て'];
-    sel.innerHTML=opts.map(o=>`<option value="${o}"${prop[field]===o?' selected':''}>${o}</option>`).join('');
+    const cur=normFloors(prop[field]),opts=['','平屋','2階建て','3階建て','平屋/2階建て'];
+    if(!opts.includes(cur))opts.push(cur);
+    sel.innerHTML=opts.map(o=>`<option value="${esc(o)}"${cur===o?' selected':''}>${esc(o)||'--'}</option>`).join('');
     sel.style.display='block';
   } else if(type==='pcFactorySelect'){
     const sel=document.getElementById('editSelect');
@@ -2557,7 +2635,10 @@ function closeInlineEdit(save){
       if(inp.style.display!=='none')val=inp.value.trim();
       else if(dt.style.display!=='none')val=normDate(dt.value);
       else if(sel.style.display!=='none')val=sel.value;
-      const oldVal=prop[_editCtx.field];
+      /* PC着のバッジから開いたときは、そのバッジの日付（分納の2回目など）を直す */
+      const oldVal=_editCtx.pcOld||prop[_editCtx.field];
+      const _offLbl={pcdate:'PC着日',dodai:'土台敷き',joto:'上棟'}[_editCtx.field];
+      if(_offLbl&&val&&val!==normDate(oldVal)&&blockOffDays([[_offLbl,val]]))return; /* ポップアップは開いたまま */
       if(_editCtx.field==='no'){
         const r=checkPropNo(val,prop.id);
         if(r===null)return; /* 入力に誤り → ポップアップは開いたまま */
@@ -2595,7 +2676,7 @@ function closeInlineEdit(save){
             :(prop.pcdate?[prop.pcdate]:[])
           ).filter(Boolean);
           /* oldValと一致するインデックスを探して置換、なければ[0]を置換 */
-          const _oldIdx=_pcs.indexOf(oldVal);
+          const _oldIdx=_pcs.findIndex(x=>normDate(x)===normDate(oldVal));
           const _targetIdx=_oldIdx>=0?_oldIdx:0;
           if(val){
             if(_pcs.length===0) _pcs.push(val);
@@ -2604,7 +2685,7 @@ function closeInlineEdit(save){
             /* 値を空にした場合はその日付を削除 */
             if(_targetIdx<_pcs.length) _pcs.splice(_targetIdx,1);
           }
-          prop.pcdates=_pcs.filter(Boolean).sort();
+          prop.pcdates=[...new Set(_pcs.filter(Boolean))].sort();
           prop.pcdate=prop.pcdates[0]||'';
           /* cellTextのPC着ラベルを全削除して再設定 */
           Object.keys(state.cellTexts).forEach(k=>{
@@ -2623,6 +2704,7 @@ function closeInlineEdit(save){
   }
   document.getElementById('editPopup').style.display='none';
   document.getElementById('editOverlay').style.display='none';
+  _removeBadgeDelBtn();
   _editCtx={propId:null,field:null};
   renderTable();
 }
@@ -2655,6 +2737,12 @@ function onDrop(e){
     _drag=null;
     document.querySelectorAll('.dragging').forEach(el=>el.classList.remove('dragging'));
     renderTable();scheduleAutoSave();
+    return;
+  }
+  const _offLbl={pc:'PC着日',dodai:'土台敷き',joto:'上棟'}[ev.type];
+  if(_offLbl&&ev.date!==newDate&&blockOffDays([[_offLbl,newDate]])){
+    _drag=null;
+    document.querySelectorAll('.dragging').forEach(el=>el.classList.remove('dragging'));
     return;
   }
   /* PC着はpcdates配列の該当インデックスを更新 */
@@ -2735,19 +2823,17 @@ function onBadgeDblClick(e,ev){
   document.getElementById('editInput').style.display='none';
   document.getElementById('editSelect').style.display='none';
   const dt=document.getElementById('editDate');
-  dt.value=ev.type==='raw'?(ev.date||''):(prop[fld]||'');
+  dt.value=(ev.type==='raw'||ev.type==='pc')?(ev.date||''):(prop[fld]||'');
   dt.style.display='block';
 
   /* 削除ボタンを一時追加 */
   const footer=popup.querySelector('.popup-footer');
-  let delBtn=footer.querySelector('.badge-del-btn');
-  if(!delBtn){
-    delBtn=document.createElement('button');
-    delBtn.className='btn btn-red badge-del-btn';
-    delBtn.style.cssText='padding:3px 10px;margin-right:auto';
-    delBtn.textContent='削除';
-    footer.insertBefore(delBtn,footer.firstChild);
-  }
+  _removeBadgeDelBtn();
+  const delBtn=document.createElement('button');
+  delBtn.className='btn btn-red badge-del-btn';
+  delBtn.style.cssText='padding:3px 10px;margin-right:auto';
+  delBtn.textContent='削除';
+  footer.insertBefore(delBtn,footer.firstChild);
   delBtn.onclick=function(){
     if(ev.type==='pc'){
       const _pcs=(prop.pcdates&&prop.pcdates.length?[...prop.pcdates]:(prop.pcdate?[prop.pcdate]:[])).filter(Boolean);
@@ -2771,11 +2857,12 @@ function onBadgeDblClick(e,ev){
     }
     document.getElementById('editPopup').style.display='none';
     document.getElementById('editOverlay').style.display='none';
+    _removeBadgeDelBtn();
     renderTable();scheduleAutoSave();
   };
 
   /* 保存時の処理を上書き */
-  _editCtx={propId:ev.propId,field:fld,rawIdx:ev.rawIdx};
+  _editCtx={propId:ev.propId,field:fld,rawIdx:ev.rawIdx,pcOld:ev.type==='pc'?ev.date:undefined};
 
   const rect=e.target.getBoundingClientRect();
   const winW=window.innerWidth,winH=window.innerHeight;
@@ -2820,10 +2907,17 @@ function onCellClick(e,cellKey){
   inp.focus();
   inp.select();
 
+  let _done=false; /* Enterのあとのblurで2回動かないように */
   function commit(){
+    if(_done)return;_done=true;
     const val=inp.value.trim();
     /* 完全一致キーワードはcellTextsに保存しない（バッジで表示） */
     const _isKeyword=(v)=>v==='土台敷き'||v==='上棟'||v==='PC着'||/^PC着\d+$/.test(v);
+    if(_isKeyword(val)&&val!==currentVal){
+      const _ds=cellKey.split('_')[1],_p=state.properties.find(x=>x.id===parseInt(cellKey));
+      const _now=!_p?[]:val==='土台敷き'?[_p.dodai]:val==='上棟'?[_p.joto]:pcDatesOf(_p);
+      if(!_now.map(normDate).includes(_ds)&&blockOffDays([[val,_ds]])){wrap.remove();return;}
+    }
     if(val===''||_isKeyword(val)) delete state.cellTexts[cellKey];
     else state.cellTexts[cellKey]=val;
     wrap.remove();
@@ -2858,6 +2952,7 @@ function onCellClick(e,cellKey){
     renderTable();
   }
   function cancel(){
+    _done=true;
     wrap.remove();
   }
   inp.addEventListener('keydown',function(ev){
@@ -3050,6 +3145,7 @@ function saveProperty(){
   const name=document.getElementById('f_name').value.trim();
   if(!name){alert('物件名を入力してください');return}
   if(_editPropId!==null){saveEditedProperty(name);return;}
+  if(blockOffDays(_formOffDates(null)))return;
   const _no=checkPropNo(document.getElementById('f_no').value,null);
   if(_no===null)return;
   const _makerSel=document.getElementById('f_maker').value;
@@ -3356,6 +3452,21 @@ function toggleFactoryHolShow(f,on){
 }
 
 /* ===== 長期休暇判定 ===== */
+/* ===== 休みの日には変えられない（PC着・土台敷き・上棟）=====
+   日曜・祝日・長期休暇（設定 → 長期休暇）なら、その理由を返す。土曜は止めない */
+function offDayReason(ds){
+  const d=toDate(ds);if(!d)return '';
+  if(isLongHoliday(d)){const h=(state.holidays||[]).find(x=>x.start&&x.end&&isoDate(d)>=x.start&&isoDate(d)<=x.end);return '長期休暇'+(h&&h.name?'（'+h.name+'）':'');}
+  if(isHoliday(d))return '祝日（'+holidayName(d)+'）';
+  return d.getDay()===0?'日曜':'';
+}
+/* list：[[項目名,新しい日付],…]。休みの日があれば警告を出して true（呼び出し側は変更をやめる） */
+function blockOffDays(list){
+  const ng=list.filter(([,ds])=>ds).map(([l,ds])=>[l,ds,offDayReason(ds)]).filter(x=>x[2]);
+  if(!ng.length)return false;
+  alert('休みの日には変更できません。\n\n'+ng.map(([l,ds,w])=>`・${l}　${_mdw(ds)}：${w}`).join('\n')+'\n\n別の日を選んでください。');
+  return true;
+}
 function isLongHoliday(d){
   const ds=isoDate(d);
   return (state.holidays||[]).some(h=>h.start&&h.end&&ds>=h.start&&ds<=h.end);
@@ -3419,6 +3530,12 @@ function saveAutoDeleteWeeks(){
   scheduleAutoSave();
 }
 
+/* 今日以降の予定が残っているか（土台敷き・上棟・未加工着・便・セルの書き込み） */
+function _hasFuturePlan(p){
+  const t=isoDate(TODAY);
+  if([p.dodai,p.joto,...rawDatesOf(p),...tripsOf(p).map(x=>x.date)].some(d=>d&&normDate(d)>=t))return true;
+  return Object.keys(state.cellTexts).some(k=>k.startsWith(p.id+'_')&&k.split('_')[1]>=t);
+}
 function checkAutoDelete(){
   if(IS_VIEW_MODE)return;
   const weeks=state.autoDeleteWeeks||3;
@@ -3430,11 +3547,11 @@ function checkAutoDelete(){
     const pcs=(p.pcdates&&p.pcdates.length?p.pcdates:(p.pcdate?[p.pcdate]:[])).filter(Boolean).sort();
     if(pcs.length===0)return false; /* PC着未設定は削除しない */
     const latest=pcs[pcs.length-1];
-    return latest<=cutoffStr;
+    return latest<=cutoffStr&&!_hasFuturePlan(p);
   });
   if(toDelete.length===0)return;
   const names=toDelete.map(p=>p.name||'（名称未設定）').join('、');
-  if(confirm(`以下の${toDelete.length}件はPC着日から${weeks}週間以上経過しています。\n\n${names}\n\n削除しますか？`)){
+  if(confirm(`以下の${toDelete.length}件はPC着日から${weeks}週間以上経過しています（これからの予定がある物件は除いています）。\n\n${names}\n\n削除しますか？`)){
     const delIds=new Set(toDelete.map(p=>p.id));
     state.properties=state.properties.filter(p=>!delIds.has(p.id));
     /* 削除した物件のcellTextsも削除 */
@@ -3443,6 +3560,7 @@ function checkAutoDelete(){
         if(k.startsWith(id+'_'))delete state.cellTexts[k];
       });
       if(state.factorySent){delete state.factorySent[id];delete state.factorySent[_fsKey(id)];}
+      try{_matRef(id).remove().catch(()=>{});}catch(e){} /* 材料明細（別の場所）も消す */
     });
     renderTable();
     scheduleAutoSave();
@@ -3495,15 +3613,16 @@ function renderFactoryModal(){
   if(filter===''||filter==='__unset__'){
     state.pcFactories.forEach(f=>{
       const props=state.properties.filter(p=>p.pcFactory===f&&isRelevant(p));
-      groups.push({name:f,props});
+      groups.push({name:f,fac:f,props});
     });
     const unset=state.properties.filter(p=>!p.pcFactory&&isRelevant(p));
-    if(filter===''&&unset.length) groups.push({name:'工場未設定',props:unset,isUnset:true});
-    if(filter==='__unset__') groups=[{name:'工場未設定',props:unset,isUnset:true}];
+    if(filter===''&&unset.length) groups.push({name:'工場未設定',fac:'',props:unset,isUnset:true});
+    if(filter==='__unset__') groups=[{name:'工場未設定',fac:'',props:unset,isUnset:true}];
   } else {
     const props=state.properties.filter(p=>p.pcFactory===filter&&isRelevant(p));
-    groups=[{name:filter,props}];
+    groups=[{name:filter,fac:filter,props}];
   }
+  _factoryGroups=groups;
   _factoryShown=[].concat(...groups.map(g=>g.props.map(p=>p.id)));
   area.innerHTML=groups.map(g=>buildFactoryTable(g)).join('');
   renderMailTplBar('factory');
@@ -3529,7 +3648,8 @@ function buildFactoryTable(g){
         <th style="text-align:center;padding:3px 6px;border:0.5px solid #ddd;width:62px;white-space:nowrap">上棟日</th>
         <th style="text-align:left;padding:3px 6px;border:0.5px solid #ddd">備考</th>
       </tr></thead><tbody>`;
-  if(g.props.length===0){
+  const cancels=g.isUnset?[]:factoryCancels(g.fac);
+  if(g.props.length===0&&!cancels.length){
     html+='<tr><td colspan="8" style="padding:10px;text-align:center;color:#aaa">物件がありません</td></tr>';
   } else {
     g.props.forEach(p=>{
@@ -3547,7 +3667,7 @@ function buildFactoryTable(g){
         <td style="padding:3px 6px;border:0.5px solid #ddd">
           <div style="font-weight:700;font-size:14px;color:#222">${esc(p.name||'')} </div>
           <div style="font-size:11px;color:#666">${esc(p.makerName||'')}${p.makerStaff?' ('+esc(p.makerStaff)+')':''}</div>
-          <div style="font-size:10px;color:#999;margin-top:1px">${esc(p.tsubo)||'--'}坪/${esc(p.floors)||'--'}階</div>
+          <div style="font-size:10px;color:#999;margin-top:1px">${esc(fmtTsubo(p.tsubo)||'--')} / ${esc(p.floors||'--')}</div>
         </td>
         <td style="padding:3px 6px;border:0.5px solid #ddd;white-space:nowrap"><span style="font-size:11px;padding:2px 7px;border-radius:4px;${pcBg}">${esc(p.pc||'--')}</span></td>
         <td style="padding:3px 6px;border:0.5px solid #ddd;text-align:center">${pcStr}</td>
@@ -3558,6 +3678,12 @@ function buildFactoryTable(g){
       </tr>`;
     });
   }
+  cancels.forEach(c=>{
+    const ds=c.s.split('|')[0].split(',').filter(Boolean);
+    html+=`<tr><td style="padding:4px 6px;border:0.5px solid #ddd;text-align:center">${_stBadge('取消')}</td>
+      <td style="padding:3px 6px;border:0.5px solid #ddd"><div style="font-weight:700;font-size:14px;color:#999;text-decoration:line-through">${esc(c.n||'')}</div><div style="font-size:11px;color:#999">${esc(c.m||'')}</div></td>
+      <td colspan="6" style="padding:3px 6px;border:0.5px solid #ddd;color:#999">この物件の搬入予定は取り消しになりました（前回のご連絡：${ds.length?'PC着 '+ds.map(fmtShort).join('・'):'PC着日 未定'}）</td></tr>`;
+  });
   html+='</tbody></table></div>';
   return html;
 }
@@ -3912,7 +4038,7 @@ function carrierSubject(c,rows){
    state.mailTplSel : {宛先キー:文面ID}。宛先ごとに最後に選んだ文面（'none'=表だけ） */
 const MAIL_TPL_STD={
   carrier:{name:'標準',head:'{宛名}\n\nいつもお世話になっております。\n下記の現場の搬入をお願いいたします。「新規」「変更」「取消」の印がある物件は、前回のご連絡から追加・変更・取り消しになったものです。',foot:'ご不明な点がございましたらご連絡ください。\nよろしくお願いいたします。'},
-  factory:{name:'標準',head:'{宛名}\n\nいつもお世話になっております。\n下記の物件の搬入予定をお送りいたします。「新規」「変更」の印がある物件は、前回のご連絡から追加・変更になったものです。',foot:'ご不明な点がございましたらご連絡ください。\nよろしくお願いいたします。'}
+  factory:{name:'標準',head:'{宛名}\n\nいつもお世話になっております。\n下記の物件の搬入予定をお送りいたします。「新規」「変更」「取消」の印がある物件は、前回のご連絡から追加・変更・取り消しになったものです。',foot:'ご不明な点がございましたらご連絡ください。\nよろしくお願いいたします。'}
 };
 const MAIL_TPL_WORDS=['宛名','会社名','件数','月'];
 function mailTplList(kind){
@@ -4638,27 +4764,39 @@ function _sumRowOf(p,d){
   return {d,no:p.no||'',name:p.name||'',maker:p.makerName||'',tsubo:t,cad,sales:p.sales||'',fac:p.pcFactory||'',
     ev:cad==='安松'?'担当物件':'入力無し',yt:cad==='安松'?t:0,src:'app',at:Date.now(),by:editorName()};
 }
+/* 登録済みの行に反映する項目（登録した内容を p.sumRegSig に控えて、変わったときだけ書く） */
+function _sumFields(p,d){const {at,by,src,...o}=_sumRowOf(p,d);return o;}
+function _sumSig(p,d){return JSON.stringify(_sumFields(p,d));}
+/* 登録の後で坪数・営業・担当・工務店・物件番号などを直した → 登録した行も直す。直した件数を返す */
+function syncSummaryRows(force){
+  if(IS_VIEW_MODE||!_synced||!ME)return 0;
+  let n=0;
+  state.properties.forEach(p=>{
+    const d=_firstPc(p);
+    if(!p.sumReg||p.sumReg!==d)return;
+    const sig=_sumSig(p,d);
+    if(!force&&p.sumRegSig===sig)return;
+    const v=_sumFields(p,d);
+    db.ref(SUM_PATH+'/reg/'+p.id).update(v).then(()=>{},e=>console.warn('集計表の行の更新に失敗',e));
+    if(_sum&&_sum.reg&&_sum.reg[p.id])Object.assign(_sum.reg[p.id],v);
+    if(p.sumRegSig!==sig){p.sumRegSig=sig;n++;}
+    delete p.sumRegNo;
+  });
+  return n;
+}
 /* PC着日の翌日になった物件を登録（誰の画面からでも登録する。登録済みは p.sumReg に着日を控える） */
 function registerSummary(){
   if(IS_VIEW_MODE||!_synced||!ME)return;
-  const today=isoDate(TODAY);let n=0;
+  const today=isoDate(TODAY);let n=syncSummaryRows();
   state.properties.forEach(p=>{
     const d=_firstPc(p);
     if(p.sumReg&&p.sumReg!==d&&(!d||d>=today)){ /* 登録の後で着日が先に延びた・消えた → 登録を取り消す */
-      db.ref(SUM_PATH+'/reg/'+p.id).remove().catch(()=>{});delete p.sumReg;n++;return;
+      db.ref(SUM_PATH+'/reg/'+p.id).remove().catch(()=>{});delete p.sumReg;delete p.sumRegSig;n++;return;
     }
-    if(p.sumReg&&p.sumReg===d){
-      /* 登録の後で物件番号を付けた・直した → 登録した行の番号も直す（p.sumRegNo に登録した番号を控える） */
-      if((p.no||'')!==(p.sumRegNo||'')){
-        db.ref(SUM_PATH+'/reg/'+p.id+'/no').set(p.no||null).then(()=>{},e=>console.warn('集計表の番号の更新に失敗',e));
-        if(_sum&&_sum.reg&&_sum.reg[p.id])_sum.reg[p.id].no=p.no||'';
-        if(p.no)p.sumRegNo=p.no;else delete p.sumRegNo;n++;
-      }
-      return;
-    }
+    if(p.sumReg&&p.sumReg===d)return; /* 登録の後の訂正は syncSummaryRows で反映 */
     if(!d||d>=today)return;
     db.ref(SUM_PATH+'/reg/'+p.id).set(_sumRowOf(p,d)).then(()=>{},e=>console.warn('集計表の登録に失敗',e));
-    p.sumReg=d;if(p.no)p.sumRegNo=p.no;else delete p.sumRegNo;n++;
+    p.sumReg=d;p.sumRegSig=_sumSig(p,d);delete p.sumRegNo;n++;
   });
   if(n)scheduleAutoSave();
 }
@@ -5046,7 +5184,9 @@ async function _loadMe(u){
   const ref=db.ref('users/'+u.uid);
   let v=(await ref.once('value')).val();
   if(!v){
-    const any=(await db.ref('users').limitToFirst(1).once('value')).exists();
+    /* 登録のない人は users の一覧を読めない（読めない＝もう誰かが登録されている） */
+    let any=true;
+    try{any=(await db.ref('users').limitToFirst(1).once('value')).exists();}catch(e){console.warn(e);}
     if(any)return null;
     v={name:(u.email||'').split('@')[0],email:u.email||'',role:'admin',at:Date.now()};
     await ref.set(v); /* 最初の1人は管理者 */
