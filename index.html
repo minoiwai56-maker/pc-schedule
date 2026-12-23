@@ -1103,7 +1103,7 @@ body.test-mode .app-header{background:#fff4e0}
 let HOLIDAYS={}; /* { 'YYYY-MM-DD': '祝日名' } */
 let _holidayFetched=false;
 
-/* 固定祝日フォールバック（2025〜2026年主要祝日） */
+/* 固定祝日フォールバック（2025〜2027年主要祝日） */
 const HOLIDAY_FALLBACK={
   '2025-01-01':'元日','2025-01-13':'成人の日','2025-02-11':'建国記念の日',
   '2025-02-23':'天皇誕生日','2025-02-24':'天皇誕生日 振替','2025-03-20':'春分の日',
@@ -1118,7 +1118,13 @@ const HOLIDAY_FALLBACK={
   '2026-05-06':'こどもの日 振替','2026-07-20':'海の日','2026-08-11':'山の日',
   '2026-09-21':'敬老の日','2026-09-22':'国民の休日','2026-09-23':'秋分の日',
   '2026-10-12':'スポーツの日','2026-11-03':'文化の日','2026-11-23':'勤労感謝の日',
+  '2027-01-01':'元日','2027-01-11':'成人の日','2027-02-11':'建国記念の日',
+  '2027-02-23':'天皇誕生日','2027-03-21':'春分の日','2027-03-22':'春分の日 振替','2027-04-29':'昭和の日',
+  '2027-05-03':'憲法記念日','2027-05-04':'みどりの日','2027-05-05':'こどもの日',
+  '2027-07-19':'海の日','2027-08-11':'山の日','2027-09-20':'敬老の日','2027-09-23':'秋分の日',
+  '2027-10-11':'スポーツの日','2027-11-03':'文化の日','2027-11-23':'勤労感謝の日',
 };
+HOLIDAYS=HOLIDAY_FALLBACK; /* 最新の祝日を取得するまでのあいだも、祝日の判定ができるように */
 
 async function fetchHolidays(){
   if(_holidayFetched)return;
@@ -2321,9 +2327,17 @@ function readDelivForm(p){
   applyDelivVal(p,'raw',document.getElementById('f_rawDeliv').value||'own');
   p.rawdates=Array.from(new Set(Array.from(document.querySelectorAll('.f_rawdate_item')).map(i=>normDate(i.value)).filter(Boolean))).sort();
 }
+/* 登録・編集画面で新しく入れた・変えた日付（前からの日付は止めない） */
+function _formOffDates(p){
+  const old=p?pcDatesOf(p).map(normDate):[],v=id=>normDate(document.getElementById(id).value);
+  const list=Array.from(document.querySelectorAll('.f_pcdate_item')).map(i=>normDate(i.value)).filter(d=>d&&!old.includes(d)).map(d=>['PC着日',d]);
+  [['f_dodai','dodai','土台敷き'],['f_joto','joto','上棟']].forEach(([id,k,l])=>{const d=v(id);if(d&&d!==normDate(p?p[k]:''))list.push([l,d]);});
+  return list;
+}
 function saveEditedProperty(name){
   const p=state.properties.find(x=>x.id===_editPropId);
   if(!p){closeModal('addModal');_editPropId=null;return;}
+  if(blockOffDays(_formOffDates(p)))return;
   const _no=checkPropNo(document.getElementById('f_no').value,p.id);
   if(_no===null)return;
   p.name=name;setPropNo(p,_no);
@@ -2616,6 +2630,8 @@ function closeInlineEdit(save){
       else if(sel.style.display!=='none')val=sel.value;
       /* PC着のバッジから開いたときは、そのバッジの日付（分納の2回目など）を直す */
       const oldVal=_editCtx.pcOld||prop[_editCtx.field];
+      const _offLbl={pcdate:'PC着日',dodai:'土台敷き',joto:'上棟'}[_editCtx.field];
+      if(_offLbl&&val&&val!==normDate(oldVal)&&blockOffDays([[_offLbl,val]]))return; /* ポップアップは開いたまま */
       if(_editCtx.field==='no'){
         const r=checkPropNo(val,prop.id);
         if(r===null)return; /* 入力に誤り → ポップアップは開いたまま */
@@ -2714,6 +2730,12 @@ function onDrop(e){
     _drag=null;
     document.querySelectorAll('.dragging').forEach(el=>el.classList.remove('dragging'));
     renderTable();scheduleAutoSave();
+    return;
+  }
+  const _offLbl={pc:'PC着日',dodai:'土台敷き',joto:'上棟'}[ev.type];
+  if(_offLbl&&ev.date!==newDate&&blockOffDays([[_offLbl,newDate]])){
+    _drag=null;
+    document.querySelectorAll('.dragging').forEach(el=>el.classList.remove('dragging'));
     return;
   }
   /* PC着はpcdates配列の該当インデックスを更新 */
@@ -2878,10 +2900,17 @@ function onCellClick(e,cellKey){
   inp.focus();
   inp.select();
 
+  let _done=false; /* Enterのあとのblurで2回動かないように */
   function commit(){
+    if(_done)return;_done=true;
     const val=inp.value.trim();
     /* 完全一致キーワードはcellTextsに保存しない（バッジで表示） */
     const _isKeyword=(v)=>v==='土台敷き'||v==='上棟'||v==='PC着'||/^PC着\d+$/.test(v);
+    if(_isKeyword(val)&&val!==currentVal){
+      const _ds=cellKey.split('_')[1],_p=state.properties.find(x=>x.id===parseInt(cellKey));
+      const _now=!_p?[]:val==='土台敷き'?[_p.dodai]:val==='上棟'?[_p.joto]:pcDatesOf(_p);
+      if(!_now.map(normDate).includes(_ds)&&blockOffDays([[val,_ds]])){wrap.remove();return;}
+    }
     if(val===''||_isKeyword(val)) delete state.cellTexts[cellKey];
     else state.cellTexts[cellKey]=val;
     wrap.remove();
@@ -2916,6 +2945,7 @@ function onCellClick(e,cellKey){
     renderTable();
   }
   function cancel(){
+    _done=true;
     wrap.remove();
   }
   inp.addEventListener('keydown',function(ev){
@@ -3108,6 +3138,7 @@ function saveProperty(){
   const name=document.getElementById('f_name').value.trim();
   if(!name){alert('物件名を入力してください');return}
   if(_editPropId!==null){saveEditedProperty(name);return;}
+  if(blockOffDays(_formOffDates(null)))return;
   const _no=checkPropNo(document.getElementById('f_no').value,null);
   if(_no===null)return;
   const _makerSel=document.getElementById('f_maker').value;
@@ -3414,6 +3445,21 @@ function toggleFactoryHolShow(f,on){
 }
 
 /* ===== 長期休暇判定 ===== */
+/* ===== 休みの日には変えられない（PC着・土台敷き・上棟）=====
+   日曜・祝日・長期休暇（設定 → 長期休暇）なら、その理由を返す。土曜は止めない */
+function offDayReason(ds){
+  const d=toDate(ds);if(!d)return '';
+  if(isLongHoliday(d)){const h=(state.holidays||[]).find(x=>x.start&&x.end&&isoDate(d)>=x.start&&isoDate(d)<=x.end);return '長期休暇'+(h&&h.name?'（'+h.name+'）':'');}
+  if(isHoliday(d))return '祝日（'+holidayName(d)+'）';
+  return d.getDay()===0?'日曜':'';
+}
+/* list：[[項目名,新しい日付],…]。休みの日があれば警告を出して true（呼び出し側は変更をやめる） */
+function blockOffDays(list){
+  const ng=list.filter(([,ds])=>ds).map(([l,ds])=>[l,ds,offDayReason(ds)]).filter(x=>x[2]);
+  if(!ng.length)return false;
+  alert('休みの日には変更できません。\n\n'+ng.map(([l,ds,w])=>`・${l}　${_mdw(ds)}：${w}`).join('\n')+'\n\n別の日を選んでください。');
+  return true;
+}
 function isLongHoliday(d){
   const ds=isoDate(d);
   return (state.holidays||[]).some(h=>h.start&&h.end&&ds>=h.start&&ds<=h.end);
