@@ -481,6 +481,8 @@ body.test-mode .app-header{background:#fff4e0}
 .lg-filter{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
 .lg-filter select,.lg-filter input{font:inherit;font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:#fff;color:var(--tx)}
 .lg-filter input{width:150px}
+/* 絞り込みが増えたぶん、横幅の狭い画面でも凡例と1段に収める */
+@media screen and (min-width:768px) and (max-width:1700px){.legend{gap:8px}.lg-filter{gap:4px}.lg-filter select{max-width:104px;padding:3px 2px}.lg-filter input{width:124px}}
 .lg-filter.active select:not([data-v=""]),.lg-filter.active input:not(:placeholder-shown){border-color:var(--acc);background:#eef5ff}
 .flt-clear{border:0;background:transparent;color:var(--acc);font:inherit;font-size:11.5px;cursor:pointer;display:none}
 .lg-filter.active .flt-clear{display:inline}
@@ -584,6 +586,7 @@ body.test-mode .app-header{background:#fff4e0}
   <span class="last-update" id="lastUpdate"></span>
   <span class="lg-filter" id="fltBox">
     <select id="flt_pc" data-v="" onchange="setFilter()" aria-label="PC担当で絞り込み"><option value="">PC担当：全員</option></select>
+    <select id="flt_sales" data-v="" onchange="setFilter()" aria-label="営業担当で絞り込み"><option value="">営業：全員</option></select>
     <select id="flt_factory" data-v="" onchange="setFilter()" aria-label="工場で絞り込み"><option value="">工場：すべて</option></select>
     <select id="flt_deliv" data-v="" onchange="setFilter()" aria-label="配送で絞り込み"><option value="">配送：すべて</option></select>
     <input id="flt_q" type="search" placeholder="物件名・工務店で検索" oninput="setFilter()" aria-label="物件名・工務店で検索">
@@ -2227,10 +2230,11 @@ function propWarnings(p){
 }
 
 /* ===== 絞り込み（PC担当・工場・名前検索）===== */
-const _flt={pc:'',factory:'',deliv:'',q:''};
-function filterActive(){return !!(_flt.pc||_flt.factory||_flt.deliv||_flt.q)}
+const _flt={pc:'',sales:'',factory:'',deliv:'',q:''};
+function filterActive(){return !!(_flt.pc||_flt.sales||_flt.factory||_flt.deliv||_flt.q)}
 function matchFilter(p){
   if(_flt.pc&&(p.pc||'')!==_flt.pc)return false;
+  if(_flt.sales&&(_flt.sales==='__unset__'?!!p.sales:p.sales!==_flt.sales))return false;
   if(_flt.factory&&(_flt.factory==='__unset__'?!!p.pcFactory:p.pcFactory!==_flt.factory))return false;
   if(_flt.deliv){const cs=carriersOf(p);if(_flt.deliv==='__out__'?!cs.length:!cs.includes(_flt.deliv))return false;}
   if(_flt.q){
@@ -2242,13 +2246,14 @@ function matchFilter(p){
 }
 function setFilter(){
   _flt.pc=document.getElementById('flt_pc').value;
+  _flt.sales=document.getElementById('flt_sales').value;
   _flt.factory=document.getElementById('flt_factory').value;
   _flt.deliv=document.getElementById('flt_deliv').value;
   _flt.q=document.getElementById('flt_q').value.trim();
   renderTable();
 }
 function clearFilter(){
-  ['flt_pc','flt_factory','flt_deliv','flt_q'].forEach(id=>document.getElementById(id).value='');
+  ['flt_pc','flt_sales','flt_factory','flt_deliv','flt_q'].forEach(id=>document.getElementById(id).value='');
   setFilter();
 }
 function refreshFilterOptions(){
@@ -2262,6 +2267,8 @@ function refreshFilterOptions(){
     sel.dataset.v=sel.value;
   };
   fill('flt_pc','PC担当：全員',state.pcStaff||[]);
+  /* 担当者マスタの順。マスタから外した人も、物件に残っていれば選べる */
+  fill('flt_sales','営業：全員',[...new Set([...(state.salesStaff||[]),...state.properties.map(p=>p.sales)].filter(Boolean))],'<option value="__unset__">営業：未設定</option>');
   fill('flt_factory','工場：すべて',state.pcFactories||[],'<option value="__unset__">工場：未設定</option>');
   fill('flt_deliv','配送：すべて',(state.carriers||[]).map(c=>c.name).filter(Boolean),'');
   {const sel=document.getElementById('flt_deliv');if(sel){const cur=_flt.deliv;sel.insertAdjacentHTML('beforeend','<option value="__out__">配送：外注のみ</option>');sel.value=cur;if(sel.value!==cur)sel.value='';sel.dataset.v=sel.value;}}
