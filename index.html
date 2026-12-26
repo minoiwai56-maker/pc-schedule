@@ -4043,25 +4043,28 @@ async function _fcAiCall(path,body,sig){
   if(!r.ok){const t=await r.text().catch(()=>'');const x=new Error('ローカルAIがエラーを返しました（'+r.status+'）'+t.slice(0,160));x.setup=r.status===403;throw x;}
   return r.json();
 }
-/* 画像を読めるモデルの一覧 */
+/* 画像を読めるモデルの一覧。考えてから答えるモデルは1回に1分以上かかるので、そうでないものを先に並べる */
+const _fcSlow={};
 async function _fcAiModels(){
   const list=((await _fcAiCall('/api/tags')).models||[]).map(m=>m.name),ok=[];
   for(const n of list){
     let v=/vl|vision|llava|minicpm-v/i.test(n);
-    try{const c=(await _fcAiCall('/api/show',{model:n})).capabilities;if(c)v=c.includes('vision');}catch(e){}
+    try{const c=(await _fcAiCall('/api/show',{model:n})).capabilities;if(c){v=c.includes('vision');_fcSlow[n]=c.includes('thinking')&&!/instruct/i.test(n);}}catch(e){}
     if(v)ok.push(n);
   }
-  return ok;
+  return ok.sort((a,b)=>(_fcSlow[a]?1:0)-(_fcSlow[b]?1:0));
 }
 const FC_AI_ITEM={type:'object',properties:{name:{type:'string'},maker:{type:'string'},pc:{type:'string'},dodai:{type:'string'},joto:{type:'string'},tsubo:{type:'string'}},required:['name','maker','pc','dodai','joto','tsubo']};
 async function _fcAiRead(cv,n,sig){
   const q=`これは木材プレカット工場の予定表です。見出しの下の${n?n+'行':'すべての行'}を、上から順に読み取ってください。
 name=物件名、maker=工務店、pc=納品日、dodai=土台敷日、joto=上棟日、tsubo=坪数。
 日付は書いてあるとおり MM/DD で。空欄は空文字 "" にし、推測で埋めないでください。`;
-  const j=await _fcAiCall('/api/chat',{model:_fcAiCfg().model,stream:false,think:false,keep_alive:'10m',options:{temperature:0,num_ctx:n?4096:16384},
+  const j=await _fcAiCall('/api/chat',{model:_fcAiCfg().model,stream:false,think:false,keep_alive:'10m',options:{temperature:0,num_ctx:n?8192:16384},
     format:{type:'object',properties:{rows:Object.assign({type:'array',items:FC_AI_ITEM},n?{minItems:n,maxItems:n}:{})},required:['rows']},
     messages:[{role:'user',content:q,images:[cv.toDataURL('image/png').split(',')[1]]}]},sig);
   const t=((j.message||{}).content||'').replace(/^```(json)?|```$/g,'');
+  /* 考えてから答えるモデルは、考えている途中で長さの上限に達すると答えが空になる */
+  if(!t.trim())throw new Error('ローカルAIが答えを出せませんでした。考え込まないモデル（名前に instruct が付くもの）を選んでください');
   try{return JSON.parse(t).rows||[];}catch(e){throw new Error('ローカルAIの返事を読めませんでした');}
 }
 /* 見出しと数行分だけを切り出した画像。マーカーは消して渡す */
@@ -4231,9 +4234,11 @@ async function fcModeChanged(){
   try{
     const ms=await _fcAiModels(),c=_fcAiCfg();
     if(!ms.length){el.innerHTML='<div class="fc-warn">ローカルAIは動いていますが、画像を読めるモデルがありません。qwen3-vl などのモデルを入れてください。</div>';return;}
-    if(!ms.includes(c.model))_fcAiSave({model:ms.find(x=>/vl/i.test(x))||ms[0]});
-    el.innerHTML=`<label class="fc-sub">モデル <select class="small-input" id="fcModel"></select></label><span class="fc-sub">PDFの内容は、このPCの外には出ません。</span>`;
-    const s=document.getElementById('fcModel');ms.forEach(n=>s.add(new Option(n,n)));s.value=_fcAiCfg().model;s.onchange=()=>_fcAiSave({model:s.value});
+    if(!ms.includes(c.model))_fcAiSave({model:ms[0]});
+    el.innerHTML=`<label class="fc-sub">モデル <select class="small-input" id="fcModel"></select></label><span class="fc-sub">PDFの内容は、このPCの外には出ません。</span><div class="fc-note" id="fcSlow"></div>`;
+    const s=document.getElementById('fcModel');ms.forEach(n=>s.add(new Option(n,n)));s.value=_fcAiCfg().model;
+    const slow=()=>{document.getElementById('fcSlow').textContent=_fcSlow[s.value]?'このモデルは考えてから答えるので、30件ほどで10分以上かかります。名前に instruct の付くモデルなら速くなります。':'';};
+    s.onchange=()=>{_fcAiSave({model:s.value});slow();};slow();
   }catch(e){el.innerHTML=_fcSetupHTML(e);}
 }
 function _fcSetupHTML(e){
