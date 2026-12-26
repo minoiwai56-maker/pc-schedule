@@ -411,7 +411,7 @@ body:not(.sum-editor) .sum-edit{display:none!important}
 .fc-drop{border:2px dashed var(--inpl);border-radius:10px;padding:34px 16px;text-align:center;color:var(--tx3);font-size:13px;cursor:pointer;margin-bottom:12px}
 .fc-drop.small{padding:8px 16px;font-size:12px}.fc-drop:hover,.fc-drop.on{border-color:var(--acc);background:#f2f7ff}
 .fc-prog{margin-bottom:12px;font-size:12.5px}.fc-prog>div{height:6px;border-radius:3px;background:#e3e3e8;overflow:hidden;margin-top:6px}.fc-prog i{display:block;height:100%;width:0;background:var(--fill);transition:width .2s}
-.fc-warn{background:#fff6e5;border:1px solid #f3d39b;border-radius:8px;padding:9px 14px;margin-bottom:12px;font-size:12.5px;color:#5c3a00;line-height:1.7}.fc-warn ol{margin:4px 0 8px 20px}.fc-warn code{user-select:text;-webkit-user-select:text;background:#fff;border:1px solid #e6cf9f;border-radius:4px;padding:1px 6px}
+.fc-warn{background:#fff6e5;border:1px solid #f3d39b;border-radius:8px;padding:9px 14px;margin-bottom:12px;font-size:12.5px;color:#5c3a00;line-height:1.7}
 .fc-info{font-size:12px;color:var(--tx3);margin-bottom:8px}
 .fc-chips{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}
 .fc-chip{border:1px solid var(--line);border-radius:10px;background:#fff;padding:7px 6px;font:inherit;font-size:11.5px;color:var(--tx2);cursor:pointer}.fc-chip b{display:block;font-size:20px;color:var(--tx)}
@@ -961,9 +961,7 @@ body.test-mode .app-header{background:#fff4e0}
     <h2 class="modal-titlebar">PC工場の予定表PDFと照合<button class="btn btn-gray" onclick="closeFactoryCheck()" style="margin-left:auto;flex-shrink:0">✕ 閉じる</button></h2>
     <div class="fc-bar">
       <label>工場 <select id="fcFac" class="small-input" onchange="fcSetFac(this.value)"></select></label>
-      <label>読み取り方法 <select id="fcMode" class="small-input" onchange="fcModeChanged()"><option value="ocr">ブラウザの文字認識（どのPCでも使えます）</option><option value="ai">ローカルAI（Ollamaを入れたPCだけ）</option></select></label>
     </div>
-    <div id="fcAi" style="display:none;margin-bottom:10px"></div>
     <div class="fc-drop" id="fcDrop" onclick="document.getElementById('fcFile').click()" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="fcDrop(event)">工場から届いた予定表のPDFをここに置くか、クリックして選んでください</div>
     <input type="file" id="fcFile" accept=".pdf,application/pdf" style="display:none" onchange="fcPick(event)">
     <div class="fc-prog" id="fcProg" style="display:none"><span></span> <button class="btn fc-mini" onclick="fcCancel()">中止</button><div><i></i></div></div>
@@ -3970,7 +3968,7 @@ function _fcCrop(bin,l,sx,H){
   const q=c.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,c.width,c.height);q.imageSmoothingQuality='high';q.drawImage(t,20,20,c.width-40,c.height-40);
   return c;
 }
-/* ----- 読み取り A：ブラウザの中の文字認識（Tesseract） ----- */
+/* ----- ブラウザの中の文字認識（Tesseract） ----- */
 let _fcOcr=null;
 function _fcOcrReady(){
   if(!_fcOcr)_fcOcr=(async()=>{
@@ -4032,83 +4030,32 @@ async function _fcTop(pg,rows){
   return s;
 }
 
-/* ----- 読み取り B：このPCのローカルAI（Ollama） ----- */
-const FC_AI_KEY='pc_fc_ai';
-function _fcAiCfg(){let c={};try{c=JSON.parse(localStorage.getItem(FC_AI_KEY)||'{}');}catch(e){}return Object.assign({url:'http://localhost:11434',model:''},c);}
-function _fcAiSave(o){try{localStorage.setItem(FC_AI_KEY,JSON.stringify(Object.assign(_fcAiCfg(),o)));}catch(e){}}
-async function _fcAiCall(path,body,sig){
-  const url=_fcAiCfg().url.replace(/\/+$/,'');let r;
-  try{r=await fetch(url+path,body?{method:'POST',body:JSON.stringify(body),signal:sig}:{signal:sig});}
-  catch(e){if(e.name==='AbortError')throw e;const x=new Error('ローカルAIにつながりません');x.setup=true;throw x;}
-  if(!r.ok){const t=await r.text().catch(()=>'');const x=new Error('ローカルAIがエラーを返しました（'+r.status+'）'+t.slice(0,160));x.setup=r.status===403;throw x;}
-  return r.json();
-}
-/* 画像を読めるモデルの一覧。考えてから答えるモデルは1回に1分以上かかるので、そうでないものを先に並べる */
-const _fcSlow={};
-async function _fcAiModels(){
-  const list=((await _fcAiCall('/api/tags')).models||[]).map(m=>m.name),ok=[];
-  for(const n of list){
-    let v=/vl|vision|llava|minicpm-v/i.test(n);
-    try{const c=(await _fcAiCall('/api/show',{model:n})).capabilities;if(c){v=c.includes('vision');_fcSlow[n]=c.includes('thinking')&&!/instruct/i.test(n);}}catch(e){}
-    if(v)ok.push(n);
-  }
-  return ok.sort((a,b)=>(_fcSlow[a]?1:0)-(_fcSlow[b]?1:0));
-}
-const FC_AI_ITEM={type:'object',properties:{name:{type:'string'},maker:{type:'string'},pc:{type:'string'},dodai:{type:'string'},joto:{type:'string'},tsubo:{type:'string'}},required:['name','maker','pc','dodai','joto','tsubo']};
-async function _fcAiRead(cv,n,sig){
-  const q=`これは木材プレカット工場の予定表です。見出しの下の${n?n+'行':'すべての行'}を、上から順に読み取ってください。
-name=物件名、maker=工務店、pc=納品日、dodai=土台敷日、joto=上棟日、tsubo=坪数。
-日付は書いてあるとおり MM/DD で。空欄は空文字 "" にし、推測で埋めないでください。`;
-  const j=await _fcAiCall('/api/chat',{model:_fcAiCfg().model,stream:false,think:false,keep_alive:'10m',options:{temperature:0,num_ctx:n?8192:16384},
-    format:{type:'object',properties:{rows:Object.assign({type:'array',items:FC_AI_ITEM},n?{minItems:n,maxItems:n}:{})},required:['rows']},
-    messages:[{role:'user',content:q,images:[cv.toDataURL('image/png').split(',')[1]]}]},sig);
-  const t=((j.message||{}).content||'').replace(/^```(json)?|```$/g,'');
-  /* 考えてから答えるモデルは、考えている途中で長さの上限に達すると答えが空になる */
-  if(!t.trim())throw new Error('ローカルAIが答えを出せませんでした。考え込まないモデル（名前に instruct が付くもの）を選んでください');
-  try{return JSON.parse(t).rows||[];}catch(e){throw new Error('ローカルAIの返事を読めませんでした');}
-}
-/* 見出しと数行分だけを切り出した画像。マーカーは消して渡す */
-function _fcStrip(pg,head,rows){
-  const x0=head.cells[0].x0-4,x1=head.cells[head.cells.length-1].x1+4,w=x1-x0,k=Math.min(1,1600/w),parts=[head].concat(rows);
-  const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(parts.reduce((s,r)=>s+(r.y1-r.y0+8)*k,0))+4;
-  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';
-  if(!pg.clean){
-    const t=pg.clean=document.createElement('canvas');t.width=pg.bin.w;t.height=pg.bin.h;const q=t.getContext('2d'),im=q.createImageData(t.width,t.height);
-    for(let i=0,o=0;i<pg.bin.b.length;i++,o+=4){im.data[o]=im.data[o+1]=im.data[o+2]=pg.bin.b[i]?0:255;im.data[o+3]=255;}
-    q.putImageData(im,0,0);
-  }
-  let y=0;parts.forEach(r=>{const h=(r.y1-r.y0+8)*k;g.drawImage(pg.clean,x0,r.y0-4,w,r.y1-r.y0+8,0,y,c.width,h);y+=h;});
-  return c;
-}
-
 /* ----- 読み取りの流れ ----- */
 let _fc=null,_fcRun=null; /* _fc=読み取った結果（この画面の中だけ。保存しない）、_fcRun=読み取り中の印 */
-async function _fcReadPdf(file,mode,say,run){
+async function _fcReadPdf(file,say,run){
   const stop=()=>{if(run.off)throw Object.assign(new Error('中止しました'),{name:'AbortError'});};
   say('PDFを開いています',.02);
   const pages=await _fcPages(file),rows=[];let top='',colsPrev=null,headPrev=null,noTable=0;
-  if(mode==='ocr'&&pages.some(p=>!p.texts.length)){say('文字認識の準備をしています（はじめての回は少し時間がかかります）',.05);await _fcOcrReady();}
+  if(pages.some(p=>!p.texts.length)){say('文字認識の準備をしています（はじめての回は少し時間がかかります）',.05);await _fcOcrReady();}
   stop();
   const jobs=[];
   for(const pg of pages){pg.bin=_fcBin(pg.c);pg.rows=_fcGrid(pg.bin);await new Promise(r=>setTimeout(r));}
   stop();
-  /* 送信日・工場名と見出しは、どちらの方法でも文字認識で読む（失敗しても続ける） */
-  try{top=await _fcTop(pages[0],pages[0].rows);}catch(e){console.warn(e);if(mode==='ocr')throw e;}
+  top=await _fcTop(pages[0],pages[0].rows);
   stop();
   const dm=top.normalize('NFKC').match(/20\d\d[\/年.\-]\d{1,2}[\/月.\-]\d{1,2}/),base=dm?_fcDate(dm[0]):'';
   for(const pg of pages){
-    const g=pg.rows;if(!g.length){noTable++;if(mode==='ai')jobs.push({pg,whole:1});continue;}
-    let cols=null;try{cols=await _fcHeader(pg,g[0]);}catch(e){if(mode==='ocr')throw e;console.warn(e);}
+    const g=pg.rows;if(!g.length){noTable++;continue;}
+    let cols=await _fcHeader(pg,g[0]);
     stop();
-    let head=g[0],body=g.slice(1);
-    if(!cols&&colsPrev&&g[0].cells.length===headPrev.cells.length){cols=colsPrev;body=g;head=null;}
-    if(cols&&head){colsPrev=cols;headPrev=head;pg.head=head;headPg=pg;}
-    if(!cols){noTable++;if(mode==='ai')jobs.push({pg,whole:1});continue;}
+    let body=g.slice(1);
+    if(cols){colsPrev=cols;headPrev=g[0];}
+    else if(colsPrev&&g[0].cells.length===headPrev.cells.length){cols=colsPrev;body=g;} /* 見出しのない続きのページ */
+    if(!cols){noTable++;continue;}
     const n=headPrev.cells.length;body=body.filter(r=>r.cells.length===n);
-    if(mode==='ai')for(let i=0;i<body.length;i+=4)jobs.push({pg,head:head||body[0],noHead:!head,rows:body.slice(i,i+4),cols});
-    else body.forEach(r=>jobs.push({pg,rows:[r],cols}));
+    body.forEach(r=>jobs.push({pg,r,cols}));
   }
-  if(!jobs.length)throw new Error('このPDFからは、物件名と納品日のそろった表を見つけられませんでした。'+(mode==='ocr'?'「ローカルAI」での読み取りもお試しください。':''));
+  if(!jobs.length)throw new Error('このPDFからは、物件名と納品日のそろった表を見つけられませんでした。');
   let done=0;const total=jobs.length,t0=Date.now();
   const mk=(pg,r,cols,v)=>{
     const o={name:v.name.s,maker:v.maker.s,tsubo:_num((v.tsubo.s.match(/\d{1,3}\.\d{1,2}/)||[v.tsubo.s])[0])||0,raw:{},bad:{}};
@@ -4121,26 +4068,14 @@ async function _fcReadPdf(file,mode,say,run){
   for(const j of jobs){
     stop();
     const left=done?Math.ceil((Date.now()-t0)/done*(total-done)/1000):0;
-    say(`${mode==='ai'?'ローカルAIが読んでいます':'文字を読んでいます'}（${done} / ${total}${left>5?'　残り約'+left+'秒':''}）`,.1+.9*done/total);
-    if(mode==='ai'){
-      if(j.whole){(await _fcAiRead(j.pg.c,0,run.ac.signal)).forEach(x=>mk(j.pg,null,null,_fcAiVals(x)));}
-      else{
-        /* 行がずれないよう、返ってきた行数が合わないときは1行ずつ読み直す */
-        const ask=async rs=>_fcAiRead(_fcStrip(j.pg,j.head,rs),rs.length,run.ac.signal);
-        let v=await ask(j.rows);
-        if(v.length!==j.rows.length){v=[];for(const r of j.rows)v.push((await ask([r]))[0]||{});}
-        j.rows.forEach((r,i)=>mk(j.pg,r,j.cols,_fcAiVals(v[i])));
-      }
-    }else{
-      const r=j.rows[0],v={};
-      await Promise.all(FC_COLS.map(async([k])=>{v[k]=j.cols[k]==null?E:await _fcCellText(j.pg,r.cells[j.cols[k]],k==='name'||k==='maker'?'jp':'num');}));
-      mk(j.pg,r,j.cols,v);
-    }
+    say(`文字を読んでいます（${done} / ${total}${left>5?'　残り約'+left+'秒':''}）`,.1+.9*done/total);
+    const r=j.r,v={};
+    await Promise.all(FC_COLS.map(async([k])=>{v[k]=j.cols[k]==null?E:await _fcCellText(j.pg,r.cells[j.cols[k]],k==='name'||k==='maker'?'jp':'num');}));
+    mk(j.pg,r,j.cols,v);
     done++;
   }
   return {rows,top,base,noTable,cols:colsPrev};
 }
-function _fcAiVals(x){const o={};FC_COLS.forEach(([k])=>o[k]={s:String((x||{})[k]==null?'':x[k]).replace(/\s/g,''),c:100});return o;}
 function _fcRowImg(c,x0,x1,r){const w=x1-x0+6,h=r.y1-r.y0+7,t=document.createElement('canvas');t.width=Math.round(w*.6);t.height=Math.round(h*.6);const g=t.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,x0-3,r.y0-3,w,h,0,0,t.width,t.height);return t.toDataURL('image/png');}
 
 /* ----- 物件を見つける ----- */
@@ -4221,52 +4156,29 @@ function openFactoryCheck(){
   const s=document.getElementById('fcFac');
   s.innerHTML='<option value="">工場を選ぶ</option>'+(state.pcFactories||[]).map(f=>`<option value="${esc(f)}">${esc(f)}</option>`).join('');
   s.value=_fc?_fc.fac:(cur&&cur!=='__unset__'?cur:'');
-  document.getElementById('fcMode').value=_fcAiCfg().mode||'ocr';
   document.getElementById('fcModal').style.display='flex';
-  fcModeChanged();renderFactoryCheck();
+  renderFactoryCheck();
 }
 function closeFactoryCheck(){if(_fcRun)fcCancel();closeModal('fcModal');}
-function fcCancel(){if(_fcRun){_fcRun.off=true;_fcRun.ac.abort();}}
-async function fcModeChanged(){
-  const m=document.getElementById('fcMode').value;_fcAiSave({mode:m});
-  const el=document.getElementById('fcAi');el.style.display=m==='ai'?'':'none';if(m!=='ai')return;
-  el.innerHTML='<span class="fc-sub">ローカルAIを確認しています…</span>';
-  try{
-    const ms=await _fcAiModels(),c=_fcAiCfg();
-    if(!ms.length){el.innerHTML='<div class="fc-warn">ローカルAIは動いていますが、画像を読めるモデルがありません。qwen3-vl などのモデルを入れてください。</div>';return;}
-    if(!ms.includes(c.model))_fcAiSave({model:ms[0]});
-    el.innerHTML=`<label class="fc-sub">モデル <select class="small-input" id="fcModel"></select></label><span class="fc-sub">PDFの内容は、このPCの外には出ません。</span><div class="fc-note" id="fcSlow"></div>`;
-    const s=document.getElementById('fcModel');ms.forEach(n=>s.add(new Option(n,n)));s.value=_fcAiCfg().model;
-    const slow=()=>{document.getElementById('fcSlow').textContent=_fcSlow[s.value]?'このモデルは考えてから答えるので、30件ほどで10分以上かかります。名前に instruct の付くモデルなら速くなります。':'';};
-    s.onchange=()=>{_fcAiSave({model:s.value});slow();};slow();
-  }catch(e){el.innerHTML=_fcSetupHTML(e);}
-}
-function _fcSetupHTML(e){
-  if(!e.setup)return `<div class="fc-warn">${esc(e.message)}</div>`;
-  const o=location.protocol.startsWith('http')?location.origin:'*';
-  return `<div class="fc-warn"><b>このPCのローカルAI（Ollama）につながりません。</b><br>Ollama が起動しているか確認してください。起動しているのにつながらないときは、このアプリからの利用を一度だけ許可する設定が必要です。
-  <ol><li>コマンドプロンプトで次を実行：<code>setx OLLAMA_ORIGINS "${esc(o)}"</code></li><li>タスクトレイの Ollama を「Quit」で終了し、もう一度起動</li><li>ブラウザが「ローカルネットワークへのアクセス」を聞いてきたら「許可」</li></ol>
-  <button class="btn" onclick="fcModeChanged()">もう一度確認する</button></div>`;
-}
+function fcCancel(){if(_fcRun)_fcRun.off=true;}
 function fcPick(ev){const f=ev.target.files[0];ev.target.value='';if(f)fcStart(f);}
 function fcDrop(ev){ev.preventDefault();document.getElementById('fcDrop').classList.remove('on');const f=ev.dataTransfer.files[0];if(f)fcStart(f);}
 async function fcStart(file){
   if(_fcRun)return;
   if(!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf'){showToast('PDFファイルを選んでください');return;}
-  const mode=document.getElementById('fcMode').value,run=_fcRun={off:false,ac:new AbortController()},pr=document.getElementById('fcProg');
+  const run=_fcRun={off:false},pr=document.getElementById('fcProg');
   const say=(t,r)=>{pr.style.display='';pr.querySelector('span').textContent=t;pr.querySelector('i').style.width=Math.round(r*100)+'%';};
   _fc=null;renderFactoryCheck();
   try{
-    if(mode==='ai'&&!_fcAiCfg().model)await fcModeChanged();
-    const res=await _fcReadPdf(file,mode,say,run);if(run.off)return;
+    const res=await _fcReadPdf(file,say,run);if(run.off)return;
     const sel=document.getElementById('fcFac'),g=_fcGuessFactory(res.top);
     if(g)sel.value=g;
-    _fc=Object.assign(res,{file:file.name,mode,fac:sel.value,guess:g});
+    _fc=Object.assign(res,{file:file.name,fac:sel.value,guess:g});
     if(!_fc.rows.length)throw new Error('物件の行を読み取れませんでした');
     _fcMatch();
   }catch(e){
     _fc=null;
-    if(!run.off){console.warn(e);document.getElementById('fcBody').innerHTML=e.setup?_fcSetupHTML(e):`<div class="fc-warn">${esc(e.message||String(e))}</div>`;}
+    if(!run.off){console.warn(e);document.getElementById('fcBody').innerHTML=`<div class="fc-warn">${esc(e.message||String(e))}</div>`;}
     else renderFactoryCheck();
     return;
   }finally{_fcRun=null;pr.style.display='none';}
@@ -4316,9 +4228,9 @@ function renderFactoryCheck(){
   const miss=_fcMissing(),g={};FC_GROUPS.forEach(([k])=>g[k]=[]);
   _fc.rows.forEach((r,i)=>g[r.st].push([r,i]));g.miss=miss.map(p=>[p]);
   const head='<tr><th>現場名 / 工務店</th><th class="fc-dt">PC着</th><th class="fc-dt">土台敷き</th><th class="fc-dt">上棟</th><th>PDFの該当行</th><th></th></tr>';
-  el.innerHTML=`<div class="fc-info">${esc(_fc.file)}　${_fc.base?'送信日 '+fmtDate(_fc.base):'送信日は読めませんでした（今日の日付をもとに年を決めています）'}　${_fc.rows.length}件を読み取り（${_fc.mode==='ai'?'ローカルAI':'ブラウザの文字認識'}）</div>
+  el.innerHTML=`<div class="fc-info">${esc(_fc.file)}　${_fc.base?'送信日 '+fmtDate(_fc.base):'送信日は読めませんでした（今日の日付をもとに年を決めています）'}　${_fc.rows.length}件を読み取り</div>
     ${_fc.fac?'':'<div class="fc-warn">どの工場の予定表か分かりませんでした。上の「工場」を選ぶと、「工場の表にない」物件も調べます。</div>'}
-    ${_fc.noTable?`<div class="fc-warn">表を見つけられなかったページが ${_fc.noTable} ページあります。${_fc.mode==='ai'?'ページ全体をAIに読ませたので、行の抜けがないか元のPDFも確認してください。':'そのページの物件は照合していません。'}</div>`:''}
+    ${_fc.noTable?`<div class="fc-warn">表を見つけられなかったページが ${_fc.noTable} ページあります。そのページの物件は照合していません。</div>`:''}
     <div class="fc-chips">${FC_GROUPS.map(([k,t,,c])=>`<button class="fc-chip ${c} ${g[k].length?'':'zero'}" onclick="const e=document.getElementById('fcG_${k}');if(e){e.open=true;e.scrollIntoView({behavior:'smooth',block:'start'})}"><b>${g[k].length}</b>${t}</button>`).join('')}</div>
     ${FC_GROUPS.filter(([k])=>g[k].length).map(([k,t,d,c])=>`<details class="fc-g" id="fcG_${k}" ${k==='same'&&!g.same.some(([r])=>r.edit)?'':'open'}><summary><span class="fc-tag ${c}">${t}</span> ${g[k].length}件 <span class="fc-sub">${d}</span></summary>
       <table class="fc-tbl">${head}${g[k].map(k==='miss'?([p])=>`<tr><td><b class="fc-nm">${esc(p.name)}</b><div class="fc-sub">${esc(p.makerName||'')}</div></td><td>${pcDatesOf(p).filter(Boolean).map(fmtShort).join('・')||'未定'}</td><td>${fmtShort(p.dodai)||'未定'}</td><td>${fmtShort(p.joto)||'未定'}</td><td class="fc-sub">PDFにありません</td><td></td></tr>`:([r,i])=>_fcRowHTML(r,i)).join('')}</table></details>`).join('')}
