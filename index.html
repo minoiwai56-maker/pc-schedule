@@ -404,6 +404,30 @@ body:not(.sum-editor) .sum-edit{display:none!important}
 @keyframes pwmove{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 @media print{.print-wait{display:none!important}}
 @media(max-width:1420px){.header-time{display:none}} /* 1366px幅でヘッダーが折り返さないよう、時計は広い画面だけ */
+/* PC工場の予定表PDFとの照合 */
+#fcModal .modal{width:1100px;max-width:97vw;max-height:calc(100vh - 48px);overflow-y:auto}
+.fc-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;font-size:12px}
+.fc-sub{font-size:11.5px;color:var(--tx3);font-weight:400}
+.fc-drop{border:2px dashed var(--inpl);border-radius:10px;padding:34px 16px;text-align:center;color:var(--tx3);font-size:13px;cursor:pointer;margin-bottom:12px}
+.fc-drop.small{padding:8px 16px;font-size:12px}.fc-drop:hover,.fc-drop.on{border-color:var(--acc);background:#f2f7ff}
+.fc-prog{margin-bottom:12px;font-size:12.5px}.fc-prog>div{height:6px;border-radius:3px;background:#e3e3e8;overflow:hidden;margin-top:6px}.fc-prog i{display:block;height:100%;width:0;background:var(--fill);transition:width .2s}
+.fc-warn{background:#fff6e5;border:1px solid #f3d39b;border-radius:8px;padding:9px 14px;margin-bottom:12px;font-size:12.5px;color:#5c3a00;line-height:1.7}.fc-warn ol{margin:4px 0 8px 20px}.fc-warn code{user-select:text;-webkit-user-select:text;background:#fff;border:1px solid #e6cf9f;border-radius:4px;padding:1px 6px}
+.fc-info{font-size:12px;color:var(--tx3);margin-bottom:8px}
+.fc-chips{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}
+.fc-chip{border:1px solid var(--line);border-radius:10px;background:#fff;padding:7px 6px;font:inherit;font-size:11.5px;color:var(--tx2);cursor:pointer}.fc-chip b{display:block;font-size:20px;color:var(--tx)}
+.fc-chip.r b{color:var(--redtx)}.fc-chip.o b{color:#a85a00}.fc-chip.g b{color:#1b6b32}.fc-chip.zero b{color:#b0b0b5}
+.fc-g{margin-bottom:14px}.fc-g summary{cursor:pointer;font-size:12.5px;padding:4px 0}
+.fc-tag{display:inline-block;border-radius:4px;padding:2px 9px;font-weight:700;background:#eef0f4}.fc-tag.r{background:#ffe5e3;color:#a80010}.fc-tag.o{background:#ffe9cc;color:#8a4b00}.fc-tag.b{background:#e6f0ff;color:#0b4fb3}.fc-tag.g{background:#e2f4e7;color:#1b6b32}
+.fc-tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px;table-layout:fixed}
+.fc-tbl th{text-align:left;font-size:11px;color:var(--tx3);font-weight:600;border-bottom:1px solid var(--line);padding:4px 6px}.fc-tbl th:first-child{width:230px}.fc-tbl th.fc-dt{width:104px}.fc-tbl th:last-child{width:58px}
+.fc-tbl td{border-bottom:1px solid var(--grid);padding:6px;vertical-align:middle}
+.fc-nm{font-size:13.5px}.fc-ok{color:#1b6b32}.fc-pick{width:100%;margin-top:4px;font-size:12px}
+.fc-d span{display:block;font-size:11.5px;color:var(--tx3)}.fc-d b{display:block;font-size:13.5px}.fc-d.x b{color:var(--redtx)}.fc-d.b b{color:#0b4fb3}
+.fc-note{font-size:11.5px;color:#8a4b00;margin-top:3px}
+button.btn.fc-mini{height:22px;padding:0 8px;font-size:11.5px}
+.fc-imgc img{display:block;max-width:100%;max-height:46px;cursor:zoom-in;border:1px solid var(--grid)}
+.fc-tbl input{width:84px}
+.fc-zoom{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1200;align-items:center;justify-content:center;cursor:zoom-out}.fc-zoom img{width:min(1400px,96vw);background:#fff;padding:8px;border-radius:6px}
 .acct-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px}
 .acct-tbl th{text-align:left;font-size:11px;color:var(--tx3);font-weight:600;border-bottom:1px solid var(--line);padding:4px}
 .acct-tbl td{border-bottom:1px solid var(--grid);padding:5px 4px}
@@ -914,6 +938,7 @@ body.test-mode .app-header{background:#fff4e0}
       <select id="factoryFilter" onchange="renderFactoryModal()" style="border:1px solid #ccc;border-radius:4px;padding:4px 8px;font-size:12px;font-family:inherit"><option value="">全工場表示</option></select>
       <button class="btn btn-blue" onclick="copyFactoryHTML()">HTMLコピー（Gmail用）</button>
       <button class="btn btn-print" onclick="printFactory()">この工場のみ印刷</button>
+      <button class="btn" onclick="openFactoryCheck()" title="工場から届いた予定表のPDFを読み取り、アプリの予定と違うところを探します">予定表PDFと照合</button>
       <button class="btn" onclick="closeModal('factoryModal');openCarrierModal()" style="margin-left:auto">外注運送一覧へ</button>
       <span id="htmlCopiedMsg" style="font-size:11px;color:#27ae60;display:none">コピーしました！</span>
     </div>
@@ -929,6 +954,23 @@ body.test-mode .app-header{background:#fff4e0}
     <div class="modal-footer"><button class="btn btn-gray" onclick="closeModal('factoryModal')">✕ 閉じる</button></div>
   </div>
 </div>
+
+<!-- PC工場の予定表PDFとの照合 -->
+<div class="modal-overlay" id="fcModal" style="display:none">
+  <div class="modal">
+    <h2 class="modal-titlebar">PC工場の予定表PDFと照合<button class="btn btn-gray" onclick="closeFactoryCheck()" style="margin-left:auto;flex-shrink:0">✕ 閉じる</button></h2>
+    <div class="fc-bar">
+      <label>工場 <select id="fcFac" class="small-input" onchange="fcSetFac(this.value)"></select></label>
+      <label>読み取り方法 <select id="fcMode" class="small-input" onchange="fcModeChanged()"><option value="ocr">ブラウザの文字認識（どのPCでも使えます）</option><option value="ai">ローカルAI（Ollamaを入れたPCだけ）</option></select></label>
+    </div>
+    <div id="fcAi" style="display:none;margin-bottom:10px"></div>
+    <div class="fc-drop" id="fcDrop" onclick="document.getElementById('fcFile').click()" ondragover="event.preventDefault();this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="fcDrop(event)">工場から届いた予定表のPDFをここに置くか、クリックして選んでください</div>
+    <input type="file" id="fcFile" accept=".pdf,application/pdf" style="display:none" onchange="fcPick(event)">
+    <div class="fc-prog" id="fcProg" style="display:none"><span></span> <button class="btn fc-mini" onclick="fcCancel()">中止</button><div><i></i></div></div>
+    <div id="fcBody"></div>
+  </div>
+</div>
+<div class="fc-zoom" id="fcZoom" style="display:none" onclick="this.style.display='none'"></div>
 
 <!-- 外注運送一覧モーダル -->
 <div class="modal-overlay" id="carrierModal" style="display:none">
@@ -3832,6 +3874,450 @@ function printHTML(html){
   const done=()=>{document.body.classList.remove('print-only');box.remove();st.remove();window.removeEventListener('afterprint',done);};
   window.addEventListener('afterprint',done);
   withPrintWait(()=>{try{window.print();}catch(e){showToast('印刷できませんでした');done();}});
+}
+
+/* ===== PC工場の予定表PDFとの照合 =====
+   工場から届いたPDFを読み取り、アプリの予定（正）と比べて、日程変更の伝え漏れを探す。
+   読み取るだけで、アプリの予定は変えない。PDFの内容はどこにも送らない・保存しない */
+const FC_LIBS={
+  pdf:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+  pdfWorker:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
+  cmaps:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',
+  ocr:'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js'
+};
+function _fcScript(src,ok){
+  if(ok())return Promise.resolve();
+  return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>{s.remove();rej(new Error('読み取りの部品をダウンロードできませんでした。インターネットの接続を確認してください'));};document.head.appendChild(s);});
+}
+/* PDFの各ページを、文字が十分読める大きさ（A4で約300dpi）の画像にする */
+async function _fcPages(file){
+  await _fcScript(FC_LIBS.pdf,()=>!!window.pdfjsLib);
+  pdfjsLib.GlobalWorkerOptions.workerSrc=FC_LIBS.pdfWorker;
+  const doc=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()),cMapUrl:FC_LIBS.cmaps,cMapPacked:true}).promise;
+  const out=[];
+  for(let i=1;i<=doc.numPages;i++){
+    const pg=await doc.getPage(i),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:2480/Math.min(v1.width,v1.height)});
+    const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+    await pg.render({canvasContext:c.getContext('2d',{willReadFrequently:true}),viewport:vp}).promise;
+    /* 文字データを持つPDFなら、画像から読まずにその文字を使う */
+    const texts=(await pg.getTextContent()).items.filter(t=>t.str&&t.str.trim()).map(t=>{
+      const m=pdfjsLib.Util.transform(vp.transform,t.transform);
+      return {s:t.str,x:m[4],y:m[5]-Math.hypot(m[2],m[3])*.35,w:t.width*vp.scale};
+    });
+    out.push({c,texts});
+  }
+  doc.destroy();
+  return out;
+}
+/* 白黒にする。緑の濃さだけを見るので、赤い字は残り、緑や黄色のマーカーは消える */
+function _fcBin(c){
+  const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,b=new Uint8Array(w*h);
+  for(let i=0,j=1;i<b.length;i++,j+=4)b[i]=d[j]<175?1:0;
+  return {b,w,h};
+}
+/* 罫線を探して表の行と列に分ける */
+function _fcGrid(bin){
+  const {b,w,h}=bin,lines=[];
+  for(let y=0;y<h;y++){
+    let best=0,bx=0,run=0,gap=0,st=0;
+    for(let x=0,i=y*w;x<w;x++,i++){
+      if(b[i]){if(!run)st=x;run=x-st+1;gap=0;if(run>best){best=run;bx=st;}}
+      else if(run&&++gap>3){run=0;gap=0;}
+    }
+    if(best<w*.5)continue;
+    const l=lines[lines.length-1];
+    if(l&&y-l.y1<=2){l.y1=y;l.x0=Math.min(l.x0,bx);l.x1=Math.max(l.x1,bx+best);}
+    else lines.push({y0:y,y1:y,x0:bx,x1:bx+best});
+  }
+  const rows=[];
+  for(let k=0;k+1<lines.length;k++){
+    const a=lines[k],z=lines[k+1],y0=a.y1+1,y1=z.y0-1,H=y1-y0+1;
+    if(H<25)continue;
+    const xs=[];
+    for(let x=Math.max(0,Math.min(a.x0,z.x0)-3);x<=Math.min(w-1,Math.max(a.x1,z.x1)+3);x++){
+      let n=0;for(let y=y0,i=y0*w+x;y<=y1;y++,i+=w)n+=b[i];
+      if(n<H*.95)continue;
+      const l=xs[xs.length-1];
+      if(l&&x-l[1]<=2)l[1]=x;else xs.push([x,x]);
+    }
+    const cells=[];
+    for(let i=0;i+1<xs.length;i++)if(xs[i+1][0]-xs[i][1]>20)cells.push({x0:xs[i][1]+1,x1:xs[i+1][0]-1,y0,y1});
+    if(cells.length>=4)rows.push({y0,y1,cells});
+  }
+  return rows;
+}
+/* セルの中の文字のある範囲を、行ごとに返す */
+function _fcInk(bin,r){
+  const {b,w}=bin,x0=r.x0+3,x1=r.x1-3,y0=r.y0+3,y1=r.y1-3,out=[];let cur=null;
+  for(let y=y0;y<=y1;y++){
+    let a=-1,z=-1;for(let x=x0,i=y*w+x0;x<=x1;x++,i++)if(b[i]){if(a<0)a=x;z=x;}
+    if(a<0){cur=null;continue;}
+    if(cur){cur.y1=y;cur.x0=Math.min(cur.x0,a);cur.x1=Math.max(cur.x1,z);}
+    else out.push(cur={y0:y,y1:y,x0:a,x1:z});
+  }
+  /* 濁点や「二」のように上下に離れた部分は、1文字の高さに収まるなら同じ行にまとめる */
+  const lim=Math.max(38,...out.map(l=>(l.y1-l.y0+1)*1.25)),m=[];
+  out.forEach(l=>{const p=m[m.length-1];if(p&&l.y1-p.y0+1<=lim)Object.assign(p,{y1:l.y1,x0:Math.min(p.x0,l.x0),x1:Math.max(p.x1,l.x1)});else m.push(l);});
+  return m.filter(l=>l.y1-l.y0>=4||l.x1-l.x0>=12);
+}
+/* 白黒にした文字を、まわりに余白を付けて切り出す */
+function _fcCrop(bin,l,sx,H){
+  const {b,w}=bin,cw=l.x1-l.x0+1,ch=l.y1-l.y0+1,t=document.createElement('canvas');t.width=cw;t.height=ch;
+  const g=t.getContext('2d'),im=g.createImageData(cw,ch);
+  for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const o=(y*cw+x)*4,v=b[(l.y0+y)*w+l.x0+x]?0:255;im.data[o]=im.data[o+1]=im.data[o+2]=v;im.data[o+3]=255;}
+  g.putImageData(im,0,0);
+  const k=H/Math.max(ch,28),c=document.createElement('canvas');c.width=Math.round(cw*k*sx)+40;c.height=Math.round(ch*k)+40;
+  const q=c.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,c.width,c.height);q.imageSmoothingQuality='high';q.drawImage(t,20,20,c.width-40,c.height-40);
+  return c;
+}
+/* ----- 読み取り A：ブラウザの中の文字認識（Tesseract） ----- */
+let _fcOcr=null;
+function _fcOcrReady(){
+  if(!_fcOcr)_fcOcr=(async()=>{
+    await _fcScript(FC_LIBS.ocr,()=>!!window.Tesseract);
+    const mk=async(lang,extra)=>{const w=await Tesseract.createWorker(lang);await w.setParameters(Object.assign({tessedit_pageseg_mode:'7'},extra));return w;};
+    const [jp,num]=await Promise.all([mk('jpn'),mk('eng',{tessedit_char_whitelist:'0123456789/.'})]);
+    return {jp,num};
+  })().catch(e=>{_fcOcr=null;throw e;});
+  return _fcOcr;
+}
+async function _fcRead(w,cv){const r=await w.recognize(cv);return {s:r.data.text.replace(/\s/g,''),c:r.data.confidence};}
+/* セルの文字を読む。文字データがあればそれを、なければ画像から読む */
+async function _fcCellText(pg,cell,kind){
+  if(pg.texts.length){
+    const t=pg.texts.filter(t=>{const x=t.x+t.w/2;return x>cell.x0&&x<cell.x1&&t.y>cell.y0&&t.y<cell.y1;}).sort((a,b)=>Math.abs(a.y-b.y)>8?a.y-b.y:a.x-b.x);
+    if(t.length)return {s:t.map(x=>x.s).join('').replace(/\s/g,''),c:100};
+  }
+  const lines=_fcInk(pg.bin,cell);if(!lines.length)return {s:'',c:100};
+  const o=await _fcOcrReady(),out=[];
+  for(const l of lines){
+    let best=null;
+    /* 自信が低いときは、大きさや幅を変えて読み直し、いちばん自信のあるものを使う */
+    const tries=kind==='num'?[[1,48],[1,34],[1.2,60]]:[[1,32],[1.5,48],[1,48]];
+    for(const [sx,H] of tries){
+      const r=await _fcRead(kind==='num'?o.num:o.jp,_fcCrop(pg.bin,l,sx,H));
+      if(!best||r.c>best.c)best=r;
+      if(best.c>=(kind==='num'?85:80))break;
+    }
+    out.push(best);
+  }
+  return {s:out.map(x=>x.s).join(''),c:Math.min(...out.map(x=>x.c))};
+}
+const FC_COLS=[['pc',/納品|納入|搬入日|着日|出荷/],['dodai',/土台/],['joto',/上棟|棟上|建方/],['name',/物件|現場|邸名/],['maker',/工務店/],['tsubo',/坪/]];
+async function _fcHeader(pg,row){
+  const m={};
+  for(let i=0;i<row.cells.length;i++){
+    const t=(await _fcCellText(pg,row.cells[i],'jp')).s,f=FC_COLS.find(([k,re])=>m[k]==null&&re.test(t));
+    if(f)m[f[0]]=i;
+  }
+  return m.name!=null&&m.pc!=null?m:null;
+}
+/* 日付。年の書かれていない「01/19」は、送信日にいちばん近い年とみなす */
+function _fcDate(s,base){
+  s=String(s||'').normalize('NFKC').replace(/\s/g,'');
+  let m=s.match(/(20\d\d)[\/年.\-](\d{1,2})[\/月.\-](\d{1,2})/),y;
+  if(m)y=+m[1];else{m=s.match(/^(\d{1,2})[\/月.\-](\d{1,2})日?(?!\d)/);if(!m)return '';m=[0,0,m[1],m[2]];}
+  const mo=+m[2],d=+m[3];
+  const mk=Y=>{const t=new Date(Y,mo-1,d);return t.getMonth()===mo-1&&t.getDate()===d?t:null;};
+  if(y){const t=mk(y);return t?isoDate(t):'';}
+  const b=toDate(base)||TODAY,c=[-1,0,1].map(k=>mk(b.getFullYear()+k)).filter(Boolean).sort((p,q)=>Math.abs(p-b)-Math.abs(q-b));
+  return c.length?isoDate(c[0]):'';
+}
+/* 表の外（上の部分）から、送信日と工場名の手がかりを読む */
+async function _fcTop(pg,rows){
+  const y1=rows.length?rows[0].y0-6:Math.round(pg.c.height*.25);
+  if(pg.texts.length)return pg.texts.filter(t=>t.y<y1).map(t=>t.s).join('').replace(/\s/g,'');
+  let s='';const o=await _fcOcrReady();
+  for(const l of _fcInk(pg.bin,{x0:0,x1:pg.c.width-1,y0:0,y1}).slice(0,4))if(l.y1-l.y0>=15)s+=(await _fcRead(o.jp,_fcCrop(pg.bin,l,1,40))).s+'\n';
+  return s;
+}
+
+/* ----- 読み取り B：このPCのローカルAI（Ollama） ----- */
+const FC_AI_KEY='pc_fc_ai';
+function _fcAiCfg(){let c={};try{c=JSON.parse(localStorage.getItem(FC_AI_KEY)||'{}');}catch(e){}return Object.assign({url:'http://localhost:11434',model:''},c);}
+function _fcAiSave(o){try{localStorage.setItem(FC_AI_KEY,JSON.stringify(Object.assign(_fcAiCfg(),o)));}catch(e){}}
+async function _fcAiCall(path,body,sig){
+  const url=_fcAiCfg().url.replace(/\/+$/,'');let r;
+  try{r=await fetch(url+path,body?{method:'POST',body:JSON.stringify(body),signal:sig}:{signal:sig});}
+  catch(e){if(e.name==='AbortError')throw e;const x=new Error('ローカルAIにつながりません');x.setup=true;throw x;}
+  if(!r.ok){const t=await r.text().catch(()=>'');const x=new Error('ローカルAIがエラーを返しました（'+r.status+'）'+t.slice(0,160));x.setup=r.status===403;throw x;}
+  return r.json();
+}
+/* 画像を読めるモデルの一覧 */
+async function _fcAiModels(){
+  const list=((await _fcAiCall('/api/tags')).models||[]).map(m=>m.name),ok=[];
+  for(const n of list){
+    let v=/vl|vision|llava|minicpm-v/i.test(n);
+    try{const c=(await _fcAiCall('/api/show',{model:n})).capabilities;if(c)v=c.includes('vision');}catch(e){}
+    if(v)ok.push(n);
+  }
+  return ok;
+}
+const FC_AI_ITEM={type:'object',properties:{name:{type:'string'},maker:{type:'string'},pc:{type:'string'},dodai:{type:'string'},joto:{type:'string'},tsubo:{type:'string'}},required:['name','maker','pc','dodai','joto','tsubo']};
+async function _fcAiRead(cv,n,sig){
+  const q=`これは木材プレカット工場の予定表です。見出しの下の${n?n+'行':'すべての行'}を、上から順に読み取ってください。
+name=物件名、maker=工務店、pc=納品日、dodai=土台敷日、joto=上棟日、tsubo=坪数。
+日付は書いてあるとおり MM/DD で。空欄は空文字 "" にし、推測で埋めないでください。`;
+  const j=await _fcAiCall('/api/chat',{model:_fcAiCfg().model,stream:false,think:false,keep_alive:'10m',options:{temperature:0,num_ctx:n?4096:16384},
+    format:{type:'object',properties:{rows:Object.assign({type:'array',items:FC_AI_ITEM},n?{minItems:n,maxItems:n}:{})},required:['rows']},
+    messages:[{role:'user',content:q,images:[cv.toDataURL('image/png').split(',')[1]]}]},sig);
+  const t=((j.message||{}).content||'').replace(/^```(json)?|```$/g,'');
+  try{return JSON.parse(t).rows||[];}catch(e){throw new Error('ローカルAIの返事を読めませんでした');}
+}
+/* 見出しと数行分だけを切り出した画像。マーカーは消して渡す */
+function _fcStrip(pg,head,rows){
+  const x0=head.cells[0].x0-4,x1=head.cells[head.cells.length-1].x1+4,w=x1-x0,k=Math.min(1,1600/w),parts=[head].concat(rows);
+  const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(parts.reduce((s,r)=>s+(r.y1-r.y0+8)*k,0))+4;
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';
+  if(!pg.clean){
+    const t=pg.clean=document.createElement('canvas');t.width=pg.bin.w;t.height=pg.bin.h;const q=t.getContext('2d'),im=q.createImageData(t.width,t.height);
+    for(let i=0,o=0;i<pg.bin.b.length;i++,o+=4){im.data[o]=im.data[o+1]=im.data[o+2]=pg.bin.b[i]?0:255;im.data[o+3]=255;}
+    q.putImageData(im,0,0);
+  }
+  let y=0;parts.forEach(r=>{const h=(r.y1-r.y0+8)*k;g.drawImage(pg.clean,x0,r.y0-4,w,r.y1-r.y0+8,0,y,c.width,h);y+=h;});
+  return c;
+}
+
+/* ----- 読み取りの流れ ----- */
+let _fc=null,_fcRun=null; /* _fc=読み取った結果（この画面の中だけ。保存しない）、_fcRun=読み取り中の印 */
+async function _fcReadPdf(file,mode,say,run){
+  const stop=()=>{if(run.off)throw Object.assign(new Error('中止しました'),{name:'AbortError'});};
+  say('PDFを開いています',.02);
+  const pages=await _fcPages(file),rows=[];let top='',colsPrev=null,headPrev=null,noTable=0;
+  if(mode==='ocr'&&pages.some(p=>!p.texts.length)){say('文字認識の準備をしています（はじめての回は少し時間がかかります）',.05);await _fcOcrReady();}
+  stop();
+  const jobs=[];
+  for(const pg of pages){pg.bin=_fcBin(pg.c);pg.rows=_fcGrid(pg.bin);await new Promise(r=>setTimeout(r));}
+  stop();
+  /* 送信日・工場名と見出しは、どちらの方法でも文字認識で読む（失敗しても続ける） */
+  try{top=await _fcTop(pages[0],pages[0].rows);}catch(e){console.warn(e);if(mode==='ocr')throw e;}
+  stop();
+  const dm=top.normalize('NFKC').match(/20\d\d[\/年.\-]\d{1,2}[\/月.\-]\d{1,2}/),base=dm?_fcDate(dm[0]):'';
+  for(const pg of pages){
+    const g=pg.rows;if(!g.length){noTable++;if(mode==='ai')jobs.push({pg,whole:1});continue;}
+    let cols=null;try{cols=await _fcHeader(pg,g[0]);}catch(e){if(mode==='ocr')throw e;console.warn(e);}
+    stop();
+    let head=g[0],body=g.slice(1);
+    if(!cols&&colsPrev&&g[0].cells.length===headPrev.cells.length){cols=colsPrev;body=g;head=null;}
+    if(cols&&head){colsPrev=cols;headPrev=head;pg.head=head;headPg=pg;}
+    if(!cols){noTable++;if(mode==='ai')jobs.push({pg,whole:1});continue;}
+    const n=headPrev.cells.length;body=body.filter(r=>r.cells.length===n);
+    if(mode==='ai')for(let i=0;i<body.length;i+=4)jobs.push({pg,head:head||body[0],noHead:!head,rows:body.slice(i,i+4),cols});
+    else body.forEach(r=>jobs.push({pg,rows:[r],cols}));
+  }
+  if(!jobs.length)throw new Error('このPDFからは、物件名と納品日のそろった表を見つけられませんでした。'+(mode==='ocr'?'「ローカルAI」での読み取りもお試しください。':''));
+  let done=0;const total=jobs.length,t0=Date.now();
+  const mk=(pg,r,cols,v)=>{
+    const o={name:v.name.s,maker:v.maker.s,tsubo:_num((v.tsubo.s.match(/\d{1,3}\.\d{1,2}/)||[v.tsubo.s])[0])||0,raw:{},bad:{}};
+    ['pc','dodai','joto'].forEach(k=>{const x=v[k],d=_fcDate(x.s,base);o.raw[k]=x.s;o[k]=d;if((x.s&&!d)||(x.s&&x.c<50))o.bad[k]=1;});
+    if(!o.name&&!o.pc&&!o.raw.pc)return;
+    if(r){const a=Math.min(...Object.values(cols)),z=Math.max(...['name','maker','pc','dodai','joto'].filter(k=>cols[k]!=null).map(k=>cols[k]));o.img=_fcRowImg(pg.c,r.cells[Math.min(a,z)].x0,r.cells[z].x1,r);o.full=_fcRowImg(pg.c,r.cells[0].x0,r.cells[r.cells.length-1].x1,r);}
+    rows.push(o);
+  };
+  const E={s:'',c:100};
+  for(const j of jobs){
+    stop();
+    const left=done?Math.ceil((Date.now()-t0)/done*(total-done)/1000):0;
+    say(`${mode==='ai'?'ローカルAIが読んでいます':'文字を読んでいます'}（${done} / ${total}${left>5?'　残り約'+left+'秒':''}）`,.1+.9*done/total);
+    if(mode==='ai'){
+      if(j.whole){(await _fcAiRead(j.pg.c,0,run.ac.signal)).forEach(x=>mk(j.pg,null,null,_fcAiVals(x)));}
+      else{
+        /* 行がずれないよう、返ってきた行数が合わないときは1行ずつ読み直す */
+        const ask=async rs=>_fcAiRead(_fcStrip(j.pg,j.head,rs),rs.length,run.ac.signal);
+        let v=await ask(j.rows);
+        if(v.length!==j.rows.length){v=[];for(const r of j.rows)v.push((await ask([r]))[0]||{});}
+        j.rows.forEach((r,i)=>mk(j.pg,r,j.cols,_fcAiVals(v[i])));
+      }
+    }else{
+      const r=j.rows[0],v={};
+      await Promise.all(FC_COLS.map(async([k])=>{v[k]=j.cols[k]==null?E:await _fcCellText(j.pg,r.cells[j.cols[k]],k==='name'||k==='maker'?'jp':'num');}));
+      mk(j.pg,r,j.cols,v);
+    }
+    done++;
+  }
+  return {rows,top,base,noTable,cols:colsPrev};
+}
+function _fcAiVals(x){const o={};FC_COLS.forEach(([k])=>o[k]={s:String((x||{})[k]==null?'':x[k]).replace(/\s/g,''),c:100});return o;}
+function _fcRowImg(c,x0,x1,r){const w=x1-x0+6,h=r.y1-r.y0+7,t=document.createElement('canvas');t.width=Math.round(w*.6);t.height=Math.round(h*.6);const g=t.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,x0-3,r.y0-3,w,h,0,0,t.width,t.height);return t.toDataURL('image/png');}
+
+/* ----- 物件を見つける ----- */
+const _FC_VAR={'﨑':'崎','嵜':'崎','濵':'浜','濱':'浜','髙':'高','澤':'沢','邊':'辺','邉':'辺','齋':'斉','斎':'斉','齊':'斉','嶋':'島','嶌':'島','廣':'広','冨':'富','ケ':'ヶ','が':'ヶ','合':'台','〇':'0','一':'1','二':'2','三':'3','四':'4','五':'5','六':'6','七':'7','八':'8','九':'9'};
+function _fcNorm(s){return String(s||'').normalize('NFKC').toLowerCase().replace(/[\s\-‐－ー―・･.,、。'"“”゛゜()（）「」『』【】_\/~〜*^]/g,'').replace(/./gu,c=>_FC_VAR[c]||c).replace(/丁目/g,'丁').replace(/様邸|様|邸|新築工事|号地|号棟|号|no/g,'');}
+function _fcMakerNorm(s){return _fcNorm(_makerKey(String(s||'').normalize('NFKC')).replace(/株式会社|有限会社|\(株\)|\(有\)/g,''));}
+/* 似ている度合い 0〜1（同じ順に出てくる文字の数） */
+function _fcSim(a,b){
+  if(!a||!b)return 0;const p=new Array(b.length+1).fill(0);
+  for(const x of a){let d=0;for(let j=1;j<=b.length;j++){const t=p[j];p[j]=x===b[j-1]?d+1:Math.max(p[j],p[j-1]);d=t;}}
+  return 2*p[b.length]/(a.length+b.length);
+}
+function _fcScore(r,p){
+  const a=_fcNorm(r.name),b=_fcNorm(p.name);if(!a||!b)return null;
+  const an=a.replace(/\D/g,''),bn=b.replace(/\D/g,''),at=a.replace(/\d/g,''),bt=b.replace(/\d/g,'');
+  let sim=at&&bt?_fcSim(at,bt):_fcSim(a,b);
+  if(Math.min(at.length,bt.length)>=2&&(at.includes(bt)||bt.includes(at)))sim=Math.max(sim,.88);
+  /* 番地・号数が違うものは別の物件。片方にしか番号がない、途中まで同じ、は少しだけ下げる */
+  let same=sim;
+  if(an!==bn)same-=!an||!bn?.1:an.startsWith(bn)||bn.startsWith(an)?.15:.7;
+  const mk=r.maker&&p.makerName?_fcSim(_fcMakerNorm(r.maker),_fcMakerNorm(p.makerName)):.5;
+  same+=(mk-.5)*.2;
+  let rank=same;
+  if(r.pc&&pcDatesOf(p).includes(r.pc))rank+=.06;
+  if(r.dodai&&r.dodai===p.dodai)rank+=.03;if(r.joto&&r.joto===p.joto)rank+=.03;
+  if(r.tsubo&&Math.abs(r.tsubo-_num(p.tsubo))<.02)rank+=.04;
+  if(_fc&&p.pcFactory===_fc.fac)rank+=.05;
+  return {p,same,rank};
+}
+function _fcMatch(){
+  const all=[];
+  _fc.rows.forEach((r,i)=>{
+    r.cand=state.properties.map(p=>_fcScore(r,p)).filter(x=>x&&x.same>.2).sort((a,b)=>b.rank-a.rank);
+    if(r.manual)return;
+    r.pid=null;r.sure=false;
+    r.cand.forEach(c=>{if(c.same>=.5)all.push({r,c});});
+  });
+  const used=new Set(_fc.rows.filter(r=>r.manual&&r.pid!=null).map(r=>String(r.pid)));
+  all.sort((a,b)=>b.c.rank-a.c.rank).forEach(({r,c})=>{
+    if(r.manual||r.pid!=null)return;const id=String(c.p.id);
+    /* 1つの物件が2回に分けて納品される場合は、同じ物件に2行を結び付ける */
+    if(used.has(id)&&!(c.same>=.8&&pcDatesOf(c.p).filter(Boolean).length>1))return;
+    const next=r.cand.find(x=>x!==c&&!used.has(String(x.p.id)));
+    r.pid=c.p.id;r.sure=(c.same>=.78||(c.same>=.6&&c.rank-c.same>=.12))&&!(next&&next.same>=.6&&c.rank-next.rank<.03);used.add(id);
+  });
+}
+/* 1行ずつの判定。アプリの予定を正とする */
+function _fcJudge(r){
+  const p=r.pid!=null&&state.properties.find(x=>String(x.id)===String(r.pid));
+  r.p=p||null;r.f={};
+  if(!p){r.st='noapp';return;}
+  const pcs=pcDatesOf(p).filter(Boolean).slice().sort();
+  const one=(k,app)=>{
+    const has=!_fc.cols||_fc.cols[k]!=null;
+    if(r.bad[k])return 'bad';if(!has)return 'none';
+    const f=r[k];if(!f&&!app.length)return 'none';if(!f)return 'fblank';if(!app.length)return 'ablank';return app.includes(f)?'same':'diff';
+  };
+  r.f={pc:one('pc',pcs),dodai:one('dodai',[p.dodai].filter(Boolean)),joto:one('joto',[p.joto].filter(Boolean))};r.pcs=pcs;
+  const v=Object.values(r.f);
+  r.st=(!r.sure&&!r.manual)||v.includes('bad')?'check':v.includes('diff')||v.includes('ablank')?'diff':v.includes('fblank')?'blank':'same';
+}
+/* アプリではこの工場なのに、工場の表に出てこない物件（PC着が済んだものは除く） */
+function _fcMissing(){
+  if(!_fc.fac)return [];
+  const used=new Set(_fc.rows.map(r=>String(r.pid))),from=_fc.base||isoDate(TODAY);
+  return state.properties.filter(p=>p.pcFactory===_fc.fac&&!used.has(String(p.id))).filter(p=>{const d=pcDatesOf(p).filter(Boolean).sort();return !d.length||d[d.length-1]>=from;});
+}
+function _fcGuessFactory(top){
+  const t=_fcNorm(top);let best='',s=0;
+  (state.pcFactories||[]).forEach(f=>{const n=_fcMakerNorm(f);if(n.length<2)return;let k=0;for(let L=n.length;L>=2;L--){if(t.includes(n.slice(0,L))){k=L/n.length;break;}}if(k>s){s=k;best=f;}});
+  return s>=.5?best:'';
+}
+
+/* ----- 画面 ----- */
+function openFactoryCheck(){
+  const cur=document.getElementById('factoryFilter').value;
+  closeModal('factoryModal');
+  const s=document.getElementById('fcFac');
+  s.innerHTML='<option value="">工場を選ぶ</option>'+(state.pcFactories||[]).map(f=>`<option value="${esc(f)}">${esc(f)}</option>`).join('');
+  s.value=_fc?_fc.fac:(cur&&cur!=='__unset__'?cur:'');
+  document.getElementById('fcMode').value=_fcAiCfg().mode||'ocr';
+  document.getElementById('fcModal').style.display='flex';
+  fcModeChanged();renderFactoryCheck();
+}
+function closeFactoryCheck(){if(_fcRun)fcCancel();closeModal('fcModal');}
+function fcCancel(){if(_fcRun){_fcRun.off=true;_fcRun.ac.abort();}}
+async function fcModeChanged(){
+  const m=document.getElementById('fcMode').value;_fcAiSave({mode:m});
+  const el=document.getElementById('fcAi');el.style.display=m==='ai'?'':'none';if(m!=='ai')return;
+  el.innerHTML='<span class="fc-sub">ローカルAIを確認しています…</span>';
+  try{
+    const ms=await _fcAiModels(),c=_fcAiCfg();
+    if(!ms.length){el.innerHTML='<div class="fc-warn">ローカルAIは動いていますが、画像を読めるモデルがありません。qwen3-vl などのモデルを入れてください。</div>';return;}
+    if(!ms.includes(c.model))_fcAiSave({model:ms.find(x=>/vl/i.test(x))||ms[0]});
+    el.innerHTML=`<label class="fc-sub">モデル <select class="small-input" id="fcModel"></select></label><span class="fc-sub">PDFの内容は、このPCの外には出ません。</span>`;
+    const s=document.getElementById('fcModel');ms.forEach(n=>s.add(new Option(n,n)));s.value=_fcAiCfg().model;s.onchange=()=>_fcAiSave({model:s.value});
+  }catch(e){el.innerHTML=_fcSetupHTML(e);}
+}
+function _fcSetupHTML(e){
+  if(!e.setup)return `<div class="fc-warn">${esc(e.message)}</div>`;
+  const o=location.protocol.startsWith('http')?location.origin:'*';
+  return `<div class="fc-warn"><b>このPCのローカルAI（Ollama）につながりません。</b><br>Ollama が起動しているか確認してください。起動しているのにつながらないときは、このアプリからの利用を一度だけ許可する設定が必要です。
+  <ol><li>コマンドプロンプトで次を実行：<code>setx OLLAMA_ORIGINS "${esc(o)}"</code></li><li>タスクトレイの Ollama を「Quit」で終了し、もう一度起動</li><li>ブラウザが「ローカルネットワークへのアクセス」を聞いてきたら「許可」</li></ol>
+  <button class="btn" onclick="fcModeChanged()">もう一度確認する</button></div>`;
+}
+function fcPick(ev){const f=ev.target.files[0];ev.target.value='';if(f)fcStart(f);}
+function fcDrop(ev){ev.preventDefault();document.getElementById('fcDrop').classList.remove('on');const f=ev.dataTransfer.files[0];if(f)fcStart(f);}
+async function fcStart(file){
+  if(_fcRun)return;
+  if(!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf'){showToast('PDFファイルを選んでください');return;}
+  const mode=document.getElementById('fcMode').value,run=_fcRun={off:false,ac:new AbortController()},pr=document.getElementById('fcProg');
+  const say=(t,r)=>{pr.style.display='';pr.querySelector('span').textContent=t;pr.querySelector('i').style.width=Math.round(r*100)+'%';};
+  _fc=null;renderFactoryCheck();
+  try{
+    if(mode==='ai'&&!_fcAiCfg().model)await fcModeChanged();
+    const res=await _fcReadPdf(file,mode,say,run);if(run.off)return;
+    const sel=document.getElementById('fcFac'),g=_fcGuessFactory(res.top);
+    if(g)sel.value=g;
+    _fc=Object.assign(res,{file:file.name,mode,fac:sel.value,guess:g});
+    if(!_fc.rows.length)throw new Error('物件の行を読み取れませんでした');
+    _fcMatch();
+  }catch(e){
+    _fc=null;
+    if(!run.off){console.warn(e);document.getElementById('fcBody').innerHTML=e.setup?_fcSetupHTML(e):`<div class="fc-warn">${esc(e.message||String(e))}</div>`;}
+    else renderFactoryCheck();
+    return;
+  }finally{_fcRun=null;pr.style.display='none';}
+  renderFactoryCheck();
+}
+function fcSetFac(v){if(_fc){_fc.fac=v;_fcMatch();renderFactoryCheck();}}
+function fcAssign(i,v){const r=_fc.rows[i];r.manual=true;r.pid=v===''?null:v;_fcMatch();renderFactoryCheck();}
+function fcEdit(i){_fc.rows[i].edit=!_fc.rows[i].edit;renderFactoryCheck();}
+function fcSaveEdit(i){
+  const r=_fc.rows[i],tr=document.getElementById('fcRow'+i),v={};
+  for(const k of ['pc','dodai','joto']){const t=tr.querySelector('.fe-'+k).value.trim(),d=t?_fcDate(t,_fc.base):'';if(t&&!d){showToast('日付は 1/19 のように入れてください');return;}v[k]=d;}
+  Object.assign(r,v,{bad:{},edit:false,fixed:true});_fcMatch();renderFactoryCheck();
+}
+const FC_GROUPS=[
+  ['diff','日程が違う','アプリの変更が、工場に伝わっていないかもしれません','r'],
+  ['check','目で確認が必要','読み取れなかった日付があるか、どの物件か決めきれません','o'],
+  ['miss','工場の表にない','アプリではこの工場ですが、PDFに見当たりません','r'],
+  ['noapp','アプリにない','PDFにありますが、アプリに同じ物件が見当たりません','o'],
+  ['blank','工場の表が空欄','アプリに日程がありますが、工場の表には入っていません','b'],
+  ['same','一致','','g']];
+function _fcCell(r,k){
+  const p=r.p,app=!p?[]:k==='pc'?r.pcs:[p[k]].filter(Boolean),a=app.map(fmtShort).join('・'),f=r.bad[k]?'読めません':r[k]?fmtShort(r[k]):'空欄',s=r.f[k];
+  if(r.edit)return `<input class="small-input fe-${k}" value="${r[k]?fmtShort(r[k]):''}" placeholder="空欄" aria-label="PDFの日付">`;
+  if(!p)return `<span>${f==='空欄'?'<span class="fc-sub">空欄</span>':f}</span>`;
+  if(s==='same')return `<span class="fc-ok">${fmtShort(r[k])}</span>${app.length>1?`<div class="fc-sub">アプリ ${a}</div>`:''}`;
+  if(s==='none')return '<span class="fc-sub">―</span>';
+  return `<div class="fc-d ${s==='fblank'?'b':'x'}"><span>工場 ${f}</span><b>アプリ ${a||'未定'}</b></div>`;
+}
+function _fcRowHTML(r,i){
+  const p=r.p,opt=r.cand.slice(0,12),ids=new Set(opt.map(c=>String(c.p.id)));
+  const rest=state.properties.filter(x=>!ids.has(String(x.id))).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ja'));
+  const op=x=>`<option value="${esc(x.id)}" ${p&&String(p.id)===String(x.id)?'selected':''}>${esc(x.name)}${x.makerName?'（'+esc(x.makerName)+'）':''}</option>`;
+  const pick=r.edit||r.st==='check'||r.st==='noapp'?`<select class="small-input fc-pick" aria-label="アプリの物件を選ぶ" onchange="fcAssign(${i},this.value)"><option value="">アプリの物件を選ぶ</option>${opt.length?`<optgroup label="似ている物件">${opt.map(c=>op(c.p)).join('')}</optgroup>`:''}<optgroup label="そのほか">${rest.map(op).join('')}</optgroup></select>`:'';
+  const other=p&&_fc.fac&&p.pcFactory!==_fc.fac?`<div class="fc-note">アプリの工場は「${esc(p.pcFactory||'未設定')}」です</div>`:'';
+  const ask=p&&!r.sure&&!r.manual?`<div class="fc-note">この物件で合っていますか？ <button class="btn fc-mini" onclick="fcAssign(${i},'${esc(p.id)}')">合っている</button></div>`:'';
+  return `<tr id="fcRow${i}"><td><b class="fc-nm">${esc(p?p.name:r.name||'（読めません）')}</b><div class="fc-sub">${esc(p?p.makerName||'':r.maker)}</div>${pick}${ask}${other}</td>
+    <td>${_fcCell(r,'pc')}</td><td>${_fcCell(r,'dodai')}</td><td>${_fcCell(r,'joto')}</td>
+    <td class="fc-imgc">${r.img?`<img src="${r.img}" alt="PDFの該当行" title="クリックで行全体を表示" onclick="fcZoom(${i})">`:`<span class="fc-sub">${esc([r.name,r.maker,r.raw.pc,r.raw.dodai,r.raw.joto].filter(Boolean).join('　'))}</span>`}</td>
+    <td class="fc-act">${r.edit?`<button class="btn btn-green fc-mini" onclick="fcSaveEdit(${i})">決定</button>`:`<button class="btn fc-mini" onclick="fcEdit(${i})" title="読み間違いを直す">直す</button>`}</td></tr>`;
+}
+function fcZoom(i){const z=document.getElementById('fcZoom');z.innerHTML=`<img src="${_fc.rows[i].full}" alt="PDFの行全体">`;z.style.display='flex';}
+function renderFactoryCheck(){
+  const el=document.getElementById('fcBody');
+  document.getElementById('fcDrop').classList.toggle('small',!!_fc);
+  if(!_fc){el.innerHTML='';return;}
+  _fc.rows.forEach(_fcJudge);
+  const miss=_fcMissing(),g={};FC_GROUPS.forEach(([k])=>g[k]=[]);
+  _fc.rows.forEach((r,i)=>g[r.st].push([r,i]));g.miss=miss.map(p=>[p]);
+  const head='<tr><th>現場名 / 工務店</th><th class="fc-dt">PC着</th><th class="fc-dt">土台敷き</th><th class="fc-dt">上棟</th><th>PDFの該当行</th><th></th></tr>';
+  el.innerHTML=`<div class="fc-info">${esc(_fc.file)}　${_fc.base?'送信日 '+fmtDate(_fc.base):'送信日は読めませんでした（今日の日付をもとに年を決めています）'}　${_fc.rows.length}件を読み取り（${_fc.mode==='ai'?'ローカルAI':'ブラウザの文字認識'}）</div>
+    ${_fc.fac?'':'<div class="fc-warn">どの工場の予定表か分かりませんでした。上の「工場」を選ぶと、「工場の表にない」物件も調べます。</div>'}
+    ${_fc.noTable?`<div class="fc-warn">表を見つけられなかったページが ${_fc.noTable} ページあります。${_fc.mode==='ai'?'ページ全体をAIに読ませたので、行の抜けがないか元のPDFも確認してください。':'そのページの物件は照合していません。'}</div>`:''}
+    <div class="fc-chips">${FC_GROUPS.map(([k,t,,c])=>`<button class="fc-chip ${c} ${g[k].length?'':'zero'}" onclick="const e=document.getElementById('fcG_${k}');if(e){e.open=true;e.scrollIntoView({behavior:'smooth',block:'start'})}"><b>${g[k].length}</b>${t}</button>`).join('')}</div>
+    ${FC_GROUPS.filter(([k])=>g[k].length).map(([k,t,d,c])=>`<details class="fc-g" id="fcG_${k}" ${k==='same'&&!g.same.some(([r])=>r.edit)?'':'open'}><summary><span class="fc-tag ${c}">${t}</span> ${g[k].length}件 <span class="fc-sub">${d}</span></summary>
+      <table class="fc-tbl">${head}${g[k].map(k==='miss'?([p])=>`<tr><td><b class="fc-nm">${esc(p.name)}</b><div class="fc-sub">${esc(p.makerName||'')}</div></td><td>${pcDatesOf(p).filter(Boolean).map(fmtShort).join('・')||'未定'}</td><td>${fmtShort(p.dodai)||'未定'}</td><td>${fmtShort(p.joto)||'未定'}</td><td class="fc-sub">PDFにありません</td><td></td></tr>`:([r,i])=>_fcRowHTML(r,i)).join('')}</table></details>`).join('')}
+    <div class="fc-sub" style="margin-top:10px">この画面は見比べるだけで、アプリの予定は変わりません。読み取りは間違うことがあるので、工場に連絡する前に「PDFの該当行」も見てください。</div>`;
 }
 
 /* ===== 運送業者マスタ ===== */
