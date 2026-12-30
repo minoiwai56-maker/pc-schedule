@@ -416,10 +416,11 @@ body:not(.sum-editor) .sum-edit{display:none!important}
 .fc-chips{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}
 .fc-chip{border:1px solid var(--line);border-radius:10px;background:#fff;padding:7px 6px;font:inherit;font-size:11.5px;color:var(--tx2);cursor:pointer}.fc-chip b{display:block;font-size:20px;color:var(--tx)}
 .fc-chip.r b{color:var(--redtx)}.fc-chip.o b{color:#a85a00}.fc-chip.g b{color:#1b6b32}.fc-chip.zero b{color:#b0b0b5}
+.fc-apply{display:flex;align-items:center;gap:14px;border:1px solid #c9dcf7;background:#f2f7ff;border-radius:10px;padding:9px 14px;margin-bottom:12px;font-size:12.5px}.fc-apply>div{flex:1}.fc-apply .btn{flex:none}
 .fc-g{margin-bottom:14px}.fc-g summary{cursor:pointer;font-size:12.5px;padding:4px 0}
 .fc-tag{display:inline-block;border-radius:4px;padding:2px 9px;font-weight:700;background:#eef0f4}.fc-tag.r{background:#ffe5e3;color:#a80010}.fc-tag.o{background:#ffe9cc;color:#8a4b00}.fc-tag.b{background:#e6f0ff;color:#0b4fb3}.fc-tag.g{background:#e2f4e7;color:#1b6b32}
 .fc-tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px;table-layout:fixed}
-.fc-tbl th{text-align:left;font-size:11px;color:var(--tx3);font-weight:600;border-bottom:1px solid var(--line);padding:4px 6px}.fc-tbl th:first-child{width:230px}.fc-tbl th.fc-dt{width:104px}.fc-tbl th:last-child{width:58px}
+.fc-tbl th{text-align:left;font-size:11px;color:var(--tx3);font-weight:600;border-bottom:1px solid var(--line);padding:4px 6px}.fc-tbl th:first-child{width:230px}.fc-tbl th.fc-dt{width:104px}.fc-tbl th:last-child{width:118px}
 .fc-tbl td{border-bottom:1px solid var(--grid);padding:6px;vertical-align:middle}
 .fc-nm{font-size:13.5px}.fc-ok{color:#1b6b32}.fc-pick{width:100%;margin-top:4px;font-size:12px}
 .fc-d span{display:block;font-size:11.5px;color:var(--tx3)}.fc-d b{display:block;font-size:13.5px}.fc-d.x b{color:var(--redtx)}.fc-d.b b{color:#0b4fb3}
@@ -3876,7 +3877,7 @@ function printHTML(html){
 
 /* ===== PC工場の予定表PDFとの照合 =====
    工場から届いたPDFを読み取り、アプリの予定（正）と比べて、日程変更の伝え漏れを探す。
-   読み取るだけで、アプリの予定は変えない。PDFの内容はどこにも送らない・保存しない */
+   アプリの予定は変えない。PDFはどこにも送らない・保存しない（「変更」「新規」の印を付けるときだけ、PDFの日程を「前回送った内容」として記録する） */
 const FC_LIBS={
   pdf:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
   pdfWorker:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
@@ -3987,26 +3988,48 @@ async function _fcCellText(pg,cell,kind){
     if(t.length)return {s:t.map(x=>x.s).join('').replace(/\s/g,''),c:100};
   }
   const lines=_fcInk(pg.bin,cell);if(!lines.length)return {s:'',c:100};
-  const o=await _fcOcrReady(),out=[];
+  const o=await _fcOcrReady(),out=[],alts=[];
   for(const l of lines){
     let best=null;
-    /* 自信が低いときは、大きさや幅を変えて読み直し、いちばん自信のあるものを使う */
-    const tries=kind==='num'?[[1,48],[1,34],[1.2,60]]:[[1,32],[1.5,48],[1,48]];
-    for(const [sx,H] of tries){
-      const r=await _fcRead(kind==='num'?o.num:o.jp,_fcCrop(pg.bin,l,sx,H));
-      if(!best||r.c>best.c)best=r;
-      if(best.c>=(kind==='num'?85:80))break;
+    /* 自信が低いときは、大きさや幅を変えて読み直す */
+    if(kind==='num'){
+      /* 日付や坪数の形になったものだけを候補にし、同じ読みが2回以上出たものを優先する */
+      const got={};
+      for(const [sx,H] of [[1,48],[1,34],[1.2,60],[1,40],[1.1,54]]){
+        const r=await _fcRead(o.num,_fcCrop(pg.bin,l,sx,H));
+        if(!/^\d{1,2}\/\d{1,2}$|^\d{1,3}\.\d{1,2}$|^20\d\d[\/.]\d{1,2}[\/.]\d{1,2}$/.test(r.s)){if(!best||r.c>best.c)best=r;continue;}
+        const g=got[r.s]=got[r.s]||{s:r.s,c:0,n:0};g.n++;g.c=Math.max(g.c,r.c);
+        if(r.c>=85||g.n>=3)break;
+      }
+      const g=Object.values(got).sort((a,b)=>(b.c>=85)-(a.c>=85)||b.n-a.n||b.c-a.c)[0];
+      if(g)best={s:g.s,c:g.n>=2?Math.max(g.c,60):g.c};
+    }else{
+      /* 物件名は、迷った読みもすべて控えておき、物件を探すときの手がかりにする */
+      const all=[];
+      for(const [sx,H] of kind==='name'?[[1,32],[1,48],[1,40],[1.2,40]]:[[1,32],[1.5,48],[1,48]]){
+        const r=await _fcRead(o.jp,_fcCrop(pg.bin,l,sx,H));all.push(r.s);
+        if(!best||r.c>best.c)best=r;
+        if(best.c>=(kind==='name'?90:80))break;
+      }
+      alts.push(all);
     }
     out.push(best);
   }
-  return {s:out.map(x=>x.s).join(''),c:Math.min(...out.map(x=>x.c))};
+  const n=Math.max(0,...alts.map(a=>a.length));
+  return {s:out.map(x=>x.s).join(''),c:Math.min(...out.map(x=>x.c)),alts:Array.from({length:n},(_,i)=>alts.map(a=>a[Math.min(i,a.length-1)]).join(''))};
 }
 const FC_COLS=[['pc',/納品|納入|搬入日|着日|出荷/],['dodai',/土台/],['joto',/上棟|棟上|建方/],['name',/物件|現場|邸名/],['maker',/工務店/],['tsubo',/坪/]];
 async function _fcHeader(pg,row){
-  const m={};
-  for(let i=0;i<row.cells.length;i++){
-    const t=(await _fcCellText(pg,row.cells[i],'jp')).s,f=FC_COLS.find(([k,re])=>m[k]==null&&re.test(t));
-    if(f)m[f[0]]=i;
+  const m={},rest=[];
+  const hit=(t,i)=>{const f=FC_COLS.find(([k,re])=>m[k]==null&&re.test(t));if(f)m[f[0]]=i;return !!f;};
+  for(let i=0;i<row.cells.length;i++)if(!hit((await _fcCellText(pg,row.cells[i],'jp')).s,i))rest.push(i);
+  /* 見出しを1つでも読み落とすとその列の違いに気づけないので、足りないときは大きさを変えて読み直す */
+  if(!pg.texts.length)for(const [sx,H] of [[1,48],[1,40],[1.2,40],[1,60],[1.2,32]]){
+    if(FC_COLS.every(([k])=>m[k]!=null))break;
+    for(const i of rest.slice()){
+      let t='';for(const l of _fcInk(pg.bin,row.cells[i]))t+=(await _fcRead((await _fcOcrReady()).jp,_fcCrop(pg.bin,l,sx,H))).s;
+      if(hit(t,i))rest.splice(rest.indexOf(i),1);
+    }
   }
   return m.name!=null&&m.pc!=null?m:null;
 }
@@ -4049,6 +4072,8 @@ async function _fcReadPdf(file,say,run){
     let cols=await _fcHeader(pg,g[0]);
     stop();
     let body=g.slice(1);
+    /* 前のページと同じ形の表なら、読み落とした見出しを補い合う */
+    if(cols&&colsPrev&&g[0].cells.length===headPrev.cells.length){for(const k in colsPrev)if(cols[k]==null)cols[k]=colsPrev[k];Object.assign(colsPrev,cols);}
     if(cols){colsPrev=cols;headPrev=g[0];}
     else if(colsPrev&&g[0].cells.length===headPrev.cells.length){cols=colsPrev;body=g;} /* 見出しのない続きのページ */
     if(!cols){noTable++;continue;}
@@ -4058,7 +4083,7 @@ async function _fcReadPdf(file,say,run){
   if(!jobs.length)throw new Error('このPDFからは、物件名と納品日のそろった表を見つけられませんでした。');
   let done=0;const total=jobs.length,t0=Date.now();
   const mk=(pg,r,cols,v)=>{
-    const o={name:v.name.s,maker:v.maker.s,tsubo:_num((v.tsubo.s.match(/\d{1,3}\.\d{1,2}/)||[v.tsubo.s])[0])||0,raw:{},bad:{}};
+    const o={name:v.name.s,alts:[...new Set(v.name.alts||[])].filter(x=>x&&x!==v.name.s),maker:v.maker.s,tsubo:_num((v.tsubo.s.match(/\d{1,3}\.\d{1,2}/)||[v.tsubo.s])[0])||0,raw:{},bad:{}};
     ['pc','dodai','joto'].forEach(k=>{const x=v[k],d=_fcDate(x.s,base);o.raw[k]=x.s;o[k]=d;if((x.s&&!d)||(x.s&&x.c<50))o.bad[k]=1;});
     if(!o.name&&!o.pc&&!o.raw.pc)return;
     if(r){const a=Math.min(...Object.values(cols)),z=Math.max(...['name','maker','pc','dodai','joto'].filter(k=>cols[k]!=null).map(k=>cols[k]));o.img=_fcRowImg(pg.c,r.cells[Math.min(a,z)].x0,r.cells[z].x1,r);o.full=_fcRowImg(pg.c,r.cells[0].x0,r.cells[r.cells.length-1].x1,r);}
@@ -4070,7 +4095,7 @@ async function _fcReadPdf(file,say,run){
     const left=done?Math.ceil((Date.now()-t0)/done*(total-done)/1000):0;
     say(`文字を読んでいます（${done} / ${total}${left>5?'　残り約'+left+'秒':''}）`,.1+.9*done/total);
     const r=j.r,v={};
-    await Promise.all(FC_COLS.map(async([k])=>{v[k]=j.cols[k]==null?E:await _fcCellText(j.pg,r.cells[j.cols[k]],k==='name'||k==='maker'?'jp':'num');}));
+    await Promise.all(FC_COLS.map(async([k])=>{v[k]=j.cols[k]==null?E:await _fcCellText(j.pg,r.cells[j.cols[k]],k==='name'?'name':k==='maker'?'jp':'num');}));
     mk(j.pg,r,j.cols,v);
     done++;
   }
@@ -4088,22 +4113,29 @@ function _fcSim(a,b){
   for(const x of a){let d=0;for(let j=1;j<=b.length;j++){const t=p[j];p[j]=x===b[j-1]?d+1:Math.max(p[j],p[j-1]);d=t;}}
   return 2*p[b.length]/(a.length+b.length);
 }
-function _fcScore(r,p){
-  const a=_fcNorm(r.name),b=_fcNorm(p.name);if(!a||!b)return null;
+function _fcNameSame(x,y){
+  const a=_fcNorm(x),b=_fcNorm(y);if(!a||!b)return -1;
   const an=a.replace(/\D/g,''),bn=b.replace(/\D/g,''),at=a.replace(/\d/g,''),bt=b.replace(/\d/g,'');
   let sim=at&&bt?_fcSim(at,bt):_fcSim(a,b);
   if(Math.min(at.length,bt.length)>=2&&(at.includes(bt)||bt.includes(at)))sim=Math.max(sim,.88);
   /* 番地・号数が違うものは別の物件。片方にしか番号がない、途中まで同じ、は少しだけ下げる */
-  let same=sim;
-  if(an!==bn)same-=!an||!bn?.1:an.startsWith(bn)||bn.startsWith(an)?.15:.7;
-  const mk=r.maker&&p.makerName?_fcSim(_fcMakerNorm(r.maker),_fcMakerNorm(p.makerName)):.5;
-  same+=(mk-.5)*.2;
+  if(an!==bn)sim-=!an||!bn?.1:an.startsWith(bn)||bn.startsWith(an)?.15:.7;
+  return sim;
+}
+function _fcMakerSame(r,p){return r.maker&&p.makerName?_fcSim(_fcMakerNorm(r.maker),_fcMakerNorm(p.makerName)):.5;}
+/* 日程がPDFとアプリですべて同じ（PC着と、土台・上棟のどちらかは入っていること） */
+function _fcDatesSame(r,p){return !!r.pc&&pcDatesOf(p).includes(r.pc)&&!!(r.dodai||r.joto)&&(r.dodai||'')===(p.dodai||'')&&(r.joto||'')===(p.joto||'');}
+function _fcScore(r,p){
+  /* いちばん自信のある読みを基本に、迷った別の読みのほうが合うときはそちらも使う */
+  const main=_fcNameSame(r.name,p.name),alt=Math.max(-1,...(r.alts||[]).map(x=>_fcNameSame(x,p.name)))-.03;
+  let same=Math.max(main,alt);if(same<=-1)return null;
+  same+=(_fcMakerSame(r,p)-.5)*.2;
   let rank=same;
   if(r.pc&&pcDatesOf(p).includes(r.pc))rank+=.06;
   if(r.dodai&&r.dodai===p.dodai)rank+=.03;if(r.joto&&r.joto===p.joto)rank+=.03;
   if(r.tsubo&&Math.abs(r.tsubo-_num(p.tsubo))<.02)rank+=.04;
   if(_fc&&p.pcFactory===_fc.fac)rank+=.05;
-  return {p,same,rank};
+  return {p,same,rank,viaAlt:main<.6};
 }
 function _fcMatch(){
   const all=[];
@@ -4119,8 +4151,12 @@ function _fcMatch(){
     /* 1つの物件が2回に分けて納品される場合は、同じ物件に2行を結び付ける */
     if(used.has(id)&&!(c.same>=.8&&pcDatesOf(c.p).filter(Boolean).length>1))return;
     const next=r.cand.find(x=>x!==c&&!used.has(String(x.p.id)));
-    r.pid=c.p.id;r.sure=(c.same>=.78||(c.same>=.6&&c.rank-c.same>=.12))&&!(next&&next.same>=.6&&c.rank-next.rank<.03);used.add(id);
+    r.pid=c.p.id;r.sure=(c.same>=.78||(c.same>=.6&&c.rank-c.same>=.12))&&!(next&&next.same>=.6&&c.rank-next.rank<.03)&&(!c.viaAlt||_fcDatesSame(r,c.p));used.add(id);
   });
+  /* 物件名が読めなくても、工務店と日程がすべて同じ物件が1つだけ残っていれば候補にする（合っているかは確認してもらう） */
+  const like=(r,p)=>!used.has(String(p.id))&&(p.pcFactory||'')===_fc.fac&&_fcDatesSame(r,p)&&_fcMakerSame(r,p)>=.6;
+  const left=_fc.rows.filter(r=>!r.manual&&r.pid==null);
+  left.map(r=>[r,state.properties.filter(p=>like(r,p))]).filter(([r,ps])=>ps.length===1&&left.filter(x=>like(x,ps[0])).length===1).forEach(([r,[p]])=>{r.pid=p.id;r.sure=false;used.add(String(p.id));});
 }
 /* 1行ずつの判定。アプリの予定を正とする */
 function _fcJudge(r){
@@ -4142,6 +4178,54 @@ function _fcMissing(){
   if(!_fc.fac)return [];
   const used=new Set(_fc.rows.map(r=>String(r.pid))),from=_fc.base||isoDate(TODAY);
   return state.properties.filter(p=>p.pcFactory===_fc.fac&&!used.has(String(p.id))).filter(p=>{const d=pcDatesOf(p).filter(Boolean).sort();return !d.length||d[d.length-1]>=from;});
+}
+/* 照合結果を工場別一覧の印に反映する。
+   「前回この工場に送った内容」の記録を、PDFに書かれている日程（＝工場が今つかんでいる日程）に置き換えるので、
+   一覧では 日程が違う物件に「変更」、工場の表にない物件に「新規」が自動で付く。アプリの予定は変えない */
+function _fcMarks(){
+  const by={},fac=_fc.fac;
+  _fc.rows.forEach(r=>{if(r.p&&(r.p.pcFactory||'')===fac){const k=String(r.p.id);(by[k]=by[k]||[]).push(r);}});
+  const chg=[],same=[],skip=[];
+  Object.values(by).forEach(rs=>{
+    const p=rs[0].p;if(rs.some(r=>r.st==='check')){skip.push(p);return;}
+    const app=pcDatesOf(p).filter(Boolean),pcs=[...new Set(rs.map(r=>r.pc).filter(Boolean))].sort();
+    /* 表にない列は、違いがあるとはみなさない */
+    const v=k=>_fc.cols&&_fc.cols[k]==null?(p[k]||''):(rs.map(r=>r[k]).find(Boolean)||'');
+    const q=Object.assign({},p,{pcdates:pcs.length&&pcs.every(d=>app.includes(d))?app:pcs,pcdate:'',dodai:v('dodai'),joto:v('joto')});
+    (factorySig(q)===factorySig(p)?same:chg).push({p,rec:_factoryRec(q)});
+  });
+  /* 読めなかったページがあるときは、そこに載っているかもしれないので「新規」は付けない */
+  /* 「アプリにない」の行と着日・工務店が同じ物件は、名前の読み違いかもしれないので「新規」を付けずに知らせる */
+  const lost=_fc.rows.filter(r=>r.st==='noapp'),miss=_fc.noTable?[]:_fcMissing();
+  const hold=miss.filter(p=>lost.some(r=>_fcMakerSame(r,p)>=.5&&(!r.pc||pcDatesOf(p).includes(r.pc))));
+  return {chg,same,skip,hold,add:miss.filter(p=>!hold.includes(p))};
+}
+function fcApplyMarks(){
+  if(IS_VIEW_MODE||!_fc||!_fc.fac)return;
+  const m=_fcMarks(),fac=_fc.fac,all=state.factorySentBy=state.factorySentBy||{m:1};
+  if(!state.factorySentAt){
+    /* まだ一度も送った記録がないとき、ほかの工場の物件まで「新規」にならないようにする */
+    state.properties.forEach(p=>{if((p.pcFactory||'')!==fac){const k=_facKey(p.pcFactory);(all[k]=all[k]||{})[_fsKey(p.id)]=_factoryRec(p);}});
+    m.skip.forEach(p=>{const k=_facKey(fac);(all[k]=all[k]||{})[_fsKey(p.id)]=_factoryRec(p);});
+    state.factorySentAt=Date.now();
+  }
+  const rec=all[_facKey(fac)]=all[_facKey(fac)]||{};
+  m.chg.concat(m.same).forEach(({p,rec:x})=>{rec[_fsKey(p.id)]=x;if(p.pcStatus)p.pcStatus='';});
+  m.add.forEach(p=>{delete rec[_fsKey(p.id)];if(p.pcStatus)p.pcStatus='';});
+  _quietUndo=true;scheduleAutoSave();_quietUndo=false;
+  closeModal('fcModal');openFactoryModal();
+  document.getElementById('factoryFilter').value=fac;renderFactoryModal();
+  showToast(`「変更」${m.chg.length}件、「新規」${m.add.length}件を付けました`);
+}
+function _fcMarksHTML(){
+  if(!_fc.fac)return '';
+  const m=_fcMarks();if(!m.chg.length&&!m.add.length&&!m.skip.length&&!m.hold.length)return '';
+  const notes=[];
+  if(m.skip.length)notes.push(`「目で確認が必要」の${m.skip.length}件は、確認が済むまで印を変えません。`);
+  if(m.hold.length)notes.push(`「${m.hold.map(p=>esc(p.name)).join('」「')}」は「アプリにない」の行と同じ物件かもしれないので、「新規」を付けません。同じ物件なら、その行で物件を選んでください。`);
+  if(_fc.noTable)notes.push('読めなかったページがあるので、「新規」は付けません。');
+  return `<div class="fc-apply"><div><b>工場に送る一覧に、この結果を反映できます</b><div class="fc-sub">日程が違う・工場の表が空欄の物件に「変更」${m.chg.length}件、工場の表にない物件に「新規」${m.add.length}件を付けて、${esc(_fc.fac)}の一覧を開きます。${notes.join('')}</div></div>
+    <button class="btn btn-blue" onclick="fcApplyMarks()">印を付けて工場別一覧を開く</button></div>`;
 }
 function _fcGuessFactory(top){
   const t=_fcNorm(top);let best='',s=0;
@@ -4217,7 +4301,7 @@ function _fcRowHTML(r,i){
   return `<tr id="fcRow${i}"><td><b class="fc-nm">${esc(p?p.name:r.name||'（読めません）')}</b><div class="fc-sub">${esc(p?p.makerName||'':r.maker)}</div>${pick}${ask}${other}</td>
     <td>${_fcCell(r,'pc')}</td><td>${_fcCell(r,'dodai')}</td><td>${_fcCell(r,'joto')}</td>
     <td class="fc-imgc">${r.img?`<img src="${r.img}" alt="PDFの該当行" title="クリックで行全体を表示" onclick="fcZoom(${i})">`:`<span class="fc-sub">${esc([r.name,r.maker,r.raw.pc,r.raw.dodai,r.raw.joto].filter(Boolean).join('　'))}</span>`}</td>
-    <td class="fc-act">${r.edit?`<button class="btn btn-green fc-mini" onclick="fcSaveEdit(${i})">決定</button>`:`<button class="btn fc-mini" onclick="fcEdit(${i})" title="読み間違いを直す">直す</button>`}</td></tr>`;
+    <td class="fc-act">${r.edit?`<button class="btn btn-green fc-mini" onclick="fcSaveEdit(${i})">決定</button>`:`<button class="btn fc-mini" onclick="fcEdit(${i})" title="PDFと違う日付に読み取られているとき、正しい日付に直します（アプリの予定は変わりません）">読み違いを訂正</button>`}</td></tr>`;
 }
 function fcZoom(i){const z=document.getElementById('fcZoom');z.innerHTML=`<img src="${_fc.rows[i].full}" alt="PDFの行全体">`;z.style.display='flex';}
 function renderFactoryCheck(){
@@ -4231,10 +4315,12 @@ function renderFactoryCheck(){
   el.innerHTML=`<div class="fc-info">${esc(_fc.file)}　${_fc.base?'送信日 '+fmtDate(_fc.base):'送信日は読めませんでした（今日の日付をもとに年を決めています）'}　${_fc.rows.length}件を読み取り</div>
     ${_fc.fac?'':'<div class="fc-warn">どの工場の予定表か分かりませんでした。上の「工場」を選ぶと、「工場の表にない」物件も調べます。</div>'}
     ${_fc.noTable?`<div class="fc-warn">表を見つけられなかったページが ${_fc.noTable} ページあります。そのページの物件は照合していません。</div>`:''}
+    ${(l=>l.length?`<div class="fc-warn"><b>PDFに「${l.join('」「')}」の列が見つかりませんでした。</b>この日付は比べていないので、元のPDFを見て確認してください。</div>`:'')([['dodai','土台敷き'],['joto','上棟']].filter(([k])=>_fc.cols&&_fc.cols[k]==null).map(x=>x[1]))}
     <div class="fc-chips">${FC_GROUPS.map(([k,t,,c])=>`<button class="fc-chip ${c} ${g[k].length?'':'zero'}" onclick="const e=document.getElementById('fcG_${k}');if(e){e.open=true;e.scrollIntoView({behavior:'smooth',block:'start'})}"><b>${g[k].length}</b>${t}</button>`).join('')}</div>
+    ${_fcMarksHTML()}
     ${FC_GROUPS.filter(([k])=>g[k].length).map(([k,t,d,c])=>`<details class="fc-g" id="fcG_${k}" ${k==='same'&&!g.same.some(([r])=>r.edit)?'':'open'}><summary><span class="fc-tag ${c}">${t}</span> ${g[k].length}件 <span class="fc-sub">${d}</span></summary>
       <table class="fc-tbl">${head}${g[k].map(k==='miss'?([p])=>`<tr><td><b class="fc-nm">${esc(p.name)}</b><div class="fc-sub">${esc(p.makerName||'')}</div></td><td>${pcDatesOf(p).filter(Boolean).map(fmtShort).join('・')||'未定'}</td><td>${fmtShort(p.dodai)||'未定'}</td><td>${fmtShort(p.joto)||'未定'}</td><td class="fc-sub">PDFにありません</td><td></td></tr>`:([r,i])=>_fcRowHTML(r,i)).join('')}</table></details>`).join('')}
-    <div class="fc-sub" style="margin-top:10px">この画面は見比べるだけで、アプリの予定は変わりません。読み取りは間違うことがあるので、工場に連絡する前に「PDFの該当行」も見てください。</div>`;
+    <div class="fc-sub" style="margin-top:10px">この画面で何をしても、アプリの予定（日付）は変わりません。読み取りは間違うことがあるので、工場に連絡する前に「PDFの該当行」も見てください。</div>`;
 }
 
 /* ===== 運送業者マスタ ===== */
